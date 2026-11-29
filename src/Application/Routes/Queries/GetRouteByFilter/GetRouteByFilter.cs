@@ -5,6 +5,9 @@ using Smart_Routes.Application.Common.Security;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
+using Smart_Routes.Domain.Routing;
+
+using RouteStatus = Smart_Routes.Domain.Enums.RouteStatus;
 
 namespace Smart_Routes.Application.Routes.Commands.GetRouteByFilter;
 
@@ -25,6 +28,9 @@ public record GetRouteByFilter : IRequest<IList<RouteDto>>
     public bool? WithStops { get; init; }
     public bool? WithBalanceCriterion { get; init; }
     public ReviewDecision? State{get;init;}
+
+    /// <summary>Route status derived from its latest review (RF-12).</summary>
+    public RouteStatus? Status { get; init; }
 }
 
 
@@ -40,7 +46,7 @@ public class GetRouteByFilterHandler : IRequestHandler<GetRouteByFilter, IList<R
     public async Task<IList<RouteDto>> Handle(GetRouteByFilter request, CancellationToken cancellationToken)
     {
         IQueryable<Route> query = _context.Routes.AsNoTracking();
-        query.Include(r=>r.Reviews);
+        query = query.Include(r => r.Reviews);
 
         if (request.Id.HasValue)
         {
@@ -104,9 +110,14 @@ public class GetRouteByFilterHandler : IRequestHandler<GetRouteByFilter, IList<R
 
 
         }
+        if (request.Status.HasValue)
+        {
+            query = query.Where(RouteStatusRules.HasStatus(request.Status.Value));
+        }
+
         if (!String.IsNullOrWhiteSpace(request.SupervisorId))
         {
-            query.Where(r => r.Reviews.Any(rev=>rev.SupervisorId==request.SupervisorId));
+            query = query.Where(r => r.Reviews.Any(rev=>rev.SupervisorId==request.SupervisorId));
 
 
         }
@@ -129,6 +140,7 @@ public class GetRouteByFilterHandler : IRequestHandler<GetRouteByFilter, IList<R
                 BalanceCriterionId = route.BalanceCriterionId,
                 OrdersOrdered = [],
                 Created=route.Created,
+                Status = RouteStatusRules.From(route.Reviews),
             };
 
             if (withStops)
