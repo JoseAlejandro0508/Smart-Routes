@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using Smart-Routes.Domain.Entities;
+using Smart_Routes.Domain.Entities;
 
-namespace Smart-Routes.Application.DTOs
+namespace Smart_Routes.Application.DTOs;
     
     /// <summary>F6: Correlación prioridad / rendimiento y top 10 incumplimiento.</summary>
      
     public class CorrelacionPrioridadRendimientoDto
     {
         
-        public string CentroId { get; set; }
+        public required string CentroId { get; set; }
         
         public double CoeficienteCorrelacion { get; set; }
         
@@ -21,19 +21,19 @@ namespace Smart-Routes.Application.DTOs
     public class PedidoIncumplimientoDto
     {
         
-        public string PedidoId { get; set; }
+        public required string PedidoId { get; set; }
         
         public double TasaIncumplimiento { get; set; }
         
-        public string CoordinadorCreadorId { get; set; }
+        public required string CoordinadorCreadorId { get; set; }
         
-        public string CentroDistribucionId { get; set; }
+        public required string CentroDistribucionId { get; set; }
     }
 
     public class ComparacionReprogramacionDto
     {
         
-        public string RepartidorId { get; set; }
+        public required string RepartidorId { get; set; }
         
         public double TasaEntregaATiempoRepartidor { get; set; }
         

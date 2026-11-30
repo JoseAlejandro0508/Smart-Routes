@@ -1,8 +1,9 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
+
 namespace Smart_Routes.Domain.Entities;
 
 ///<summary>
-/// Ruta de Smart-Routes generada automáticamente. Almacena los parámetros
+/// Ruta de Smart_Routes generada automáticamente. Almacena los parámetros
 /// (criterios de equilibrio) utilizados en su generación y las paradas
 /// que la componen (embebidas).
 /// </summary>
@@ -10,13 +11,13 @@ namespace Smart_Routes.Domain.Entities;
 public class Ruta
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string CentroDistribucionId { get; set; }
+    public required string CentroDistribucionId { get; set; }
 
-    public string CoordinadorCreadorId { get; set; }    // Quién la generó
+    public required string CoordinadorCreadorId { get; set; }    // Quién la generó
 
-    public string? SupervisorValidadorId { get; set; }  // Quién la aprobó
+    public required string? SupervisorValidadorId { get; set; }  // Quién la aprobó
 
     public EstadoRuta Estado { get; set; }
 
@@ -36,7 +37,7 @@ public class Ruta
 
     // Repartidor asignado (referencia; control de doble asignación en servicio)
 
-    public string? RepartidorAsignadoId { get; set; }
+    public required string? RepartidorAsignadoId { get; set; }
 
     public DateTime? FechaAsignacion { get; set; }
 }

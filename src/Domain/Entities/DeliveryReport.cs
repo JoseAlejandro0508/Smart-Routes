@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 
 namespace Smart_Routes.Domain.Entities;
 
@@ -10,24 +10,24 @@ namespace Smart_Routes.Domain.Entities;
 public class ReporteEntrega
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string RutaId { get; set; }
+    public required string RutaId { get; set; }
 
-    public string ParadaId { get; set; }
+    public required string ParadaId { get; set; }
 
-    public string PedidoId { get; set; }
+    public required string PedidoId { get; set; }
 
-    public string RepartidorId { get; set; }
+    public required string RepartidorId { get; set; }
 
-    public string CentroDistribucionId { get; set; }
+    public required string CentroDistribucionId { get; set; }
 
-    public NivelPrioridad PrioridadPedido { get; set; }
+    public TipoEntrega PrioridadPedido { get; set; }
 
     public DateTime FechaHoraEntrega { get; set; }
 
     public bool EntregadoATiempo { get; set; }
 
-    public string? Observaciones { get; set; }
+    public required string? Observaciones { get; set; }
 
 }

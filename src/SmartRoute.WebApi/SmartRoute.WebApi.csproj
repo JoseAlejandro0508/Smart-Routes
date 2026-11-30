@@ -10,4 +10,15 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
   </ItemGroup>
 
+  <ItemGroup>
+  <None Update="App_Data\**\*.json">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </None>
+</ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartRoute.Application\SmartRoute.Application.csproj" />
+    <ProjectReference Include="..\SmartRoute.Infrastructure\SmartRoute.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

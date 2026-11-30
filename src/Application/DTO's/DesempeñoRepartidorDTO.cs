@@ -1,7 +1,9 @@
 using System.Collections.Generic;
-using Smart-Routes.Domain.Entities;
+using Smart_Routes.Domain.Entities;
+using Smart_Routes.Domain.Enums;
 
-namespace Smart-Routes.Application.DTOs
+
+namespace Smart_Routes.Application.DTOs;
 
 /// <summary>F4: Desempeño de repartidores en una ruta.</summary>
 
@@ -9,11 +11,11 @@ public class DesempenoRepartidorDto
     {
 
     
-    public string RepartidorId { get; set; }
+    public required string RepartidorId { get; set; }
     
-    public string RutaId { get; set; }
+    public required string RutaId { get; set; }
     
-    public NivelPrioridad Prioridad { get; set; }
+    public PriorityLevel Prioridad { get; set; }
     
     public int TotalPedidos { get; set; }
     

@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -9,15 +9,15 @@ namespace Smart_Routes.Domain.Entities;
 public class CriterioEquilibrio
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string Nombre { get; set; }
+    public required string Nombre { get; set; }
 
     public TipoCriterioEquilibrio Tipo { get; set; }
 
-    public string Descripcion { get; set; }
+    public required string? Descripcion { get; set; }
 
-    public string ExpresionParametrizacion { get; set; } // JSON/expresión configurable
+    public required string ExpresionParametrizacion { get; set; } // JSON/expresión configurable
 
     public bool Activo { get; set; }
 

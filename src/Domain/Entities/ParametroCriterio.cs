@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -9,13 +9,13 @@ namespace Smart_Routes.Domain.Entities;
 public class ParametroCriterio
 {
 
-    public string CriterioId { get; set; }              // Referencia al criterio
+    public required string CriterioId { get; set; }              // Referencia al criterio
 
     public TipoCriterioEquilibrio Tipo { get; set; }
 
-    public string Nombre { get; set; }
+    public required string Nombre { get; set; }
 
-    public string Valor { get; set; }                   // Valor parametrizado
+    public required string Valor { get; set; }                   // Valor parametrizado
 
     public double Peso { get; set; }                    // Ponderación
 }

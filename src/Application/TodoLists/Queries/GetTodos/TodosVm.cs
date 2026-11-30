@@ -13,7 +13,7 @@ public class TodosVm
 
 public class ColourDto
 {
-    public string Code { get; init; } = string.Empty;
+    public required string Code { get; init; } = string.Empty;
 
-    public string Name { get; init; } = string.Empty;
+    public required string Name { get; init; } = string.Empty;
 }

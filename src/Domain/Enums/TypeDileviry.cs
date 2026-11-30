@@ -1,4 +1,4 @@
-namespace Smart-Routes.Domain.Enums
+namespace Smart_Routes.Domain.Enums;
 
 public enum TipoEntrega 
 {

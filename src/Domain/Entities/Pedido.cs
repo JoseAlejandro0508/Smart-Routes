@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -9,21 +9,21 @@ namespace Smart_Routes.Domain.Entities;
 public class Pedido
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string CentroDistribucionId { get; set; }
+    public required string CentroDistribucionId { get; set; }
 
-    public string ZonaId { get; set; }                  // Referencia a zona
+    public required string ZonaId { get; set; }                  // Referencia a zona
 
-    public string CoordinadorCreadorId { get; set; }    // Quién lo ingresó
+    public required string CoordinadorCreadorId { get; set; }    // Quién lo ingresó
 
     public TipoEntrega TipoEntrega { get; set; }
 
     public NivelPrioridad Prioridad { get; set; }
 
-    public string Descripcion { get; set; }
+    public required string Descripcion { get; set; }
 
-    public string DireccionEntrega { get; set; }
+    public required string DireccionEntrega { get; set; }
 
     public double PesoKg { get; set; }
 
@@ -31,5 +31,5 @@ public class Pedido
 
     public bool Duplicado { get; set; }                 // Control del admin
 
-    public string? RutaId { get; set; }                 // Ruta a la que pertenece (null si libre)
+    public required string? RutaId { get; set; }                 // Ruta a la que pertenece (null si libre)
 }

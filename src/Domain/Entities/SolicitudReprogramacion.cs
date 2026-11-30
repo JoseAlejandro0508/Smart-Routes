@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -9,25 +9,25 @@ namespace Smart_Routes.Domain.Entities;
 public class SolicitudReprogramacion
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string RepartidorSolicitanteId { get; set; }
+    public required string RepartidorSolicitanteId { get; set; }
 
-    public string CoordinadorEjecutorId { get; set; }
+    public required string CoordinadorEjecutorId { get; set; }
 
-    public string PedidoId { get; set; }
+    public required string PedidoId { get; set; }
 
-    public string RutaOriginalId { get; set; }
+    public required string RutaOriginalId { get; set; }
 
-    public string? RutaNuevaId { get; set; }
+    public required string? RutaNuevaId { get; set; }
 
     public EstadoReprogramacion Estado { get; set; }
 
-    public string Motivo { get; set; }
+    public required string Motivo { get; set; }
 
     public DateTime FechaSolicitud { get; set; }
 
     public DateTime? FechaResultado { get; set; }
 
-    public string? ResultadoManual { get; set; }
+    public required string? ResultadoManual { get; set; }
 }

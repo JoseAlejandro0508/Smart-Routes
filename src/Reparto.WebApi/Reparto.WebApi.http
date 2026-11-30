@@ -1,6 +1,6 @@
-@Smart-Routes.WebApi_HostAddress = http://localhost:5051
+@Smart_Routes.WebApi_HostAddress = http://localhost:5051
 
-GET {{Smart-Routes.WebApi_HostAddress}}/weatherforecast/
+GET {{Smart_Routes.WebApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

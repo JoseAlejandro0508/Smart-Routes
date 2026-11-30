@@ -1,4 +1,4 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -11,11 +11,11 @@ public class Parada
 
 {
 
-    public string Id { get; set; }
+    public required string Id { get; set; }
 
-    public string PedidoId { get; set; }                // Referencia al pedido
+    public required string PedidoId { get; set; } // Referencia al pedido
 
-    public int Orden { get; set; }                      // Orden dentro de la ruta
+    public int Orden { get; set; } // Orden dentro de la ruta
 
     public EstadoParada Estado { get; set; }
 
@@ -23,6 +23,6 @@ public class Parada
 
     public DateTime? FechaHoraReal { get; set; }
 
-    public string? Observaciones { get; set; }
+    public required string? Observaciones { get; set; }
 
 }

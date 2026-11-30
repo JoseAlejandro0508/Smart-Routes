@@ -1,4 +1,4 @@
-﻿namespace Smart-Routes.Infrastructure;
+﻿namespace Smart_Routes.Infrastructure;
 
 public class Class1
 {

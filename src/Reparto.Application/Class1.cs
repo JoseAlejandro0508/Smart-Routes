@@ -1,4 +1,4 @@
-﻿namespace Smart-Routes.Application;
+﻿namespace Smart_Routes.Application;
 
 public class Class1
 {

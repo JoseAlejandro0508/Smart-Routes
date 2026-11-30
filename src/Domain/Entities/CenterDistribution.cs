@@ -1,4 +1,5 @@
-using Smart-Routes.Domain.Enums;
+using Smart_Routes.Domain.Enums;
+
 namespace Smart_Routes.Domain.Entities;
 
 /// <summary>
@@ -9,13 +10,14 @@ namespace Smart_Routes.Domain.Entities;
 public class CentroDistribucion
 {
 
-    public string Id { get; set; }                     // Identificador único
+    public required string Id { get; set; } // Identificador único
 
-    public string Nombre { get; set; }
+    public required string Nombre { get; set; }
 
-    public string ProgramaLogistico { get; set; }
+    public required string ProgramaLogistico { get; set; }
 
-    public List<Zona> Zonas { get; set; } = new();     // Zonas embebidas (ver recomendación)
+    public List<Zona> Zonas { get; set; } = new(); // Zonas embebidas (ver recomendación)
 
     public DateTime FechaCreacion { get; set; }
+
 }

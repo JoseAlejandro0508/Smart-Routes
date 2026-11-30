@@ -12,7 +12,7 @@ public class WebApiFactory(string connectionString) : WebApplicationFactory<Prog
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder
-            .UseSetting("ConnectionStrings:smart-routes-db", connectionString);
+            .UseSetting("ConnectionStrings:Smart_Routes-db", connectionString);
 
         builder.ConfigureTestServices(services =>
         {

@@ -7,9 +7,9 @@ public record UpdateTodoListCommand : IRequest
 {
     public int Id { get; init; }
 
-    public string? Title { get; init; }
+    public required string? Title { get; init; }
 
-    public string? Colour { get; init; }
+    public required string? Colour { get; init; }
 }
 
 public class UpdateTodoListCommandHandler : IRequestHandler<UpdateTodoListCommand>

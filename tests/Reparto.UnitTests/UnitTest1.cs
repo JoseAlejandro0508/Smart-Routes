@@ -1,4 +1,4 @@
-﻿namespace Smart-Routes.UnitTests;
+﻿namespace Smart_Routes.UnitTests;
 
 public class UnitTest1
 {

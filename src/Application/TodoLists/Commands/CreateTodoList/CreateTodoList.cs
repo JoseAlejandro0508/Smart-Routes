@@ -6,9 +6,9 @@ namespace Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
 
 public record CreateTodoListCommand : IRequest<int>
 {
-    public string? Title { get; init; }
+    public required string? Title { get; init; }
 
-    public string? Colour { get; init; }
+    public required string? Colour { get; init; }
 }
 
 public class CreateTodoListCommandHandler : IRequestHandler<CreateTodoListCommand, int>

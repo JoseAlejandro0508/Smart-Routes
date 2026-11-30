@@ -1,0 +1,91 @@
+{
+    "id": "principal",
+    "nombre": "Red de zonas - Centro La Habana",
+    "nodos": [
+        {
+            "id": "N1",
+            "nombre": "Centro",
+            "zonaId": "Z1",
+            "latitud": 23.135,
+            "longitud": -82.359
+        },
+        {
+            "id": "N2",
+            "nombre": "Vedado",
+            "zonaId": "Z2",
+            "latitud": 23.139,
+            "longitud": -82.384
+        },
+        {
+            "id": "N3",
+            "nombre": "Miramar",
+            "zonaId": "Z3",
+            "latitud": 23.117,
+            "longitud": -82.425
+        },
+        {
+            "id": "N4",
+            "nombre": "Cerro",
+            "zonaId": "Z4",
+            "latitud": 23.113,
+            "longitud": -82.377
+        },
+        {
+            "id": "N5",
+            "nombre": "10 de Octubre",
+            "zonaId": "Z5",
+            "latitud": 23.088,
+            "longitud": -82.360
+        }
+    ],
+    "conexiones": [
+        {
+            "id": "C1",
+            "nodoOrigenId": "N1",
+            "nodoDestinoId": "N2",
+            "distanciaKm": 5.2,
+            "tiempoEstimadoMin": 12,
+            "bidireccional": true
+        },
+        {
+            "id": "C2",
+            "nodoOrigenId": "N2",
+            "nodoDestinoId": "N3",
+            "distanciaKm": 7.8,
+            "tiempoEstimadoMin": 18,
+            "bidireccional": true
+        },
+        {
+            "id": "C3",
+            "nodoOrigenId": "N1",
+            "nodoDestinoId": "N4",
+            "distanciaKm": 6.1,
+            "tiempoEstimadoMin": 15,
+            "bidireccional": true
+        },
+        {
+            "id": "C4",
+            "nodoOrigenId": "N4",
+            "nodoDestinoId": "N5",
+            "distanciaKm": 4.4,
+            "tiempoEstimadoMin": 11,
+            "bidireccional": true
+        },
+        {
+            "id": "C5",
+            "nodoOrigenId": "N2",
+            "nodoDestinoId": "N5",
+            "distanciaKm": 9.3,
+            "tiempoEstimadoMin": 22,
+            "bidireccional": true
+        },
+        {
+            "id": "C6",
+            "nodoOrigenId": "N3",
+            "nodoDestinoId": "N5",
+            "distanciaKm": 12.0,
+            "tiempoEstimadoMin": 28,
+            "bidireccional": true
+        }
+    ]
+}

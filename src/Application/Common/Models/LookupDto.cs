@@ -6,7 +6,7 @@ public class LookupDto
 {
     public int Id { get; init; }
 
-    public string? Title { get; init; }
+    public required string? Title { get; init; }
 
     private class Mapping : Profile
     {

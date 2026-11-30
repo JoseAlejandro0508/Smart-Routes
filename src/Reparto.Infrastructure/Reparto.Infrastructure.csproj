@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Smart-Routes.Domain\Smart-Routes.Domain.csproj" />
+    <ProjectReference Include="..\Smart_Routes.Domain\Smart_Routes.Domain.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
