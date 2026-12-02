@@ -22,7 +22,7 @@ afterEach(() => {
 describe('routesApi', () => {
   it('envía filtros de estado, centro, repartidor, fecha y criterio', async () => {
     const result = await routesApi.list({
-      state: 'Pending',
+      status: 'PendingApproval',
       distributionCenterId: 1,
       deliveryPersonId: '22222222-2222-2222-2222-222222222222',
       scheduleBefore: '2026-12-03T00:00:00Z',

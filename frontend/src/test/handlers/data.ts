@@ -121,6 +121,7 @@ function seed(): TestDatabase {
       distributionCenterId: 1,
       deliveryPersonId: '22222222-2222-2222-2222-222222222222',
       balanceCriterionId: 1,
+      status: 'PendingApproval',
       created: '2026-10-31T16:20:00Z',
       ordersOrdered: [
         {
@@ -155,6 +156,7 @@ function seed(): TestDatabase {
       distributionCenterId: 1,
       deliveryPersonId: '22222222-2222-2222-2222-222222222222',
       balanceCriterionId: 1,
+      status: 'Approved',
       created: '2026-10-30T15:05:00Z',
       ordersOrdered: [
         {

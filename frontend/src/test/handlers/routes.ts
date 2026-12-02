@@ -1,10 +1,14 @@
 import { http, HttpResponse } from 'msw'
-import type { AddReviewPayload, GenerateRoutePayload, Route } from '../../api/routes.api'
+import type { AddReviewPayload, GenerateRoutePayload, Route, RouteStatus } from '../../api/routes.api'
 import { testDb } from './data'
 import { badRequest, isAuthorized, notFound, unauthorized } from './shared'
 
-function reviewStateOf(routeId: number) {
-  return testDb.reviews[routeId] ?? 'Pending'
+function statusOf(route: Route): RouteStatus {
+  if (route.status) return route.status
+  const decision = testDb.reviews[route.id]
+  if (decision === 'Approved') return 'Approved'
+  if (decision === 'Rejected') return 'Rejected'
+  return 'PendingApproval'
 }
 
 function routeById(routeId: number) {
@@ -18,17 +22,22 @@ export const routesHandlers = [
 
     const url = new URL(request.url)
     const state = url.searchParams.get('state')
+    const status = url.searchParams.get('status')
     const withStops = url.searchParams.get('withStops') !== 'false'
     const withBalanceCriterion = url.searchParams.get('withBalanceCriterion') !== 'false'
 
     if (state && !['Pending', 'Approved', 'Rejected'].includes(state)) {
       return badRequest('state debe ser Pending, Approved o Rejected.')
     }
+    if (status && !['PendingApproval', 'Approved', 'Rejected', 'InModification'].includes(status)) {
+      return badRequest('status debe ser PendingApproval, Approved, Rejected o InModification.')
+    }
 
     let routes = [...testDb.routes]
     if (state) {
-      routes = routes.filter((route) => reviewStateOf(route.id) === state)
+      routes = routes.filter((route) => (state === 'Pending' ? statusOf(route) === 'PendingApproval' : statusOf(route) === state))
     }
+    if (status) routes = routes.filter((route) => statusOf(route) === status)
 
     const scheduleBefore = url.searchParams.get('scheduleBefore')
     if (scheduleBefore) {
@@ -68,6 +77,7 @@ export const routesHandlers = [
     return HttpResponse.json(
       routes.map((route) => ({
         ...route,
+        status: statusOf(route),
         ordersOrdered: withStops ? route.ordersOrdered : [],
         balanceCriterion: withBalanceCriterion ? route.balanceCriterion : null,
       })),
@@ -95,6 +105,7 @@ export const routesHandlers = [
       distributionCenterId: payload.distributionCenterId,
       deliveryPersonId: payload.deliveryPersonId,
       balanceCriterionId: payload.balanceCriterionId,
+      status: 'PendingApproval',
       created: new Date().toISOString(),
       ordersOrdered: [],
       balanceCriterion: null,
@@ -122,6 +133,14 @@ export const routesHandlers = [
     }
 
     testDb.reviews[payload.routeId] = payload.decision
+    const reviewedRoute = routeById(payload.routeId)
+    if (reviewedRoute) {
+      reviewedRoute.status = payload.decision === 'Approved'
+        ? 'Approved'
+        : payload.balanceCritertiaId
+          ? 'InModification'
+          : 'Rejected'
+    }
     return new HttpResponse(null, { status: 204 })
   }),
 

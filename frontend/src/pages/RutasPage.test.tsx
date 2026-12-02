@@ -49,21 +49,24 @@ function renderPage() {
 
 describe('RutasPage (supervisor)', () => {
   it('no inventa un estado ni permite revisar si la API no devuelve el estado', async () => {
+    server.use(http.get('/api/routes/filter', () => HttpResponse.json([
+      { ...testDb.routes[0], status: undefined },
+    ])))
     const user = userEvent.setup()
     renderPage()
 
     await screen.findByRole('heading', { name: 'Ruta #201' })
 
-    await user.selectOptions(screen.getByLabelText('Estado'), 'Pending')
+    await user.selectOptions(screen.getByLabelText('Estado'), 'PendingApproval')
     expect(await screen.findAllByText('—')).toHaveLength(2)
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument()
   })
 
-  it('muestra la revisión si la API devuelve reviewState Pending', async () => {
+  it('muestra la revisión si la API devuelve status PendingApproval', async () => {
     server.use(
       http.get('/api/routes/filter', () => HttpResponse.json([
-        { ...testDb.routes[0], reviewState: 'Pending' },
+        { ...testDb.routes[0], status: 'PendingApproval' },
       ])),
     )
     renderPage()
@@ -73,10 +76,20 @@ describe('RutasPage (supervisor)', () => {
     expect(screen.getByRole('button', { name: 'Rechazar' })).toBeInTheDocument()
   })
 
+  it('muestra el estado En modificación que deriva el backend', async () => {
+    server.use(http.get('/api/routes/filter', () => HttpResponse.json([
+      { ...testDb.routes[0], status: 'InModification' },
+    ])))
+    renderPage()
+
+    expect(await screen.findAllByText('En modificación')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+  })
+
   it('exige una observación antes de rechazar una ruta pendiente', async () => {
     server.use(
       http.get('/api/routes/filter', () => HttpResponse.json([
-        { ...testDb.routes[0], reviewState: 'Pending' },
+        { ...testDb.routes[0], status: 'PendingApproval' },
       ])),
     )
     const user = userEvent.setup()
@@ -91,7 +104,7 @@ describe('RutasPage (supervisor)', () => {
   it('aprueba una ruta pendiente', async () => {
     server.use(
       http.get('/api/routes/filter', () => HttpResponse.json([
-        { ...testDb.routes[0], reviewState: 'Pending' },
+        { ...testDb.routes[0], status: 'PendingApproval' },
       ])),
     )
     const user = userEvent.setup()
@@ -106,7 +119,7 @@ describe('RutasPage (supervisor)', () => {
   it('rechaza con observación y actualiza la revisión', async () => {
     server.use(
       http.get('/api/routes/filter', () => HttpResponse.json([
-        { ...testDb.routes[0], reviewState: 'Pending' },
+        { ...testDb.routes[0], status: 'PendingApproval' },
       ])),
     )
     const user = userEvent.setup()

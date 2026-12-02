@@ -4,6 +4,7 @@ import type { DeliveryType, OrderPriority, OrderStatus } from './orders.api'
 
 /** Decisión de revisión de una ruta. */
 export type ReviewDecision = 'Pending' | 'Approved' | 'Rejected'
+export type RouteStatus = 'PendingApproval' | 'Approved' | 'Rejected' | 'InModification'
 
 /** Pedido dentro de una ruta, en orden de visita. */
 export interface RouteOrder {
@@ -29,8 +30,8 @@ export interface Route {
   ordersOrdered: RouteOrder[]
   balanceCriterion?: BalanceCriterion | null
   created: string
-  /** Estado de la última revisión, cuando el backend lo incluya. */
-  reviewState?: ReviewDecision
+  /** Estado derivado de las revisiones en el backend. */
+  status?: RouteStatus
 }
 
 /** Filtros para consultar rutas. */
@@ -46,6 +47,7 @@ export interface RouteFilters {
   withStops?: boolean
   withBalanceCriterion?: boolean
   state?: Exclude<ReviewDecision, 'Pending'> | 'Pending'
+  status?: RouteStatus
 }
 
 /** Datos para generar una ruta. */

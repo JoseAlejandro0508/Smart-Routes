@@ -12,6 +12,7 @@ import {
   type AddReviewPayload,
   type GenerateRoutePayload,
   type Route,
+  type RouteStatus,
 } from '../api/routes.api'
 import { useAuth } from '../features/auth/AuthProvider'
 import { generateRouteSchema, type GenerateRouteValues } from '../features/routes/schemas'
@@ -21,21 +22,23 @@ import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
 
-type ViewState = 'Pending' | 'Approved' | 'Rejected' | 'all'
+type ViewState = RouteStatus | 'all'
 
-const stateLabels: Record<Exclude<ViewState, 'all'>, string> = {
-  Pending: 'Pendiente de aprobación',
+const stateLabels: Record<RouteStatus, string> = {
+  PendingApproval: 'Pendiente de aprobación',
   Approved: 'Aprobada',
   Rejected: 'Rechazada',
+  InModification: 'En modificación',
 }
 
-const stateTone: Record<Exclude<ViewState, 'all'>, string> = {
-  Pending: 'bg-amber-50 text-amber-700',
+const stateTone: Record<RouteStatus, string> = {
+  PendingApproval: 'bg-amber-50 text-amber-700',
   Approved: 'bg-emerald-50 text-emerald-700',
   Rejected: 'bg-rose-50 text-rose-700',
+  InModification: 'bg-blue-50 text-blue-700',
 }
 
-function StatusBadge({ state }: { state: Exclude<ViewState, 'all'> }) {
+function StatusBadge({ state }: { state: RouteStatus }) {
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${stateTone[state]}`}>{stateLabels[state]}</span>
 }
 
@@ -75,7 +78,7 @@ function RoutePlanningPage() {
   const routeQueryKey = ['routes', stateFilter]
   const routes = useQuery({
     queryKey: routeQueryKey,
-    queryFn: () => routesApi.list(stateFilter === 'all' ? {} : { state: stateFilter }),
+    queryFn: () => routesApi.list(stateFilter === 'all' ? {} : { status: stateFilter }),
   })
 
   const list = routes.data ?? []
@@ -258,7 +261,7 @@ function RoutePlanningPage() {
                       <td className="px-4 py-4 text-neutral-600">Centro #{route.distributionCenterId}</td>
                       <td className="px-4 py-4 text-neutral-600">{formatDate(route.scheduledDate)}</td>
                       <td className="px-4 py-4 text-neutral-600">{route.ordersOrdered?.length ?? 0} pedidos</td>
-                      <td className="px-4 py-4">{route.reviewState ? <StatusBadge state={route.reviewState} /> : '—'}</td>
+                      <td className="px-4 py-4">{route.status ? <StatusBadge state={route.status} /> : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -269,7 +272,7 @@ function RoutePlanningPage() {
           <aside className="rounded-2xl border border-neutral-200 bg-white p-5">
             {selectedRoute ? (
               <>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Detalle</p><h2 className="mt-1 text-xl font-bold text-neutral-900">Ruta #{selectedRoute.id}</h2></div>{selectedRoute.reviewState ? <StatusBadge state={selectedRoute.reviewState} /> : <span>—</span>}</div>
+                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Detalle</p><h2 className="mt-1 text-xl font-bold text-neutral-900">Ruta #{selectedRoute.id}</h2></div>{selectedRoute.status ? <StatusBadge state={selectedRoute.status} /> : <span>—</span>}</div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-neutral-50 p-3"><CalendarDays className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">Programada</p><p className="mt-1 text-sm font-medium">{formatDate(selectedRoute.scheduledDate)}</p></div>
                   <div className="rounded-xl bg-neutral-50 p-3"><User className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">Repartidor</p><p className="mt-1 text-sm font-medium break-all">{selectedRoute.deliveryPersonId || 'Sin asignar'}</p></div>
@@ -311,7 +314,7 @@ function RoutePlanningPage() {
                   <p className="mt-2 text-sm text-neutral-500">Esta ruta todavía no tiene paradas.</p>
                 ) : null}
 
-                {user?.role === 'OperationsSupervisor' && selectedRoute.reviewState === 'Pending' && (
+                {user?.role === 'OperationsSupervisor' && selectedRoute.status === 'PendingApproval' && (
                   <div className="mt-6 border-t border-neutral-200 pt-5">
                     <h3 className="text-sm font-semibold text-neutral-900">Revisión de la ruta</h3>
                     <label htmlFor="route-review-observation" className="mt-3 block text-sm font-medium text-neutral-700">Observación
