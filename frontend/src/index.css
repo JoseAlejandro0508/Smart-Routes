@@ -1,5 +1,46 @@
 @import "tailwindcss";
 
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes list-enter {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter { animation: page-enter 160ms ease-out both; }
+.animate-modal-backdrop { animation: modal-backdrop-enter 120ms ease-out both; }
+.animate-modal-panel { animation: modal-panel-enter 160ms ease-out both; }
+.list-enter { animation: list-enter 140ms ease-out both; }
+
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ─── Ojos de la ilustración de auth ────────────────────────────────
    Seguimiento del cursor: AuthIllustration escribe --pupil-dx / --pupil-dy
    EN CADA .pupil (vector individual pupila→cursor, en coords del viewBox).
@@ -124,4 +165,114 @@
     animation: none;
     transition: none;
   }
+}
+
+/* ── Modo oscuro ───────────────────────────────────────────────────────────
+   Cuando <html> tiene la clase `dark` (gestionada por ThemeProvider), se
+   activan los colores oscuros de la app. Tailwind ya genera utilidades
+   `dark:*`; estas reglas cubren los elementos que no las usan directamente.
+   Respeta prefers-color-scheme si no hay preferencia guardada.
+   ─────────────────────────────────────────────────────────────────────────*/
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.dark .bg-white,
+html.dark .bg-neutral-50 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-amber-50,
+html.dark .bg-emerald-50 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-neutral-900 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-neutral-100 {
+  background-color: #334155 !important;
+}
+
+html.dark .bg-neutral-300 {
+  background-color: #334155 !important;
+}
+
+html.dark .text-neutral-900 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-neutral-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-neutral-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-neutral-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-neutral-400 {
+  color: #64748b !important;
+}
+
+html.dark .text-rose-700 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .border-neutral-200,
+html.dark .border-neutral-100,
+html.dark .border-neutral-300 {
+  border-color: #334155 !important;
+}
+
+html.dark .border-rose-200 {
+  border-color: #334155 !important;
+}
+
+html.dark .hover\:bg-neutral-100:hover,
+html.dark .hover\:bg-neutral-50:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:bg-neutral-700:hover {
+  background-color: #0f172a !important;
+}
+
+html.dark .shadow-lg {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark .bg-rose-500 {
+  background-color: #e11d48 !important;
+}
+
+html.dark .bg-orange-500 {
+  background-color: #f97316 !important;
+}
+
+html.dark .bg-yellow-400 {
+  background-color: #facc15 !important;
+}
+
+html.dark .ring-rose-200,
+html.dark .ring-emerald-200 {
+  box-shadow: 0 0 0 1px #334155 !important;
 }

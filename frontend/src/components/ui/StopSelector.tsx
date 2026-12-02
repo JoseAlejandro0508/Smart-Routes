@@ -15,6 +15,9 @@ export interface StopSelectorProps {
   onChange: (selection: StopSelection, stop: Stop) => void
   /** Identificador del control para asociar una etiqueta. */
   id?: string
+  /** Estado de validación anunciado por el formulario que lo contiene. */
+  ariaInvalid?: boolean
+  ariaDescribedBy?: string
   /** Deshabilita la selección. */
   disabled?: boolean
 }
@@ -23,7 +26,7 @@ export interface StopSelectorProps {
  * Selector reutilizable de paradas registradas. Carga las paradas disponibles y
  * permite elegir una para reutilizar su dirección y zona (p. ej. al crear un pedido).
  */
-export function StopSelector({ value, onChange, id, disabled }: StopSelectorProps) {
+export function StopSelector({ value, onChange, id, disabled, ariaInvalid, ariaDescribedBy }: StopSelectorProps) {
   const stops = useQuery({ queryKey: ['stops'], queryFn: () => stopsApi.list() })
 
   const selectedId = stops.data?.find(
@@ -51,6 +54,8 @@ export function StopSelector({ value, onChange, id, disabled }: StopSelectorProp
   return (
     <select
       id={id}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
       disabled={disabled || items.length === 0}
       value={selectedId ?? ''}
       onChange={(event) => {

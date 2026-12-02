@@ -49,8 +49,8 @@ export function ForgotPasswordPage() {
           registrado, te enviamos un enlace para restablecer la contraseña.
         </p>
         <p className="text-xs text-neutral-400">
-          En esta demo, tu "bandeja de entrada" es la consola del navegador:
-          busca el mensaje con el enlace.
+          En esta demo, el enlace de restablecimiento se escribe en el log del
+          servidor: busca el mensaje con el token allí.
         </p>
         <Link
           to="/login"

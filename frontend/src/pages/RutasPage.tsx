@@ -1,4 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CheckCircle2, Gauge, MapPinned, Package, Plus, Route as RouteIcon, User, X } from 'lucide-react'
 import { adminApi } from '../api/admin.api'
@@ -12,8 +14,12 @@ import {
   type Route,
 } from '../api/routes.api'
 import { useAuth } from '../features/auth/AuthProvider'
+import { generateRouteSchema, type GenerateRouteValues } from '../features/routes/schemas'
 import { DeliveryRoutePage } from './DeliveryRoutePage'
 import { RouteMap } from '../components/RouteMap'
+import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
+import { TextField } from '../components/ui/TextField'
 
 type ViewState = 'Pending' | 'Approved' | 'Rejected' | 'all'
 
@@ -52,16 +58,19 @@ function RoutePlanningPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [formError, setFormError] = useState('')
-  const [generatePayload, setGeneratePayload] = useState<GenerateRoutePayload>({
-    scheduledDate: new Date().toISOString().slice(0, 16),
-    deliveryPersonId: '',
-    distributionCenterId: 0,
-    balanceCriterionId: 0,
-  })
-
   const [reviewObservation, setReviewObservation] = useState('')
   const [reviewError, setReviewError] = useState('')
   const [reconfigCriterionId, setReconfigCriterionId] = useState<number | ''>('')
+
+  const form = useForm<GenerateRouteValues>({
+    resolver: zodResolver(generateRouteSchema),
+    defaultValues: {
+      scheduledDate: new Date().toISOString().slice(0, 16),
+      deliveryPersonId: '',
+      distributionCenterId: 0,
+      balanceCriterionId: 0,
+    },
+  })
 
   const routeQueryKey = ['routes', stateFilter]
   const routes = useQuery({
@@ -77,7 +86,7 @@ function RoutePlanningPage() {
     enabled: Boolean(selectedRoute?.id),
   })
 
-  const centers = useQuery({ queryKey: ['centers'], queryFn: centersApi.list })
+  const centers = useQuery({ queryKey: ['centers'], queryFn: centersApi.list, enabled: user?.role === 'LogisticsCoordinator' })
   const criteria = useQuery({ queryKey: ['balance-criteria'], queryFn: balanceCriteriaApi.list })
   const deliveryPersons = useQuery({
     queryKey: ['delivery-persons'],
@@ -86,12 +95,18 @@ function RoutePlanningPage() {
   })
 
   const generateRoute = useMutation({
-    mutationFn: routesApi.generate,
+    mutationFn: (payload: GenerateRoutePayload) => routesApi.generate(payload),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: ['routes'] })
       setSelectedId(created.routeId)
       setFormOpen(false)
       setFormError('')
+      form.reset({
+        scheduledDate: new Date().toISOString().slice(0, 16),
+        deliveryPersonId: '',
+        distributionCenterId: 0,
+        balanceCriterionId: 0,
+      })
     },
     onError: (error) => setFormError(getApiErrorMessage(error, 'No se pudo generar la ruta.')),
   })
@@ -107,21 +122,14 @@ function RoutePlanningPage() {
     onError: (error) => setReviewError(getApiErrorMessage(error, 'No se pudo registrar la revisión.')),
   })
 
-  const selectedState: Exclude<ViewState, 'all'> = stateFilter === 'all' ? 'Pending' : stateFilter
-
   const selectedCriterion = useMemo(
-    () => (criteria.data ?? []).find((criterion) => criterion.id === generatePayload.balanceCriterionId),
-    [criteria.data, generatePayload.balanceCriterionId],
+    () => (criteria.data ?? []).find((criterion) => criterion.id === form.watch('balanceCriterionId')),
+    [criteria.data, form.watch('balanceCriterionId')],
   )
 
-  function submitGeneration(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!generatePayload.scheduledDate || !generatePayload.deliveryPersonId || !generatePayload.distributionCenterId || !generatePayload.balanceCriterionId) {
-      setFormError('Selecciona fecha, centro, repartidor y criterio de equilibrio.')
-      return
-    }
+  function submitGeneration(values: GenerateRouteValues) {
     setFormError('')
-    generateRoute.mutate(generatePayload)
+    generateRoute.mutate(values)
   }
 
   function submitReview(decision: 'Approved' | 'Rejected') {
@@ -134,7 +142,7 @@ function RoutePlanningPage() {
       routeId: selectedRoute.id,
       decision,
       observations: reviewObservation.trim() || undefined,
-      ...(decision === 'Rejected' && reconfigCriterionId ? { newBalanceCriterionId: Number(reconfigCriterionId) } : {}),
+      ...(decision === 'Rejected' && reconfigCriterionId ? { balanceCritertiaId: Number(reconfigCriterionId) } : {}),
     })
   }
 
@@ -146,7 +154,7 @@ function RoutePlanningPage() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Rutas de reparto</h1>
           <p className="mt-1 text-sm text-neutral-500">Genera, consulta y revisa rutas con datos reales del backend.</p>
         </div>
-        {(user?.role === 'LogisticsCoordinator' || user?.role === 'Administrator') && (
+        {user?.role === 'LogisticsCoordinator' && (
           <button
             type="button"
             onClick={() => setFormOpen((open) => !open)}
@@ -159,29 +167,54 @@ function RoutePlanningPage() {
       </header>
 
       {formOpen && (
-        <form onSubmit={submitGeneration} className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <form onSubmit={form.handleSubmit(submitGeneration)} className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="mb-5 flex items-center gap-2"><RouteIcon className="h-5 w-5 text-neutral-500" /><h2 className="font-semibold text-neutral-900">Generar nueva ruta</h2></div>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-medium text-neutral-700">Fecha programada
-              <input type="datetime-local" value={generatePayload.scheduledDate} onChange={(e) => setGeneratePayload((p) => ({ ...p, scheduledDate: e.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal outline-none focus:border-neutral-500" />
-            </label>
+            <TextField label="Fecha programada" type="datetime-local" error={form.formState.errors.scheduledDate} {...form.register('scheduledDate')} />
             <label className="text-sm font-medium text-neutral-700">Centro de distribución
-              <select value={generatePayload.distributionCenterId || ''} onChange={(e) => setGeneratePayload((p) => ({ ...p, distributionCenterId: Number(e.target.value) }))} className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500">
-                <option value="">Selecciona un centro</option>
+              <select
+                {...form.register('distributionCenterId', { valueAsNumber: true })}
+                disabled={centers.isPending || centers.isError || !centers.data?.length}
+                aria-invalid={Boolean(form.formState.errors.distributionCenterId)}
+                aria-describedby={form.formState.errors.distributionCenterId ? 'route-center-error' : undefined}
+                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
+              >
+                <option value="">{centers.isPending ? 'Cargando centros…' : centers.isError ? 'Centros no disponibles para este rol' : 'Selecciona un centro'}</option>
                 {(centers.data ?? []).map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}
               </select>
+              {form.formState.errors.distributionCenterId && (
+                <span id="route-center-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.distributionCenterId.message}</span>
+              )}
             </label>
             <label className="text-sm font-medium text-neutral-700">Repartidor
-              <select value={generatePayload.deliveryPersonId} onChange={(e) => setGeneratePayload((p) => ({ ...p, deliveryPersonId: e.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500">
+              <select
+                {...form.register('deliveryPersonId')}
+                aria-invalid={Boolean(form.formState.errors.deliveryPersonId)}
+                aria-describedby={form.formState.errors.deliveryPersonId ? 'route-delivery-person-error' : undefined}
+                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
+              >
                 <option value="">Selecciona un repartidor</option>
                 {(deliveryPersons.data ?? []).map((person) => <option key={person.id} value={person.id}>{person.name} ({person.email})</option>)}
               </select>
+              {form.formState.errors.deliveryPersonId && (
+                <span id="route-delivery-person-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.deliveryPersonId.message}</span>
+              )}
+              {deliveryPersons.isError && <button type="button" onClick={() => deliveryPersons.refetch()} className="mt-1 text-xs text-rose-700 underline underline-offset-2">No se pudieron cargar repartidores. Reintentar</button>}
             </label>
             <label className="text-sm font-medium text-neutral-700">Criterio de equilibrio
-              <select value={generatePayload.balanceCriterionId || ''} onChange={(e) => setGeneratePayload((p) => ({ ...p, balanceCriterionId: Number(e.target.value) }))} className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500">
+              <select
+                {...form.register('balanceCriterionId', { valueAsNumber: true })}
+                aria-invalid={Boolean(form.formState.errors.balanceCriterionId)}
+                aria-describedby={form.formState.errors.balanceCriterionId ? 'route-balance-criterion-error' : undefined}
+                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
+              >
                 <option value="">Selecciona un criterio</option>
                 {(criteria.data ?? []).map((criterion) => <option key={criterion.id} value={criterion.id}>{criterion.name}</option>)}
               </select>
+              {form.formState.errors.balanceCriterionId && (
+                <span id="route-balance-criterion-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.balanceCriterionId.message}</span>
+              )}
+              {criteria.isError && <button type="button" onClick={() => criteria.refetch()} className="mt-1 text-xs text-rose-700 underline underline-offset-2">No se pudieron cargar criterios. Reintentar</button>}
             </label>
           </div>
 
@@ -197,7 +230,8 @@ function RoutePlanningPage() {
           )}
 
           {formError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{formError}</p>}
-          <button type="submit" disabled={generateRoute.isPending} className="mt-5 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50">{generateRoute.isPending ? 'Generando…' : 'Generar ruta'}</button>
+          {centers.isError && <p role="alert" className="mt-4 text-sm text-rose-700">{getApiErrorMessage(centers.error, 'El backend no permite consultar centros a este rol.')}</p>}
+          <PrimaryButton type="submit" fullWidth={false} loading={generateRoute.isPending} disabled={centers.isPending || centers.isError || !centers.data?.length} className="mt-5">{generateRoute.isPending ? 'Generando…' : 'Generar ruta'}</PrimaryButton>
         </form>
       )}
 
@@ -211,20 +245,20 @@ function RoutePlanningPage() {
         </label>
       </div>
 
-      {routes.isPending ? <div className="rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">Cargando rutas…</div> : routes.isError ? <div className="rounded-2xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-rose-700">No se pudieron cargar las rutas.</div> : list.length === 0 ? <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">No hay rutas para este filtro.</div> : (
+      {routes.isPending ? <div className="rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">Cargando rutas…</div> : routes.isError ? <QueryErrorState message="No se pudieron cargar las rutas." onRetry={() => routes.refetch()} /> : list.length === 0 ? <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">No hay rutas para este filtro.</div> : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
           <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500"><tr><th className="px-4 py-3 font-medium">Ruta</th><th className="px-4 py-3 font-medium">Centro</th><th className="px-4 py-3 font-medium">Programada</th><th className="px-4 py-3 font-medium">Carga</th><th className="px-4 py-3 font-medium">Estado</th></tr></thead>
+                <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500"><tr><th className="px-4 py-3 font-medium" scope="col">Ruta</th><th className="px-4 py-3 font-medium" scope="col">Centro</th><th className="px-4 py-3 font-medium" scope="col">Programada</th><th className="px-4 py-3 font-medium" scope="col">Carga</th><th className="px-4 py-3 font-medium" scope="col">Estado</th></tr></thead>
                 <tbody className="divide-y divide-neutral-100">
                   {list.map((route) => (
-                    <tr key={route.id} onClick={() => setSelectedId(route.id)} className={`cursor-pointer hover:bg-neutral-50 ${selectedRoute?.id === route.id ? 'bg-neutral-50' : ''}`}>
+                    <tr key={route.id} onClick={() => setSelectedId(route.id)} className={`list-enter cursor-pointer hover:bg-neutral-50 ${selectedRoute?.id === route.id ? 'bg-neutral-50' : ''}`}>
                       <td className="px-4 py-4"><p className="font-medium text-neutral-900">Ruta #{route.id}</p><p className="mt-1 text-xs text-neutral-500">Coord. {route.generatorCoordinatorId.slice(0, 8)}</p></td>
                       <td className="px-4 py-4 text-neutral-600">Centro #{route.distributionCenterId}</td>
                       <td className="px-4 py-4 text-neutral-600">{formatDate(route.scheduledDate)}</td>
                       <td className="px-4 py-4 text-neutral-600">{route.ordersOrdered?.length ?? 0} pedidos</td>
-                      <td className="px-4 py-4"><StatusBadge state={selectedState} /></td>
+                      <td className="px-4 py-4">{route.reviewState ? <StatusBadge state={route.reviewState} /> : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,7 +269,7 @@ function RoutePlanningPage() {
           <aside className="rounded-2xl border border-neutral-200 bg-white p-5">
             {selectedRoute ? (
               <>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Detalle</p><h2 className="mt-1 text-xl font-bold text-neutral-900">Ruta #{selectedRoute.id}</h2></div><StatusBadge state={selectedState} /></div>
+                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Detalle</p><h2 className="mt-1 text-xl font-bold text-neutral-900">Ruta #{selectedRoute.id}</h2></div>{selectedRoute.reviewState ? <StatusBadge state={selectedRoute.reviewState} /> : <span>—</span>}</div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-neutral-50 p-3"><CalendarDays className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">Programada</p><p className="mt-1 text-sm font-medium">{formatDate(selectedRoute.scheduledDate)}</p></div>
                   <div className="rounded-xl bg-neutral-50 p-3"><User className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">Repartidor</p><p className="mt-1 text-sm font-medium break-all">{selectedRoute.deliveryPersonId || 'Sin asignar'}</p></div>
@@ -267,24 +301,29 @@ function RoutePlanningPage() {
                 {routeMap.isPending ? (
                   <p className="mt-2 text-sm text-neutral-500">Cargando mapa de la ruta…</p>
                 ) : routeMap.isError ? (
-                  <p className="mt-2 text-sm text-neutral-500">Mapa no disponible (pendiente de datos/endpoint backend o sin geometría).</p>
+                  <div className="mt-2">
+                    <p className="text-sm text-neutral-500">Mapa no disponible (pendiente de datos/endpoint backend o sin geometría).</p>
+                    <button type="button" onClick={() => routeMap.refetch()} className="mt-2 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm hover:bg-neutral-50">Reintentar mapa</button>
+                  </div>
                 ) : routeMap.data && routeMap.data.stops.length > 0 ? (
                   <div className="mt-2"><RouteMap data={routeMap.data} /></div>
                 ) : routeMap.data ? (
                   <p className="mt-2 text-sm text-neutral-500">Esta ruta todavía no tiene paradas.</p>
                 ) : null}
 
-                {user?.role === 'OperationsSupervisor' && (stateFilter === 'Pending' || selectedState === 'Pending') && (
+                {user?.role === 'OperationsSupervisor' && selectedRoute.reviewState === 'Pending' && (
                   <div className="mt-6 border-t border-neutral-200 pt-5">
                     <h3 className="text-sm font-semibold text-neutral-900">Revisión de la ruta</h3>
-                    <textarea value={reviewObservation} onChange={(e) => setReviewObservation(e.target.value)} placeholder="Observaciones para la revisión o el rechazo" className="mt-3 min-h-24 w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-neutral-500" />
+                    <label htmlFor="route-review-observation" className="mt-3 block text-sm font-medium text-neutral-700">Observación
+                      <textarea id="route-review-observation" value={reviewObservation} onChange={(e) => setReviewObservation(e.target.value)} placeholder="Observaciones para la revisión o el rechazo" aria-invalid={Boolean(reviewError)} aria-describedby={reviewError ? 'route-review-error' : undefined} className="mt-1.5 min-h-24 w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm font-normal outline-none focus:border-neutral-500" />
+                    </label>
                     <label className="mt-3 block text-sm text-neutral-700">Criterio para re-confección (opcional al rechazar)
                       <select value={reconfigCriterionId} onChange={(e) => setReconfigCriterionId(e.target.value ? Number(e.target.value) : '')} className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500">
                         <option value="">Ninguno</option>
                         {(criteria.data ?? []).map((criterion) => <option key={criterion.id} value={criterion.id}>{criterion.name}</option>)}
                       </select>
                     </label>
-                    {reviewError && <p role="alert" className="mt-2 text-sm text-rose-600">{reviewError}</p>}
+                    {reviewError && <p id="route-review-error" role="alert" className="mt-2 text-sm text-rose-600">{reviewError}</p>}
                     <div className="mt-3 flex gap-2">
                       <button type="button" disabled={addReview.isPending} onClick={() => submitReview('Approved')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" /> Aprobar</button>
                       <button type="button" disabled={addReview.isPending} onClick={() => submitReview('Rejected')} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">Rechazar</button>

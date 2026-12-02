@@ -1,4 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Filter, Package, Plus, Search, X } from 'lucide-react'
 import { centersApi } from '../api/centers.api'
@@ -13,6 +15,9 @@ import {
   type OrderStatus,
 } from '../api/orders.api'
 import { StopSelector } from '../components/ui/StopSelector'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
+import { TextField } from '../components/ui/TextField'
+import { orderSchema, type OrderValues } from '../features/orders/schemas'
 import { useAuth } from '../features/auth/AuthProvider'
 
 const typeLabels: Record<DeliveryType, string> = {
@@ -27,34 +32,6 @@ const statusLabels: Record<OrderStatus, string> = {
   Delivered: 'Entregado',
   Returned: 'Devuelto',
 }
-
-interface OrderForm {
-  description: string
-  deliveryType: DeliveryType
-  priority: OrderPriority
-  weightKg: number
-  entryDate: string
-  deadlineAt: string
-  distributionCenterId: number
-  stopId: number
-  stopAddress: string
-  stopZoneId: number
-  stopZoneName: string
-}
-
-const initialForm = (): OrderForm => ({
-  description: '',
-  deliveryType: 'Parcel',
-  priority: 'Medium',
-  weightKg: 1,
-  entryDate: new Date().toISOString().slice(0, 10),
-  deadlineAt: '',
-  distributionCenterId: 1,
-  stopId: 0,
-  stopAddress: '',
-  stopZoneId: 0,
-  stopZoneName: '',
-})
 
 function PriorityBadge({ priority }: { priority: OrderPriority }) {
   const tone =
@@ -73,20 +50,50 @@ export function PedidosPage() {
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<ListOrdersParams>({ pageNumber: 1, pageSize: 20 })
   const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState<OrderForm>(initialForm)
   const [formError, setFormError] = useState('')
+  const [newStop, setNewStop] = useState(false)
 
   const orders = useQuery({
     queryKey: ['orders', filters],
     queryFn: () => ordersApi.list(filters),
   })
+  const centers = useQuery({ queryKey: ['centers'], queryFn: centersApi.list, enabled: user?.role === 'LogisticsCoordinator' })
   const zones = useQuery({ queryKey: ['zones'], queryFn: centersApi.listZones })
+
+  const form = useForm<OrderValues>({
+    resolver: zodResolver(orderSchema),
+    defaultValues: {
+      description: '',
+      deliveryType: 'Parcel',
+      priority: 'Medium',
+      weightKg: 1,
+      entryDate: new Date().toISOString().slice(0, 10),
+      deadlineAt: '',
+      distributionCenterId: 0,
+      stopId: undefined,
+      stopAddress: '',
+      stopZoneId: undefined,
+      stopZoneName: '',
+    },
+  })
 
   const createOrder = useMutation({
     mutationFn: (payload: CreateOrderPayload) => ordersApi.create(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['orders'] })
-      setForm(initialForm())
+      form.reset({
+        description: '',
+        deliveryType: 'Parcel',
+        priority: 'Medium',
+        weightKg: 1,
+        entryDate: new Date().toISOString().slice(0, 10),
+        deadlineAt: '',
+        distributionCenterId: 0,
+        stopId: undefined,
+        stopAddress: '',
+        stopZoneId: undefined,
+        stopZoneName: '',
+      })
       setFormError('')
       setFormOpen(false)
     },
@@ -112,34 +119,25 @@ export function PedidosPage() {
     setFilters((current) => ({ ...current, [key]: value, pageNumber: 1 }))
   }
 
-  function submitOrder(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (
-      !form.description.trim() ||
-      form.stopId === 0 ||
-      !form.deadlineAt ||
-      form.weightKg <= 0 ||
-      !form.entryDate
-    ) {
-      setFormError('Completa descripción, parada, peso, fecha de ingreso y fecha límite.')
-      return
-    }
-
-    const payload: CreateOrderPayload = {
-      description: form.description.trim(),
-      deliveryType: form.deliveryType,
-      priority: form.priority,
-      weightKg: form.weightKg,
-      entryDate: form.entryDate,
-      deadlineAt: form.deadlineAt,
-      distributionCenterId: form.distributionCenterId,
-      stopId: form.stopId,
-    }
+  function submitOrder(values: OrderValues) {
     setFormError('')
+    const payload: CreateOrderPayload = {
+      description: values.description.trim(),
+      deliveryType: values.deliveryType,
+      priority: values.priority,
+      weightKg: values.weightKg,
+      entryDate: values.entryDate,
+      deadlineAt: values.deadlineAt,
+      distributionCenterId: values.distributionCenterId,
+      ...(newStop
+        ? { stop: { address: values.stopAddress!.trim(), zoneId: values.stopZoneId! } }
+        : { stopId: values.stopId }),
+    }
     createOrder.mutate(payload)
   }
 
   const totalPages = orders.data ? Math.max(1, Math.ceil(orders.data.totalCount / orders.data.pageSize)) : 1
+  const currentPage = orders.data?.pageNumber ?? filters.pageNumber ?? 1
 
   return (
     <div className="space-y-6">
@@ -164,28 +162,19 @@ export function PedidosPage() {
       </header>
 
       {formOpen && (
-        <form onSubmit={submitOrder} className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <form onSubmit={form.handleSubmit(submitOrder)} className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="mb-5 flex items-center gap-2">
             <Package className="h-5 w-5 text-neutral-500" />
             <h2 className="font-semibold text-neutral-900">Registrar pedido</h2>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-medium text-neutral-700 md:col-span-2">
-              Descripción
-              <input
-                value={form.description}
-                onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Ej. Paquete de repuestos"
-              />
-            </label>
+            <div className="md:col-span-2"><TextField label="Descripción" error={form.formState.errors.description} placeholder="Ej. Paquete de repuestos" {...form.register('description')} /></div>
 
             <label className="text-sm font-medium text-neutral-700">
               Tipo de entrega
               <select
-                value={form.deliveryType}
-                onChange={(event) => setForm((current) => ({ ...current, deliveryType: event.target.value as DeliveryType }))}
+                {...form.register('deliveryType')}
                 className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
               >
                 {Object.entries(typeLabels).map(([value, label]) => (
@@ -199,8 +188,7 @@ export function PedidosPage() {
             <label className="text-sm font-medium text-neutral-700">
               Prioridad
               <select
-                value={form.priority}
-                onChange={(event) => setForm((current) => ({ ...current, priority: event.target.value as OrderPriority }))}
+                {...form.register('priority')}
                 className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
               >
                 {Object.entries(priorityLabels).map(([value, label]) => (
@@ -211,67 +199,64 @@ export function PedidosPage() {
               </select>
             </label>
 
-            <label className="text-sm font-medium text-neutral-700">
-              Peso (kg)
-              <input
-                type="number"
-                min="0.1"
-                step="0.1"
-                value={form.weightKg}
-                onChange={(event) => setForm((current) => ({ ...current, weightKg: Number(event.target.value) }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal outline-none focus:border-neutral-500"
-              />
-            </label>
+            <TextField label="Peso (kg)" type="number" min="0.1" step="0.1" error={form.formState.errors.weightKg} {...form.register('weightKg', { valueAsNumber: true })} />
 
-            <label className="text-sm font-medium text-neutral-700">
-              Fecha de ingreso
-              <input
-                type="date"
-                value={form.entryDate}
-                onChange={(event) => setForm((current) => ({ ...current, entryDate: event.target.value }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal outline-none focus:border-neutral-500"
-              />
-            </label>
+            <TextField label="Fecha de ingreso" type="date" error={form.formState.errors.entryDate} {...form.register('entryDate')} />
 
-            <label className="text-sm font-medium text-neutral-700">
-              Fecha límite
-              <input
-                type="datetime-local"
-                value={form.deadlineAt}
-                onChange={(event) => setForm((current) => ({ ...current, deadlineAt: event.target.value }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal outline-none focus:border-neutral-500"
-              />
-            </label>
+            <TextField label="Fecha límite" type="datetime-local" error={form.formState.errors.deadlineAt} {...form.register('deadlineAt')} />
 
             <label className="text-sm font-medium text-neutral-700">
               Centro de distribución
-              <input
-                type="number"
-                min="1"
-                value={form.distributionCenterId}
-                onChange={(event) => setForm((current) => ({ ...current, distributionCenterId: Number(event.target.value) }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal outline-none focus:border-neutral-500"
-              />
+              <select
+                {...form.register('distributionCenterId', { valueAsNumber: true })}
+                disabled={centers.isPending || centers.isError || !centers.data?.length}
+                aria-invalid={Boolean(form.formState.errors.distributionCenterId)}
+                aria-describedby={form.formState.errors.distributionCenterId ? 'order-center-error' : undefined}
+                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500 disabled:bg-neutral-50"
+              >
+                <option value="">{centers.isPending ? 'Cargando centros…' : centers.isError ? 'Centros no disponibles para este rol' : 'Selecciona un centro'}</option>
+                {(centers.data ?? []).map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}
+              </select>
+              {form.formState.errors.distributionCenterId && (
+                <span id="order-center-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.distributionCenterId.message}</span>
+              )}
+              {centers.isError && <span className="mt-1 block text-xs text-rose-600">{getApiErrorMessage(centers.error, 'El backend no permite consultar centros a este rol.')}</span>}
             </label>
 
             <div className="text-sm font-medium text-neutral-700 md:col-span-2">
-              <label htmlFor="order-stop">Parada</label>
-              <StopSelector
-                id="order-stop"
-                value={{ address: form.stopAddress, zoneId: form.stopZoneId }}
-                onChange={(selection, stop) =>
-                  setForm((current) => ({
-                    ...current,
-                    stopId: stop.id,
-                    stopAddress: selection.address,
-                    stopZoneId: selection.zoneId,
-                    stopZoneName: stop.zoneName,
-                  }))
-                }
-              />
-              <p className="mt-1 text-xs font-normal text-neutral-500">
-                Zona derivada: <span className="font-medium text-neutral-700">{form.stopZoneName || 'Selecciona una parada'}</span>
-              </p>
+              <label htmlFor={newStop ? 'new-stop-address' : 'order-stop'}>Parada</label>
+              <div className="mt-2 flex gap-2" role="group" aria-label="Tipo de parada">
+                <button type="button" aria-pressed={!newStop} onClick={() => { setNewStop(false); form.setValue('stopAddress', ''); form.setValue('stopZoneId', undefined); form.setValue('stopZoneName', '') }} className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium aria-pressed:bg-neutral-900 aria-pressed:text-white">Parada existente</button>
+                <button type="button" aria-pressed={newStop} disabled={zones.isError} onClick={() => { setNewStop(true); form.setValue('stopId', undefined) }} className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium aria-pressed:bg-neutral-900 aria-pressed:text-white disabled:opacity-50">Nueva dirección</button>
+              </div>
+              {newStop ? (
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <label htmlFor="new-stop-address" className="text-xs font-medium text-neutral-600">Dirección
+                    <input id="new-stop-address" aria-invalid={Boolean(form.formState.errors.stopId)} aria-describedby={form.formState.errors.stopId ? 'order-stop-error' : undefined} value={form.watch('stopAddress') ?? ''} onChange={(event) => form.setValue('stopAddress', event.target.value, { shouldValidate: true })} className="mt-1 block h-10 w-full rounded-lg border border-neutral-200 px-3 text-sm font-normal" />
+                  </label>
+                  <label htmlFor="new-stop-zone" className="text-xs font-medium text-neutral-600">Zona
+                    <select id="new-stop-zone" aria-invalid={Boolean(form.formState.errors.stopId)} aria-describedby={form.formState.errors.stopId ? 'order-stop-error' : undefined} disabled={zones.isPending || zones.isError || !zones.data?.length} value={form.watch('stopZoneId') ?? ''} onChange={(event) => { const zoneId = Number(event.target.value) || undefined; form.setValue('stopZoneId', zoneId, { shouldValidate: true }); form.setValue('stopZoneName', zones.data?.find((zone) => zone.id === zoneId)?.name ?? '') }} className="mt-1 block h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm font-normal disabled:bg-neutral-50">
+                      <option value="">{zones.isPending ? 'Cargando zonas…' : zones.isError ? 'Zonas no disponibles' : 'Selecciona una zona'}</option>
+                      {(zones.data ?? []).map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <StopSelector
+                  id="order-stop"
+                  ariaInvalid={Boolean(form.formState.errors.stopId)}
+                  ariaDescribedBy={form.formState.errors.stopId ? 'order-stop-error' : undefined}
+                  value={{ address: form.watch('stopAddress') ?? '', zoneId: form.watch('stopZoneId') ?? 0 }}
+                  onChange={(selection, stop) => {
+                    form.setValue('stopId', stop.id, { shouldValidate: true })
+                    form.setValue('stopAddress', selection.address)
+                    form.setValue('stopZoneId', selection.zoneId)
+                    form.setValue('stopZoneName', stop.zoneName)
+                  }}
+                />
+              )}
+              {form.formState.errors.stopId && <p id="order-stop-error" className="mt-1 text-xs font-normal text-rose-600">{form.formState.errors.stopId.message}</p>}
+              {newStop && zones.isError && <p role="alert" className="mt-1 text-xs font-normal text-rose-600">{getApiErrorMessage(zones.error, 'El backend no permite consultar zonas a este rol.')}</p>}
             </div>
           </div>
 
@@ -281,13 +266,15 @@ export function PedidosPage() {
             </p>
           )}
 
-          <button
+          <PrimaryButton
             type="submit"
-            disabled={createOrder.isPending}
-            className="mt-5 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
+            fullWidth={false}
+            loading={createOrder.isPending}
+            disabled={centers.isPending || centers.isError || !centers.data?.length}
+            className="mt-5"
           >
             {createOrder.isPending ? 'Guardando…' : 'Registrar pedido'}
-          </button>
+          </PrimaryButton>
         </form>
       )}
 
@@ -306,6 +293,7 @@ export function PedidosPage() {
 
           <label className="flex items-center gap-2 text-sm text-neutral-600">
             <Filter className="h-4 w-4" />
+            <span className="sr-only">Filtrar por zona</span>
             <select
               value={filters.zoneId ?? ''}
               onChange={(event) => updateFilter('zoneId', event.target.value ? Number(event.target.value) : undefined)}
@@ -319,8 +307,10 @@ export function PedidosPage() {
               ))}
             </select>
           </label>
+          {zones.isError && <div className="flex items-center gap-2 text-sm text-rose-700" role="alert"><span>No se pudieron cargar las zonas.</span><button type="button" onClick={() => zones.refetch()} className="underline underline-offset-2">Reintentar</button></div>}
 
           <select
+            aria-label="Filtrar por tipo de entrega"
             value={filters.deliveryType ?? ''}
             onChange={(event) => updateFilter('deliveryType', (event.target.value || undefined) as DeliveryType | undefined)}
             className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500"
@@ -334,6 +324,7 @@ export function PedidosPage() {
           </select>
 
           <select
+            aria-label="Filtrar por prioridad"
             value={filters.priority ?? ''}
             onChange={(event) => updateFilter('priority', (event.target.value || undefined) as OrderPriority | undefined)}
             className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500"
@@ -347,6 +338,7 @@ export function PedidosPage() {
           </select>
 
           <select
+            aria-label="Filtrar por estado"
             value={filters.status ?? ''}
             onChange={(event) => updateFilter('status', (event.target.value || undefined) as OrderStatus | undefined)}
             className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500"
@@ -363,7 +355,10 @@ export function PedidosPage() {
         {orders.isPending ? (
           <div className="p-8 text-center text-sm text-neutral-500">Cargando pedidos…</div>
         ) : orders.isError ? (
-          <div className="p-8 text-center text-sm text-rose-600">No se pudieron cargar los pedidos.</div>
+          <div className="p-8 text-center" role="alert">
+            <p className="text-sm text-rose-600">No se pudieron cargar los pedidos.</p>
+            <button type="button" onClick={() => orders.refetch()} className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">Reintentar</button>
+          </div>
         ) : filteredOrders.length === 0 ? (
           <div className="p-8 text-center text-sm text-neutral-500">No hay pedidos que coincidan con los filtros.</div>
         ) : (
@@ -372,18 +367,17 @@ export function PedidosPage() {
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Pedido</th>
-                    <th className="px-4 py-3 font-medium">Destino</th>
-                    <th className="px-4 py-3 font-medium">Tipo</th>
-                    <th className="px-4 py-3 font-medium">Prioridad</th>
-                    <th className="px-4 py-3 font-medium">Estado</th>
-                    <th className="px-4 py-3 text-right font-medium">Límite</th>
-                    {user?.role === 'LogisticsCoordinator' && <th className="px-4 py-3 text-right font-medium">Clasificación</th>}
+                    <th className="px-4 py-3 font-medium" scope="col">Pedido</th>
+                    <th className="px-4 py-3 font-medium" scope="col">Destino</th>
+                    <th className="px-4 py-3 font-medium" scope="col">Tipo</th>
+                    <th className="px-4 py-3 font-medium" scope="col">Prioridad</th>
+                    <th className="px-4 py-3 font-medium" scope="col">Estado</th>
+                    <th className="px-4 py-3 text-right font-medium" scope="col">Límite</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {filteredOrders.map((order: Order) => (
-                    <tr key={order.id} className="hover:bg-neutral-50">
+                    <tr key={order.id} className="list-enter hover:bg-neutral-50">
                       <td className="px-4 py-4">
                         <p className="font-medium text-neutral-900">#{order.id} · {order.description}</p>
                         <p className="mt-1 text-xs text-neutral-500">{order.weightKg} kg · {order.centerName}</p>
@@ -398,18 +392,6 @@ export function PedidosPage() {
                       <td className="px-4 py-4 text-right text-neutral-600">
                         {new Date(order.deadlineAt).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </td>
-                      {user?.role === 'LogisticsCoordinator' && (
-                        <td className="px-4 py-4 text-right">
-                          <button
-                            type="button"
-                            disabled
-                            title="Pendiente de endpoint backend de clasificación y validación de propiedad del pedido"
-                            className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-500 disabled:cursor-not-allowed disabled:opacity-60"
-                          >
-                            Clasificar
-                          </button>
-                        </td>
-                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -423,16 +405,16 @@ export function PedidosPage() {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  disabled={(filters.pageNumber ?? 1) <= 1}
-                  onClick={() => setFilters((current) => ({ ...current, pageNumber: (current.pageNumber ?? 1) - 1 }))}
+                  disabled={currentPage <= 1}
+                  onClick={() => setFilters((current) => ({ ...current, pageNumber: currentPage - 1 }))}
                   className="rounded-lg border border-neutral-200 px-3 py-1.5 disabled:opacity-40"
                 >
                   Anterior
                 </button>
                 <button
                   type="button"
-                  disabled={(filters.pageNumber ?? 1) >= totalPages}
-                  onClick={() => setFilters((current) => ({ ...current, pageNumber: (current.pageNumber ?? 1) + 1 }))}
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setFilters((current) => ({ ...current, pageNumber: currentPage + 1 }))}
                   className="rounded-lg border border-neutral-200 px-3 py-1.5 disabled:opacity-40"
                 >
                   Siguiente

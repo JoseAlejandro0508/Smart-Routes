@@ -10,6 +10,8 @@ import {
   type ComparisonOperator,
 } from '../api/balance-criteria.api'
 import { getApiErrorMessage } from '../api/http'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
+import { QueryErrorState } from '../components/ui/QueryErrorState'
 import type { DeliveryType } from '../api/orders.api'
 import {
   balanceCriterionSchema,
@@ -285,14 +287,10 @@ export function CriteriosPage() {
             })}
           </div>
 
-          <button
-            type="submit"
-            disabled={createCriterion.isPending}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
-          >
+          <PrimaryButton type="submit" fullWidth={false} loading={createCriterion.isPending} className="mt-6">
             <Save className="h-4 w-4" />
             {createCriterion.isPending ? 'Guardando…' : 'Crear criterio'}
-          </button>
+          </PrimaryButton>
         </form>
       )}
 
@@ -304,7 +302,7 @@ export function CriteriosPage() {
         {criteria.isPending ? (
           <p className="p-8 text-center text-sm text-neutral-500">Cargando criterios…</p>
         ) : criteria.isError ? (
-          <p className="p-8 text-center text-sm text-rose-600">No se pudieron cargar los criterios.</p>
+          <QueryErrorState message="No se pudieron cargar los criterios." onRetry={() => criteria.refetch()} />
         ) : (criteria.data ?? []).length === 0 ? (
           <p className="p-8 text-center text-sm text-neutral-500">Aún no hay criterios registrados.</p>
         ) : (

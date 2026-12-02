@@ -108,7 +108,6 @@ export const routesHandlers = [
     if (!isAuthorized(request)) return unauthorized()
 
     const payload = (await request.json()) as AddReviewPayload & {
-      balanceCritertiaId?: number
       balanceCriteria?: unknown
     }
 

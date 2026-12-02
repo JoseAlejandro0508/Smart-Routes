@@ -1,6 +1,7 @@
 // src/routes/guards.tsx
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthProvider'
+import { Unauthorized } from '../components/ui/Unauthorized'
 import type { User } from '../api/auth.api'
 
 /** Guarda de ruta que exige una sesión autenticada. */
@@ -43,9 +44,10 @@ export function RequireRole({ roles }: { roles: User['role'][] }) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
   if (!roles.includes(user.role)) {
-    // Tiene sesión pero no el rol → a su home. El menú nunca le mostró
-    // la opción: esto cubre el caso "URL escrita a mano".
-    return <Navigate to="/" replace />
+    // Tiene sesión pero no el rol → muestra un estado 403 claro en lugar
+    // de redirigir en silencio. El menú nunca le mostró la opción: esto
+    // cubre el caso "URL escrita a mano".
+    return <Unauthorized requiredRoles={roles} backTo="/" />
   }
   return <Outlet />
 }

@@ -29,7 +29,8 @@ export interface Route {
   ordersOrdered: RouteOrder[]
   balanceCriterion?: BalanceCriterion | null
   created: string
-  /** Estado derivado de la última revisión (cuando está disponible en cliente). */
+  /** Estado de la última revisión, cuando el backend lo incluya. */
+  reviewState?: ReviewDecision
 }
 
 /** Filtros para consultar rutas. */
@@ -66,7 +67,7 @@ export interface AddReviewPayload {
   routeId: number
   decision: ReviewDecision
   observations?: string
-  newBalanceCriterionId?: number
+  balanceCritertiaId?: number
 }
 
 /** Coordenadas/parada del mapa de ruta. */

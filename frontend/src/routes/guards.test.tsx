@@ -128,7 +128,7 @@ describe('RequireRole', () => {
     expect(screen.getByText('Login')).toBeInTheDocument()
   })
 
-  it('redirige al inicio si el rol no está permitido', () => {
+  it('muestra estado 403 si el rol no está permitido', () => {
     auth.user = coordinator
     renderWithRouter(
       '/admin',
@@ -136,7 +136,8 @@ describe('RequireRole', () => {
         <Route index element={<p>Administración</p>} />
       </Route>,
     )
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByText('No tienes permiso para ver esta sección')).toBeInTheDocument()
+    expect(screen.getByText('Administrator')).toBeInTheDocument()
   })
 
   it('deja pasar si el rol está permitido', () => {

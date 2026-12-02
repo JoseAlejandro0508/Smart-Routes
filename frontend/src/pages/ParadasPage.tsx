@@ -1,13 +1,19 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Filter, MapPin, Pencil, Plus, X } from 'lucide-react'
-import { ZONES, stopsApi, type Stop, type StopPayload } from '../api/stops.api'
-
-const emptyForm: StopPayload = { address: '', zoneId: 1 }
+import { stopsApi, type Stop, type StopPayload } from '../api/stops.api'
+import { centersApi } from '../api/centers.api'
+import { getApiErrorMessage } from '../api/http'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
+import { TextField } from '../components/ui/TextField'
+import { stopSchema, type StopValues } from '../features/stops/schemas'
 
 /** Pantalla de gestión de paradas: listado, filtro por zona y alta/edición. */
 export function ParadasPage() {
   const queryClient = useQueryClient()
+  const zones = useQuery({ queryKey: ['zones'], queryFn: centersApi.listZones })
   const [zoneFilter, setZoneFilter] = useState<'all' | number>('all')
   const stops = useQuery({
     queryKey: ['stops', zoneFilter],
@@ -15,8 +21,12 @@ export function ParadasPage() {
   })
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Stop | null>(null)
-  const [form, setForm] = useState<StopPayload>(emptyForm)
   const [formError, setFormError] = useState('')
+
+  const form = useForm<StopValues>({
+    resolver: zodResolver(stopSchema),
+    defaultValues: { address: '', zoneId: 0 },
+  })
 
   const saveStop = useMutation({
     mutationFn: async (payload: StopPayload) =>
@@ -25,40 +35,35 @@ export function ParadasPage() {
       await queryClient.invalidateQueries({ queryKey: ['stops'] })
       closeForm()
     },
-    onError: () => setFormError('No se pudo guardar la parada. Intenta de nuevo.'),
+    onError: (error) => setFormError(getApiErrorMessage(error, 'No se pudo guardar la parada. Intenta de nuevo.')),
   })
 
   const filteredStops = useMemo(() => stops.data ?? [], [stops.data])
 
   function openCreate() {
     setEditing(null)
-    setForm(emptyForm)
+    form.reset({ address: '', zoneId: 0 })
     setFormError('')
     setFormOpen(true)
   }
 
   function openEdit(stop: Stop) {
     setEditing(stop)
-    setForm({ address: stop.address, zoneId: stop.zoneId })
+    form.reset({ address: stop.address, zoneId: stop.zoneId })
     setFormError('')
     setFormOpen(true)
   }
 
   function closeForm() {
     setEditing(null)
-    setForm(emptyForm)
+    form.reset({ address: '', zoneId: 0 })
     setFormError('')
     setFormOpen(false)
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!form.address.trim()) {
-      setFormError('La dirección es obligatoria.')
-      return
-    }
+  function submit(values: StopValues) {
     setFormError('')
-    saveStop.mutate({ address: form.address.trim(), zoneId: form.zoneId })
+    saveStop.mutate({ address: values.address.trim(), zoneId: values.zoneId })
   }
 
   return (
@@ -82,7 +87,7 @@ export function ParadasPage() {
       </header>
 
       {formOpen && (
-        <form onSubmit={submit} className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <form onSubmit={form.handleSubmit(submit)} className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="mb-5 flex items-center gap-2">
             <MapPin className="h-5 w-5 text-neutral-500" />
             <h2 className="font-semibold text-neutral-900">
@@ -90,30 +95,27 @@ export function ParadasPage() {
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-medium text-neutral-700 md:col-span-2">
-              Dirección
-              <input
-                value={form.address}
-                onChange={(event) => setForm((current) => ({ ...current, address: event.target.value }))}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Calle, número y referencias"
-              />
-            </label>
+            <div className="md:col-span-2"><TextField label="Dirección" error={form.formState.errors.address} placeholder="Calle, número y referencias" {...form.register('address')} /></div>
             <label className="text-sm font-medium text-neutral-700">
               Zona
               <select
-                value={form.zoneId}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, zoneId: Number(event.target.value) }))
-                }
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500"
+                {...form.register('zoneId', { valueAsNumber: true })}
+                disabled={zones.isPending || zones.isError || !zones.data?.length}
+                aria-invalid={Boolean(form.formState.errors.zoneId)}
+                aria-describedby={form.formState.errors.zoneId ? 'stop-zone-error' : undefined}
+                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500 disabled:bg-neutral-50"
               >
-                {ZONES.map((zone) => (
+                <option value="">{zones.isPending ? 'Cargando zonas…' : zones.isError ? 'Zonas no disponibles' : 'Selecciona una zona'}</option>
+                {(zones.data ?? []).map((zone) => (
                   <option key={zone.id} value={zone.id}>
                     {zone.name}
                   </option>
                 ))}
               </select>
+              {form.formState.errors.zoneId && (
+                <span id="stop-zone-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.zoneId.message}</span>
+              )}
+              {zones.isError && <span className="mt-1 block text-xs text-rose-600">{getApiErrorMessage(zones.error, 'El backend no permite consultar zonas a este rol.')}</span>}
             </label>
           </div>
           {formError && (
@@ -122,13 +124,14 @@ export function ParadasPage() {
             </p>
           )}
           <div className="mt-5 flex gap-3">
-            <button
+            <PrimaryButton
               type="submit"
-              disabled={saveStop.isPending}
-              className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
+              fullWidth={false}
+              loading={saveStop.isPending}
+              disabled={zones.isPending || zones.isError || !zones.data?.length}
             >
               {saveStop.isPending ? 'Guardando…' : editing ? 'Guardar cambios' : 'Registrar parada'}
-            </button>
+            </PrimaryButton>
             {editing && (
               <button
                 type="button"
@@ -155,19 +158,26 @@ export function ParadasPage() {
               className="h-10 rounded-lg border border-neutral-200 bg-white px-3 outline-none focus:border-neutral-500"
             >
               <option value="all">Todas las zonas</option>
-              {ZONES.map((zone) => (
+              {(zones.data ?? []).map((zone) => (
                 <option key={zone.id} value={zone.id}>
                   {zone.name}
                 </option>
               ))}
             </select>
           </label>
+          {zones.isError && <div className="flex items-center gap-2 text-sm text-rose-700" role="alert">
+            <span>No se pudieron cargar las zonas.</span>
+            <button type="button" onClick={() => zones.refetch()} className="underline underline-offset-2">Reintentar</button>
+          </div>}
         </div>
 
         {stops.isPending ? (
           <div className="p-8 text-center text-sm text-neutral-500">Cargando paradas…</div>
         ) : stops.isError ? (
-          <div className="p-8 text-center text-sm text-rose-600">No se pudieron cargar las paradas.</div>
+          <div className="p-8 text-center">
+            <p className="text-sm text-rose-600">No se pudieron cargar las paradas.</p>
+            <button type="button" onClick={() => stops.refetch()} className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">Reintentar</button>
+          </div>
         ) : filteredStops.length === 0 ? (
           <div className="p-8 text-center text-sm text-neutral-500">
             No hay paradas que coincidan con el filtro.
@@ -177,15 +187,15 @@ export function ParadasPage() {
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Parada</th>
-                  <th className="px-4 py-3 font-medium">Zona</th>
-                  <th className="px-4 py-3 font-medium">Dirección</th>
-                  <th className="px-4 py-3 text-right font-medium">Acciones</th>
+                  <th className="px-4 py-3 font-medium" scope="col">Parada</th>
+                  <th className="px-4 py-3 font-medium" scope="col">Zona</th>
+                  <th className="px-4 py-3 font-medium" scope="col">Dirección</th>
+                  <th className="px-4 py-3 text-right font-medium" scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {filteredStops.map((stop) => (
-                  <tr key={stop.id} className="hover:bg-neutral-50">
+                  <tr key={stop.id} className="list-enter hover:bg-neutral-50">
                     <td className="px-4 py-4 font-medium text-neutral-900">#{stop.id}</td>
                     <td className="px-4 py-4 text-neutral-700">{stop.zoneName}</td>
                     <td className="px-4 py-4 text-neutral-600">{stop.address}</td>

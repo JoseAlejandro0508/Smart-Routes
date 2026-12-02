@@ -6,9 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { changePasswordSchema, type ChangePasswordValues } from '../features/auth/schemas'
 import { authApi } from '../api/auth.api'
-import { applyApiErrors, getApiErrorMessage } from '../api/http'
+import { applyApiErrors, getApiErrorMessage, tokenStore } from '../api/http'
 import { TextField } from '../components/ui/TextField'
 import { PasswordStrength } from '../components/auth/PasswordStrength'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
 
@@ -42,6 +43,9 @@ export function ProfilePage() {
       })
       notify('Contraseña actualizada')
       reset() // limpia el formulario tras el éxito
+      // El backend revoca los refresh tokens: limpiamos la sesión y salimos
+      tokenStore.clear()
+      window.dispatchEvent(new CustomEvent('auth:session-expired'))
     } catch (err) {
       const applied = applyApiErrors(err, setError, {
         fields: ['currentPassword', 'password', 'confirmPassword'],
@@ -122,13 +126,9 @@ export function ProfilePage() {
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-neutral-900 px-4 py-2 font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
-            >
+            <PrimaryButton type="submit" fullWidth={false} loading={isSubmitting} className="h-10">
               {isSubmitting ? 'Actualizando…' : 'Actualizar contraseña'}
-            </button>
+            </PrimaryButton>
 
             <p className="text-xs text-neutral-500">
               Se cerrarán las sesiones activas en otros dispositivos.

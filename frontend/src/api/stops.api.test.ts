@@ -1,26 +1,11 @@
 // @vitest-environment node
+import { AxiosError } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http } from './http'
-import { stopsApi, ZONES, zoneNameOf } from './stops.api'
+import { stopsApi } from './stops.api'
 
 afterEach(() => {
   vi.restoreAllMocks()
-})
-
-describe('stops.api', () => {
-  it('expone las zonas disponibles', () => {
-    expect(ZONES).toEqual([
-      { id: 1, name: 'Centro' },
-      { id: 2, name: 'Vedado' },
-      { id: 3, name: 'Plaza' },
-    ])
-  })
-
-  it('resuelve el nombre de zona por id', () => {
-    expect(zoneNameOf(1)).toBe('Centro')
-    expect(zoneNameOf(2)).toBe('Vedado')
-    expect(zoneNameOf(99)).toBe('Desconocida')
-  })
 })
 
 describe('stopsApi', () => {
@@ -50,5 +35,41 @@ describe('stopsApi', () => {
 
     expect(put).toHaveBeenCalledWith('/stops/7', { address: 'Calle 2', zoneId: 1 })
     expect(remove).toHaveBeenCalledWith('/stops/7')
+  })
+
+  it('lanza error 400 al crear direccion duplicada en misma zona', async () => {
+    const post = vi
+      .spyOn(http, 'post')
+      .mockRejectedValue(
+        new AxiosError('Bad Request', 'ERR_BAD_REQUEST', undefined as any, undefined, {
+          status: 400,
+          statusText: 'Bad Request',
+          headers: {},
+          config: {} as any,
+          data: { title: 'Bad Request', detail: 'Direccion duplicada' },
+        })
+      )
+
+    await expect(stopsApi.create({ address: 'Calle 1', zoneId: 2 })).rejects.toMatchObject({
+      response: { status: 400 },
+    })
+
+    expect(post).toHaveBeenCalledWith('/stops/create-stop', { address: 'Calle 1', zoneId: 2 })
+  })
+
+  it('lanza error 404 cuando la zona no existe', async () => {
+    vi.spyOn(http, 'post').mockRejectedValue(
+      new AxiosError('Not Found', 'ERR_BAD_REQUEST', undefined as any, undefined, {
+        status: 404,
+        statusText: 'Not Found',
+        headers: {},
+        config: {} as any,
+        data: { title: 'Not Found', detail: 'Zona inexistente' },
+      })
+    )
+
+    await expect(stopsApi.create({ address: 'Calle 1', zoneId: 999 })).rejects.toMatchObject({
+      response: { status: 404 },
+    })
   })
 })

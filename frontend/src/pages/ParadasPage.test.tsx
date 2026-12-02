@@ -33,6 +33,17 @@ function renderPage() {
 }
 
 describe('ParadasPage', () => {
+  it('permite enfocar Dirección con teclado al abrir el formulario', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await screen.findByText('Calle 23 #456')
+    await user.click(screen.getByRole('button', { name: 'Nueva parada' }))
+    await user.tab()
+
+    expect(screen.getByLabelText('Dirección')).toHaveFocus()
+  })
+
   it('registra una parada y la muestra en la tabla', async () => {
     const user = userEvent.setup()
     renderPage()
@@ -67,5 +78,19 @@ describe('ParadasPage', () => {
 
     expect(await screen.findByText('Avenida 5ta #120')).toBeInTheDocument()
     expect(screen.queryByText('Calle 23 #456')).not.toBeInTheDocument()
+  })
+
+  it('requiere elegir una zona y asocia el error al selector', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await screen.findByText('Calle 23 #456')
+    await user.click(screen.getByRole('button', { name: 'Nueva parada' }))
+    await user.type(screen.getByLabelText('Dirección'), 'Calle Nueva 99')
+    await user.click(screen.getByRole('button', { name: 'Registrar parada' }))
+
+    const zoneSelect = screen.getByRole('combobox', { name: /Zona/ })
+    expect(zoneSelect).toHaveAttribute('aria-invalid', 'true')
+    expect(zoneSelect).toHaveAttribute('aria-describedby', 'stop-zone-error')
   })
 })

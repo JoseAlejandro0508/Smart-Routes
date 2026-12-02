@@ -1,13 +1,15 @@
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Download, FileText, PackageCheck, Table2 } from 'lucide-react'
 import { deliveriesApi } from '../api/deliveries.api'
 import { backendCapabilities, isBackendPending } from '../api/capabilities'
 import { reportsApi, type ReportId } from '../api/reports.api'
-import { ReportChart } from '../components/ui/ReportChart'
+import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { SortableTable, type SortableRow } from '../components/ui/SortableTable'
 import { useAuth } from '../features/auth/AuthProvider'
 import { exportElementToPdf } from '../utils/exportPdf'
+
+const ReportChart = lazy(() => import('../components/ui/ReportChart').then((module) => ({ default: module.ReportChart })))
 
 const reportOptions: Array<{ id: ReportId; label: string }> = [
   { id: 'generated-routes', label: 'Rutas generadas por centro' },
@@ -108,7 +110,9 @@ export function ReportesPage() {
           {deliveryReports.isPending ? (
             <p className="mt-4 text-sm text-neutral-500">Cargando entregas por centro…</p>
           ) : deliveryReports.isError ? (
-            <p className="mt-4 text-sm text-rose-700">No se pudieron cargar los reportes de entrega por centro.</p>
+            <div className="mt-4">
+              <QueryErrorState message="No se pudieron cargar los reportes de entrega por centro." onRetry={() => deliveryReports.refetch()} />
+            </div>
           ) : (deliveryReports.data ?? []).length === 0 ? (
             <p className="mt-4 text-sm text-neutral-500">No hay datos de entregas disponibles.</p>
           ) : (
@@ -216,9 +220,7 @@ export function ReportesPage() {
           Generando reporte…
         </div>
       ) : report.isError ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-rose-700">
-          No se pudo cargar el reporte.
-        </div>
+        <QueryErrorState message="No se pudo cargar el reporte." onRetry={() => report.refetch()} />
       ) : report.data ? (
         <div ref={exportRef} className="space-y-6 bg-neutral-50">
           <section className="rounded-2xl border border-neutral-200 bg-white p-5">
@@ -244,7 +246,9 @@ export function ReportesPage() {
               <p className="mb-4 text-xs font-medium uppercase tracking-wide text-neutral-400">
                 Resumen visual
               </p>
-              <ReportChart columns={report.data.columns} rows={sortedRows.length ? sortedRows : displayedRows} title={report.data.title} />
+              <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500" role="status">Cargando gráfico…</p>}>
+                <ReportChart columns={report.data.columns} rows={sortedRows.length ? sortedRows : displayedRows} title={report.data.title} />
+              </Suspense>
               {reportId === 'priority-correlation' && <p className="mt-3 text-xs text-neutral-500">Vista limitada a top 10 registros cuando aplica (frontend).</p>}
             </section>
           ) : (

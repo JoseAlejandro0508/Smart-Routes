@@ -6,6 +6,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Building2, MapPinned, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import { centersApi, type CenterPayload, type DistributionCenter, type Zone } from '../api/centers.api'
 import { getApiErrorMessage } from '../api/http'
+import { PrimaryButton } from '../components/ui/PrimaryButton'
+import { TextField } from '../components/ui/TextField'
+import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { centerSchema, zoneSchema, type CenterValues, type ZoneValues } from '../features/centers/schemas'
 
 const emptyCenter: CenterValues = {
@@ -175,61 +178,13 @@ export function CentrosPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-medium text-neutral-700">
-              Nombre
-              <input
-                {...centerForm.register('name')}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Centro Habana"
-              />
-              {centerForm.formState.errors.name && (
-                <span className="mt-1 block text-xs text-rose-600">{centerForm.formState.errors.name.message}</span>
-              )}
-            </label>
+            <TextField label="Nombre" error={centerForm.formState.errors.name} placeholder="Centro Habana" {...centerForm.register('name')} />
 
-            <label className="text-sm font-medium text-neutral-700">
-              Programa logístico
-              <input
-                {...centerForm.register('logisticsProgram')}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Programa urbano"
-              />
-              {centerForm.formState.errors.logisticsProgram && (
-                <span className="mt-1 block text-xs text-rose-600">
-                  {centerForm.formState.errors.logisticsProgram.message}
-                </span>
-              )}
-            </label>
+            <TextField label="Programa logístico" error={centerForm.formState.errors.logisticsProgram} placeholder="Programa urbano" {...centerForm.register('logisticsProgram')} />
 
-            <label className="text-sm font-medium text-neutral-700">
-              Latitud
-              <input
-                type="number"
-                step="any"
-                {...centerForm.register('latitude', {
-                  setValueAs: (value) => (value === '' || value === null ? undefined : Number(value)),
-                })}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="23.132"
-              />
-              {centerForm.formState.errors.latitude && (
-                <span className="mt-1 block text-xs text-rose-600">{centerForm.formState.errors.latitude.message}</span>
-              )}
-            </label>
+            <TextField label="Latitud" type="number" step="any" error={centerForm.formState.errors.latitude} placeholder="23.132" {...centerForm.register('latitude', { setValueAs: (value) => (value === '' || value === null ? undefined : Number(value)) })} />
 
-            <label className="text-sm font-medium text-neutral-700">
-              Longitud
-              <input
-                type="number"
-                step="any"
-                {...centerForm.register('longitude', { valueAsNumber: true })}
-                className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="-82.374"
-              />
-              {centerForm.formState.errors.longitude && (
-                <span className="mt-1 block text-xs text-rose-600">{centerForm.formState.errors.longitude.message}</span>
-              )}
-            </label>
+            <TextField label="Longitud" type="number" step="any" error={centerForm.formState.errors.longitude} placeholder="-82.374" {...centerForm.register('longitude', { valueAsNumber: true })} />
           </div>
 
           <fieldset className="mt-5">
@@ -246,28 +201,26 @@ export function CentrosPage() {
                 >
                   <input
                     type="checkbox"
-                    className="sr-only"
+                    className="h-4 w-4 accent-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     checked={selectedZoneIds.includes(zone.id)}
                     onChange={() => toggleZone(zone.id)}
+                    aria-invalid={Boolean(centerForm.formState.errors.coveredZoneIds)}
+                    aria-describedby={centerForm.formState.errors.coveredZoneIds ? 'center-zones-error' : undefined}
                   />
                   {zone.name}
                 </label>
               ))}
             </div>
             {centerForm.formState.errors.coveredZoneIds && (
-              <p className="mt-1 text-xs text-rose-600">{centerForm.formState.errors.coveredZoneIds.message}</p>
+              <p id="center-zones-error" className="mt-1 text-xs text-rose-600">{centerForm.formState.errors.coveredZoneIds.message}</p>
             )}
           </fieldset>
 
           <div className="mt-5 flex gap-3">
-            <button
-              type="submit"
-              disabled={saveCenter.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
-            >
+            <PrimaryButton type="submit" fullWidth={false} loading={saveCenter.isPending}>
               <Save className="h-4 w-4" />
               {saveCenter.isPending ? 'Guardando…' : editingCenter ? 'Guardar cambios' : 'Registrar centro'}
-            </button>
+            </PrimaryButton>
             <button
               type="button"
               onClick={closeCenterForm}
@@ -289,7 +242,7 @@ export function CentrosPage() {
           {centers.isPending ? (
             <p className="p-8 text-center text-sm text-neutral-500">Cargando centros…</p>
           ) : centers.isError ? (
-            <p className="p-8 text-center text-sm text-rose-600">No se pudieron cargar los centros.</p>
+            <QueryErrorState message="No se pudieron cargar los centros." onRetry={() => centers.refetch()} />
           ) : (centers.data ?? []).length === 0 ? (
             <p className="p-8 text-center text-sm text-neutral-500">Aún no hay centros registrados.</p>
           ) : (
@@ -364,14 +317,10 @@ export function CentrosPage() {
               )}
             </label>
             <div className="mt-3 flex gap-2">
-              <button
-                type="submit"
-                disabled={saveZone.isPending}
-                className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white hover:bg-neutral-700 disabled:opacity-50"
-              >
+              <PrimaryButton type="submit" fullWidth={false} loading={saveZone.isPending} className="h-10 px-3 text-xs">
                 <Save className="h-3.5 w-3.5" />
                 {saveZone.isPending ? 'Guardando…' : editingZone ? 'Guardar' : 'Agregar'}
-              </button>
+              </PrimaryButton>
               {editingZone && (
                 <button
                   type="button"
@@ -390,7 +339,7 @@ export function CentrosPage() {
           {zones.isPending ? (
             <p className="p-5 text-center text-sm text-neutral-500">Cargando zonas…</p>
           ) : zones.isError ? (
-            <p className="p-5 text-center text-sm text-rose-600">No se pudieron cargar las zonas.</p>
+            <QueryErrorState message="No se pudieron cargar las zonas." onRetry={() => zones.refetch()} />
           ) : (
             <ul className="divide-y divide-neutral-100">
               {(zones.data ?? []).map((zone) => (

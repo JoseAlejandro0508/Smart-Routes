@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../features/auth/AuthProvider'
+import { ThemeToggle } from '../../features/theme/ThemeToggle'
 import { NAV_ITEMS, ROLE_LABELS } from './navConfig'
 
 const COLLAPSE_KEY = 'shell.sidebar-collapsed'
@@ -98,6 +99,7 @@ function SidebarContent({
           {mostrarToggle && (
             <button
               type="button"
+              aria-label={colapsada ? 'Expandir menú' : 'Colapsar menú'}
               onClick={onToggleColapso}
               title={colapsada ? 'Expandir menú' : 'Colapsar menú'}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
@@ -107,6 +109,7 @@ function SidebarContent({
           )}
           <button
             type="button"
+            aria-label="Cerrar sesión"
             onClick={logout}
             title="Cerrar sesión"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
@@ -203,10 +206,15 @@ export function AppShell() {
 
           <h1 className="text-sm font-semibold">{titulo}</h1>
 
+          <ThemeToggle />
+
           {/* Menú del usuario */}
           <div className="relative ml-auto">
             <button
               type="button"
+              aria-label="Menú de usuario"
+              aria-controls="user-actions"
+              aria-expanded={menuUsuario}
               onClick={() => setMenuUsuario((v) => !v)}
               className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-neutral-100"
             >
@@ -225,7 +233,7 @@ export function AppShell() {
                   className="fixed inset-0 z-10 cursor-default"
                   onClick={() => setMenuUsuario(false)}
                 />
-                <div className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
+                <div id="user-actions" aria-label="Acciones de usuario" className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
                   <div className="px-3 py-2">
                     <p className="truncate text-sm font-medium">{user?.name}</p>
                     <p className="truncate text-xs text-neutral-500">{user?.email}</p>
@@ -255,7 +263,9 @@ export function AppShell() {
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

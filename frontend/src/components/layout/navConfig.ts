@@ -53,12 +53,12 @@ const SOLO_ADMIN: User['role'][] = ['Administrator']
 
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Inicio', icon: Home, roles: TODOS },
-  { to: '/pedidos', label: 'Pedidos', icon: Package, roles: TODOS },
+  { to: '/pedidos', label: 'Pedidos', icon: Package, roles: ['LogisticsCoordinator'] },
   { to: '/paradas', label: 'Paradas', icon: MapPin, roles: ['LogisticsCoordinator', 'Administrator'] },
   { to: '/rutas', label: 'Rutas', icon: Route, roles: TODOS },
   { to: '/criterios', label: 'Criterios', icon: Gauge, roles: ['LogisticsCoordinator', 'Administrator'] },
   { to: '/reprogramaciones', label: 'Reprogramaciones', icon: RefreshCw, roles: TODOS },
-  { to: '/reportes', label: 'Reportes', icon: BarChart3, roles: TODOS },
+  { to: '/reportes', label: 'Reportes', icon: BarChart3, roles: ['Administrator', 'LogisticsCoordinator', 'OperationsSupervisor'] },
   { to: '/repartidores', label: 'Repartidores', icon: Truck, roles: SOLO_ADMIN },
   { to: '/coordinadores', label: 'Coordinadores', icon: Users, roles: SOLO_ADMIN },
   { to: '/supervisores', label: 'Supervisores', icon: ClipboardCheck, roles: SOLO_ADMIN },

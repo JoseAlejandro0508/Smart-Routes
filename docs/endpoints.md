@@ -592,7 +592,7 @@ Con criterio nuevo:
 - `204` si se registra.
 - `404` si la ruta o el criterio no existen.
 - Si hay criterio, se dispara la regeneración.
-- **Brecha:** el campo real es `balanceCritertiaId` (errata); el frontend envía `newBalanceCriterionId`. Ver [R-05](#16-hallazgos-de-integración).
+- **Nota de integración (2026-12-02):** el campo backend conserva la errata `balanceCritertiaId`; el frontend ya envía ese nombre exacto. La corrección de la errata puede coordinarse en backend por separado.
 
 ### 8.5 Filtrar rutas — ROUTE-03
 
@@ -1186,7 +1186,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
-| R-05 | Alta | Revisión usa `balanceCritertiaId` | `AddReview.cs` | Enviar el campo real o acordar alias |
+| R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
 | R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |

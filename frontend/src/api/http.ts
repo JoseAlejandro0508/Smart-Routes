@@ -60,7 +60,8 @@ function refreshTokens(): Promise<string> {
     // Si usáramos http y la renovación diera 401, el interceptor
     // intentaría renovar de nuevo → bucle infinito. Regla de oro:
     // la llamada de renovación sale por fuera de su propio interceptor.
-    const { data } = await axios.post('/api/auth/refresh', { refreshToken })
+    const baseUrl = import.meta.env.VITE_API_URL ?? '/api'
+    const { data } = await axios.post(`${baseUrl}/auth/refresh`, { refreshToken })
     tokenStore.set(data.accessToken, data.refreshToken)
     return data.accessToken as string
   })()

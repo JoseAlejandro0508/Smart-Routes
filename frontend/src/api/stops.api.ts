@@ -30,33 +30,18 @@ export const stopsApi = {
     return data
   },
 
-  /** Registra una nueva parada. */
-  async create(payload: StopPayload): Promise<Stop> {
-    const { data } = await http.post<Stop>('/stops/create-stop', payload)
-    return data
+  /** Registra una nueva parada. El backend responde 204 sin cuerpo. */
+  async create(payload: StopPayload): Promise<void> {
+    await http.post('/stops/create-stop', payload)
   },
 
-  /** Actualiza una parada existente. */
-  async update(id: number, payload: StopPayload): Promise<Stop> {
-    const { data } = await http.put<Stop>(`/stops/${id}`, payload)
-    return data
+  /** Actualiza una parada existente. El backend responde 204 sin cuerpo. */
+  async update(id: number, payload: StopPayload): Promise<void> {
+    await http.put(`/stops/${id}`, payload)
   },
 
   /** Elimina una parada sin pedidos ni rutas asociadas. */
   async remove(id: number): Promise<void> {
     await http.delete(`/stops/${id}`)
   },
-}
-
-
-/** Zonas disponibles para asignar paradas. */
-export const ZONES: Array<{ id: number; name: string }> = [
-  { id: 1, name: 'Centro' },
-  { id: 2, name: 'Vedado' },
-  { id: 3, name: 'Plaza' },
-]
-
-/** Devuelve el nombre de la zona para un identificador dado. */
-export function zoneNameOf(zoneId: number): string {
-  return ZONES.find((zone) => zone.id === zoneId)?.name ?? 'Desconocida'
 }

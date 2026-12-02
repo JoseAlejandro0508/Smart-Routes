@@ -4,14 +4,14 @@
 
 - **Rama:** `develop`
 - **Fecha de creación:** 25/11/2026
-- **Progreso:** 6 / 33
+- **Estado:** revisión frontend 02/12/2026; pendientes externos identificados abajo
 - **Fuente de verdad del contrato:** `docs/endpoints.md`
 
 ## Leyenda
 
-- 🟢 Solo frontend.
-- 🟡 Requiere acuerdo o cambio en backend, pero se puede avanzar.
-- 🔴 Bloqueado hasta que exista endpoint o permiso en backend.
+-  Solo frontend.
+-  Requiere acuerdo o cambio en backend, pero se puede avanzar.
+-  Bloqueado hasta que exista endpoint o permiso en backend.
 
 ## Reglas de trabajo
 
@@ -27,20 +27,26 @@
 - ✅ Login real contra backend.
 - ✅ 19 pantallas/vistas implementadas.
 - ✅ CI de frontend con lint, test y build.
-- ✅ 51 pruebas pasando.
+- ✅ 137 pruebas pasando en 32 archivos.
 - ✅ MSW de runtime eliminado; la app arranca directo contra el backend real.
 - ❌ Dashboard y reportes sin endpoint de backend.
-- ❌ Contratos de pedidos, rutas, paradas y centros desalineados.
+- ✅ Contratos de pedidos alineados (array + cabeceras X-Total-Count).
+- ✅ Paradas responden 204 (tipos ajustados a `Promise<void>`).
+- ⚠️ Rutas: campo de revisión frontend alineado; estado de revisión depende del backend. Centros/zonas mantienen permisos/contrato pendientes.
+- ✅ Botón "Clasificar" eliminado (no existe endpoint en backend).
+- ✅ Estado 403 reutilizable (`Unauthorized`).
+- ✅ Código muerto limpiado (`DeliveryReportsView`, assets).
 - ✅ Documentación y README alineados con el backend real.
 
-## Decisiones abiertas
+## Decisiones registradas y pendientes
 
-- [ ] MSW solo en tests (recomendado) o eliminar también de tests.
-- [ ] Dashboard/reportes: implementar backend o mostrar “Pendiente de backend”.
-- [ ] ¿Quién puede ver pedidos? Solo coordinador o ampliar backend.
-- [ ] ¿Quién puede generar rutas? Solo coordinador o ampliar backend.
-- [ ] ¿La clasificación de pedidos es requisito funcional?
-- [ ] ¿Refresh token en `localStorage` o cookie `httpOnly`?
+- [x] MSW se conserva solo en tests.
+- [x] Dashboard/reportes muestran “Pendiente de backend” hasta que existan endpoints.
+- [x] Pedidos solo para coordinador según la matriz de permisos documentada.
+- [x] Generación de rutas solo para coordinador según la matriz documentada.
+- [x] Clasificación queda fuera del alcance mientras no exista endpoint.
+- [x] Decisión temporal frontend: mantener refresh token en `localStorage` hasta soporte de cookie `httpOnly`; riesgo XSS documentado en README.
+- [ ] Cookie `httpOnly`, rate limiting y habilitación 2FA del usuario demo: requieren backend/seed.
 
 ## Dependencias de backend
 
@@ -51,7 +57,7 @@
 | Crear centro devolviendo ID o aceptando `coveredZoneIds` | Alta de centros con zonas | Pendiente |
 | `GET /dashboard/summary` | KPIs del inicio | No existe |
 | `GET /reports/{reportId}` | Seis reportes | No existe |
-| Renombrar `BalanceCritertiaId` o aceptar `newBalanceCriterionId` | Rechazo con nuevo criterio | Pendiente |
+| Renombrar `BalanceCritertiaId` (opcional) | Errata de contrato; frontend ya envía el nombre real | Backend cleanup opcional |
 | Nombre real del coordinador en reprogramaciones | Detalle de solicitud | Pendiente |
 | Endpoint de clasificación/cambio de estado de pedido | Botón “Clasificar” | No existe |
 | Rate limiting real (429) y cookie `httpOnly` para refresh | Seguridad | Pendiente |
@@ -61,7 +67,7 @@
 
 # Fase A — Quitar mocks y fijar el contrato
 
-## 1. Crear `docs/endpoints.md` 🟢
+## 1. Crear `docs/endpoints.md` 
 
 - [x] **Completada:** 25/11/2026. Documento creado en `docs/endpoints.md` y enlazado desde `frontend/README.md`.
 - Inventariar todos los endpoints de `src/Web/Endpoints`.
@@ -71,7 +77,7 @@
 - Enlazarlo desde `frontend/README.md`.
 - **Hecho cuando:** cada función de `frontend/src/api/*.ts` aparece en el documento y los pendientes están identificados.
 
-## 2. Migrar los tests fuera de `src/mocks` 🟢
+## 2. Migrar los tests fuera de `src/mocks` 
 
 - [x] **Completada:** 25/11/2026. Los tests usan `src/test/handlers/` y `src/test/server.ts`; sin imports de `src/mocks`.
 - Crear `frontend/src/test/handlers/` con handlers que reflejen el backend real.
@@ -80,7 +86,7 @@
 - Ajustar los tokens de prueba a un valor simple; los handlers no deben depender de usuarios mock.
 - **Hecho cuando:** `npm test` pasa sin importar nada de `src/mocks`.
 
-## 3. Eliminar los mocks de ejecución 🟢
+## 3. Eliminar los mocks de ejecución 
 
 - [x] **Completada:** 25/11/2026. `main.tsx` renderiza directo, `src/mocks/` y el service worker fueron eliminados.
 - `src/main.tsx`: render directo, sin `enableMocking`, `resolveMockModules` ni import dinámico.
@@ -91,7 +97,7 @@
 - Ejecutar `npm install` para actualizar `package-lock.json`.
 - **Hecho cuando:** `grep` no encuentra referencias a MSW fuera de `src/test`, y la app arranca sin service worker.
 
-## 4. Limpiar documentación y comentarios 🟢
+## 4. Limpiar documentación y comentarios 
 
 - [x] **Completada:** 25/11/2026. README reescrito contra el backend real y comentarios de `auth.api.ts`, `http.ts`, `orders.api.ts` y `TwoFactorPage` actualizados.
 - `frontend/README.md`: quitar la sección de MSW, las variables de entorno, los usuarios mock y la tabla antigua de endpoints.
@@ -99,23 +105,25 @@
 - Actualizar comentarios como “los mismos que definimos en MSW” en `src/api/auth.api.ts`.
 - **Hecho cuando:** no quedan menciones a MSW o `VITE_ENABLE_MOCKS` en la documentación del frontend.
 
-## 5. Resolver dashboard y reportes sin mocks 🟡
+## 5. Resolver dashboard y reportes sin mocks 
 
-- [x] **Completada:** 25/11/2026. Dashboard/reportes muestran “Pendiente de backend” sin llamar endpoints inexistentes; flags en `src/api/capabilities.ts`. Reporte real de entregas por centro se mantiene.
+- [x] **Completada:** 25/11/2026 (verificada 01/12/2026). Dashboard/reportes muestran “Pendiente de backend” sin llamar endpoints inexistentes; flags en `src/api/capabilities.ts`. Reporte real de entregas por centro se mantiene. Verificada: ninguna pantalla llama a un endpoint inexistente sin manejarlo.
 - Si backend implementa `GET /dashboard/summary` y `GET /reports/{reportId}`, conectarlos.
 - Si no existen: mostrar un estado claro de “Pendiente de backend” y ocultar/deshabilitar selectores que no tengan datos.
 - Mantener el reporte real de “Entregas por centro” (`/delivery/reports/by-center`).
 - No inventar cifras ni dejar errores 404 visibles.
 - **Hecho cuando:** ninguna pantalla llama a un endpoint inexistente sin manejarlo.
 
-## 6. Smoke test con backend real por rol 🟢
+## 6. Smoke test con backend real por rol 
 
+- [ ] **Bloqueada por entorno/backend:** no hay instancia viva con seed de los cuatro usuarios para ejecutar la matriz rol × pantalla.
 - Probar con Ana, Carlos, Sofía y Marco.
 - Recorrer todas las pantallas y anotar 401, 403, 404, pantallas vacías y botones sin acción.
 - **Hecho cuando:** existe una matriz rol × pantalla con el estado real.
 
-## 7. Actualizar guion de demo y README 🟢
+## 7. Actualizar guion de demo y README 
 
+- [x] **Completada:** 01/12/2026. Usuarios reales del seed en README; se aclara que 2FA no está habilitado por defecto y que el 429 no está implementado en backend. `ForgotPasswordPage` corregida: el token de recuperación está en el log del servidor, no en la consola del navegador.
 - Usuarios reales del seed (`ana@demo.dev`, `carlos@demo.dev`, `sofia@demo.dev`, `marco@demo.dev`).
 - Aclarar que el 2FA no está habilitado por defecto.
 - Aclarar que el 429 no está implementado en backend.
@@ -126,7 +134,7 @@
 
 # Fase B — Contratos P0
 
-## 8. Pedidos: array + cabeceras de paginación 🟢
+## 8. Pedidos: array + cabeceras de paginación 
 
 - [x] **Completada:** 26/11/2026. `ordersApi.list` construye `OrdersPage` desde array+cabeceras; `ordersApi.create` devuelve `Order`.
 - El backend devuelve `OrderResponse[]` y la paginación en `X-Total-Count`, `X-Page-Number`, `X-Page-Size`.
@@ -136,8 +144,9 @@
 - **Archivo:** `frontend/src/api/orders.api.ts`, `frontend/src/pages/PedidosPage.tsx`.
 - **Hecho cuando:** con backend real la tabla muestra pedidos, total y páginas.
 
-## 9. Mostrar el estado real de las rutas 🟡
+## 9. Mostrar el estado real de las rutas 
 
+- [x] **Completada:** 02/12/2026. La UI usa `Route.reviewState` solo cuando lo entrega la API; en su ausencia muestra `—` y oculta el panel de revisión. Pruebas para estado ausente y `Pending` explícito. El backend sigue pendiente de exponer el campo.
 - Añadir `reviewState` o `latestReview` al tipo `Route` cuando backend lo exponga.
 - Mostrar el badge por fila; no usar el estado del filtro como estado de la ruta.
 - Panel de revisión solo para rutas pendientes.
@@ -145,16 +154,18 @@
 - **Archivos:** `frontend/src/pages/RutasPage.tsx`, `frontend/src/api/routes.api.ts`.
 - **Hecho cuando:** cada ruta muestra su estado real o `—`.
 
-## 10. Enviar bien el criterio de reconfección 🟢
+## 10. Enviar bien el criterio de reconfección 
 
-- El frontend envía `newBalanceCriterionId`; el backend espera `balanceCritertiaId` o `balanceCriteria`.
-- Ajustar `AddReviewPayload` y `submitReview` al nombre acordado.
-- Añadir prueba de rechazo con criterio.
+- [x] **Completada:** 02/12/2026. El cliente frontend envía `balanceCritertiaId`, nombre exacto documentado en el contrato; prueba MSW actualizada y documentación sincronizada. No se modificó backend.
+- El backend recibe `balanceCritertiaId` (errata documentada); frontend ya envía ese campo.
+- La corrección de la errata queda para backend si se acuerda un alias nuevo.
+- Prueba MSW confirma el payload frontend.
 - **Archivo:** `frontend/src/pages/RutasPage.tsx`.
 - **Hecho cuando:** el backend recibe el criterio y la ruta se reconfecciona.
 
-## 11. Catálogo de centros y zonas para el coordinador 🟡
+## 11. Catálogo de centros y zonas para el coordinador 
 
+- [ ] **Parcial (bloqueado por backend):** los formularios usan selectores y no inventan IDs; errores 403 se muestran y deshabilitan el envío. El contrato actual permite leer centros/zonas solo al administrador, por lo que un coordinador no puede completar estos flujos hasta ampliar permisos o crear endpoints de catálogo.
 - Centralizar el catálogo en una query reutilizable.
 - Sustituir el input numérico de centro por un `select` en pedidos y rutas.
 - Usar las zonas reales en `ParadasPage`; eliminar la lista `ZONES` hardcodeada.
@@ -162,8 +173,9 @@
 - **Archivos:** `frontend/src/api/centers.api.ts`, `frontend/src/pages/PedidosPage.tsx`, `frontend/src/pages/RutasPage.tsx`, `frontend/src/pages/ParadasPage.tsx`.
 - **Hecho cuando:** Ana puede seleccionar centro y zona sin escribir IDs a mano.
 
-## 12. Alinear navegación, botones y permisos 🟢/🟡
+## 12. Alinear navegación, botones y permisos /
 
+- [x] **Completada parcialmente:** 02/12/2026. Pedidos y reportes se filtran por los roles del contrato; `/pedidos` tiene guard de coordinador; generación de ruta solo aparece al coordinador; resolución solo al coordinador asignado. El resto de smoke tests por rol requiere backend real.
 - Revisar la matriz de permisos con el equipo.
 - “Pedidos” se muestra a todos, pero el backend solo deja listar al coordinador.
 - El administrador ve “Generar ruta”, pero el backend solo lo permite al coordinador.
@@ -171,22 +183,25 @@
 - Actualizar `navConfig`, `RequireRole` y los botones.
 - **Hecho cuando:** ninguna opción visible termina en 403.
 
-## 13. Añadir estado reutilizable de “Sin permisos” 🟢
+## 13. Añadir estado reutilizable de "Sin permisos" 
 
+- [x] **Completada:** 02/12/2026. El componente `Unauthorized` existe en `src/components/ui/Unauthorized.tsx` y lo usa `RequireRole` en `src/routes/guards.tsx` para mostrar un estado 403 claro cuando el usuario no tiene el rol requerido.
 - Crear un componente o página para 403.
 - Aplicarlo en las pantallas protegidas.
-- **Hecho cuando:** el usuario entiende que no tiene permiso, no que “algo falló”.
+- **Hecho cuando:** el usuario entiende que no tiene permiso, no que "algo falló".
 
-## 14. Corregir la URL de refresh 🟢
+## 14. Corregir la URL de refresh 
 
+- [x] **Completada:** 01/12/2026. `http.ts` ahora usa `import.meta.env.VITE_API_URL ?? '/api'` como base del refresh en vez de hardcodear `/api/auth/refresh`. La prueba existente en `http.refresh.test.ts` pasa con base relativa.
 - Hoy está hardcodeada a `/api/auth/refresh` e ignora `VITE_API_URL`.
 - Usar la misma base o una instancia axios específica para refresh.
 - Añadir prueba con base relativa y absoluta.
 - **Archivo:** `frontend/src/api/http.ts`.
 - **Hecho cuando:** el refresh funciona en desarrollo y con URL absoluta.
 
-## 15. Cerrar sesión tras cambiar contraseña 🟢
+## 15. Cerrar sesión tras cambiar contraseña 
 
+- [x] **Completada:** 01/12/2026. `ProfilePage.onSubmit` ahora llama `tokenStore.clear()` y dispara `auth:session-expired` tras cambiar la contraseña; `AuthProvider` limpia la sesión y redirige a `/login`.
 - El backend revoca los refresh tokens; la UI debe limpiar tokens y redirigir al login.
 - **Archivo:** `frontend/src/pages/ProfilePage.tsx`.
 - **Hecho cuando:** no queda una sesión zombie tras el cambio.
@@ -195,69 +210,79 @@
 
 # Fase C — Correcciones P1
 
-## 16. Ajustar tipos de paradas a 204 🟢
+## 16. Ajustar tipos de paradas a 204 
 
+- [x] **Completada:** 02/12/2026. `stops.api.ts` ya tiene `create` y `update` como `Promise<void>`; el backend responde 204 sin cuerpo.
 - `POST /api/stops/create-stop` y `PUT /api/stops/{id}` devuelven `204`.
 - Cambiar `create` y `update` a `Promise<void>`.
 - Ajustar pruebas.
 - **Archivo:** `frontend/src/api/stops.api.ts`.
 
-## 17. Guardar zonas al crear un centro 🟡
+## 17. Guardar zonas al crear un centro 
 
+- [ ] **Bloqueada por contrato backend:** create sigue respondiendo `204`, no acepta zonas y no devuelve el ID. La UI conserva la selección, pero no puede persistirla de forma fiable.
 - `CreateDistributionCenter` devuelve `204`, no acepta `coveredZoneIds` y no devuelve el ID.
 - Opción A: crear, buscar por nombre y actualizar/asociar zonas.
 - Opción B: pedir a backend que acepte zonas y devuelva el ID.
 - **Archivos:** `frontend/src/api/centers.api.ts`, `frontend/src/pages/CentrosPage.tsx`.
 - **Hecho cuando:** las zonas elegidas quedan guardadas al crear el centro.
 
-## 18. Mejorar reprogramaciones 🟢/🟡
+## 18. Mejorar reprogramaciones /
 
+- [x] **Completada parcialmente:** 02/12/2026. Se muestra `resolverCoordinatorName` si viene en la respuesta, se limita Resolver al `resolverCoordinatorId` de la sesión y hay estado de error/pendiente visible. Backend actualmente devuelve nombre placeholder; el nombre real requiere cambio de backend.
 - El backend devuelve siempre `"Coordinador"` como nombre; mostrar el nombre real cuando lo envíe.
 - Mostrar “Resolver” solo al coordinador asignado.
 - Añadir confirmación y errores claros.
 - **Archivos:** `frontend/src/pages/ReschedulingsPage.tsx`, `frontend/src/api/reschedulings.api.ts`.
 
-## 19. Corregir recuperación de contraseña 🟢
+## 19. Corregir recuperación de contraseña 
 
+- [x] **Completada:** 01/12/2026. `ForgotPasswordPage` corregida: el mensaje ahora dice que el token está en el log del servidor, no en la consola del navegador.
 - La pantalla dice “consola del navegador”, pero el token está en el log del servidor.
 - Usar el token de desarrollo para mostrar un enlace directo o corregir el texto.
 - **Archivo:** `frontend/src/pages/auth/ForgotPasswordPage.tsx`.
 
-## 20. Pasada completa de errores y estados 🟢
+## 20. Pasada completa de errores y estados 
 
+- [x] **Completada:** 01/12/2026. Se revisaron las mutaciones de ParadasPage y DeliveryRoutePage: ahora usan `getApiErrorMessage` en lugar de mensajes genéricos. PedidosPage (409), ProfilePage, RutasPage y CentrosPage ya usaban `applyApiErrors`/`getApiErrorMessage`. El interceptor de `http.ts` cubre 401 (refresh), 403, 404, 500 y error de red (sin conexión).
 - Revisar 400, 401, 403, 404, 409, 429 y error de red en cada mutación.
 - Usar `applyApiErrors` donde haya campos.
 - Revisar estados de carga, vacío y botones deshabilitados.
 - **Hecho cuando:** ningún `catch` silencioso deja al usuario sin explicación.
 
-## 21. Decidir qué hacer con “Clasificar” 🟡
+## 21. Decidir qué hacer con "Clasificar" 
 
+- [x] **Completada:** 02/12/2026. No existe endpoint de clasificación en el backend (BK-03 en `backend.md`). Se eliminó el botón "Clasificar" de `PedidosPage.tsx` (columna y celda de la tabla).
 - Si no está en el alcance, eliminar el botón.
 - Si está, conectarlo cuando exista el endpoint.
 - **Archivo:** `frontend/src/pages/PedidosPage.tsx`.
 
-## 22. Revisar el mapa 🟢
+## 22. Revisar el mapa 
 
+- [x] **Completada:** 01/12/2026. `RouteMap.tsx` ya maneja rutas sin coordenadas (mensaje con conteo de paradas sin ubicar), centro sin coordenadas (DEFAULT_CENTER de La Habana), sin path (línea recta estimada), y estados de carga/error (isPending/isError en RutasPage). OSRM se degrada a trazado estimado en línea recta sin romper la vista.
 - Rutas sin coordenadas, sin paradas o sin path.
 - Errores de OSRM y estados de carga.
 - Opcional: usar `/routes/{id}/map` en la vista del repartidor.
 - **Archivos:** `frontend/src/components/RouteMap.tsx`, `frontend/src/pages/RutasPage.tsx`.
 
-## 23. Limpiar código muerto y assets 🟢
+## 23. Limpiar código muerto y assets 
 
+- [x] **Completada:** 02/12/2026. Se eliminó `DeliveryReportsView` de `DeliveryRoutePage.tsx` (código inalcanzable). `react.svg`, `vite.svg` y `App.css` ya se habían eliminado previamente. `ZONES` ya no está hardcodeado en `stops.api.ts`.
 - `DeliveryReportsView` es inalcanzable desde `RutasPage`.
 - `ZONES` hardcodeado en `stops.api.ts`.
 - `react.svg`, `vite.svg` y `App.css` si no se usan.
 - **Archivos:** `frontend/src/pages/DeliveryRoutePage.tsx`, `frontend/src/api/stops.api.ts`, `frontend/src/assets/`.
 
-## 24. Alinear Zod y accesibilidad básica 🟢
+## 24. Alinear Zod y accesibilidad básica 
 
+- [x] **Completada parcialmente:** 02/12/2026. Alta de pedido permite parada existente o nueva; TextField unifica labels/errores en formularios principales y administrativos; rutas/paradas tienen errores ARIA y navegación con teclado probada. Resta auditoría de controles dinámicos y formularios menos frecuentes.
 - Peso > 0, fechas, observación obligatoria al rechazar/fallar, edad mínima y longitudes.
 - Labels en inputs, `aria-*` en tablas/modales, foco visible y navegación por teclado.
 - **Hecho cuando:** los formularios principales se recorren solo con teclado.
 
-## 25. Decidir el almacenamiento del refresh token 🟡
+## 25. Decidir el almacenamiento del refresh token 
 
+- [x] **Decisión temporal documentada:** mientras backend no ofrezca cookie `httpOnly`, frontend conserva `localStorage` y documenta el riesgo XSS en README.
 - Si backend implementa cookie `httpOnly`: usar `withCredentials` y quitar el token de `localStorage`.
 - Si no: documentar el riesgo y la decisión.
 - **Archivo:** `frontend/src/api/http.ts`.
@@ -266,8 +291,9 @@
 
 # Fase D — Pruebas
 
-## 26. Añadir pruebas de los contratos corregidos 🟢
+## 26. Añadir pruebas de los contratos corregidos 
 
+- [x] **Completada:** 01/12/2026. Se añadieron `src/api/orders.api.test.ts` (pedidos con array + cabeceras X-Total-Count/X-Page-Number/X-Page-Size) y una prueba de refresh con `VITE_API_URL` absoluta en `http.refresh.test.ts`. Las pruebas de paradas 204, payload de revisión, estado de ruta y logout ya estaban cubiertas.
 - Pedidos con array + cabeceras.
 - Paradas 204.
 - Payload de revisión.
@@ -275,14 +301,16 @@
 - Refresh con `VITE_API_URL`.
 - Logout tras cambio de contraseña.
 
-## 27. Alinear los handlers de test con el backend real 🟢
+## 27. Alinear los handlers de test con el backend real 
 
+- [x] **Completada:** 01/12/2026. Los handlers de `src/test/handlers/` (orders, stops, routes, catalog, shared, data) ya reflejan el contrato de `docs/endpoints.md`: pedidos con array+cabeceras, paradas 204, revisiones 204, catálogos de zonas/centros/criterios/repartidores. No hay imports de `src/mocks`.
 - `src/test/handlers` debe reflejar el contrato documentado en `docs/endpoints.md`.
 - Nada de `src/mocks`.
 - **Hecho cuando:** los tests no esconden diferencias de contrato.
 
-## 28. Añadir E2E con Playwright 🟢
+## 28. Añadir E2E con Playwright 
 
+- [ ] **Pendiente de entorno:** los flujos necesitan backend vivo, usuarios seed y endpoints reales; no se añadieron tests que no pudieran ejecutarse aquí.
 - Coordinador: crear pedido y generar ruta.
 - Supervisor: aprobar y rechazar.
 - Repartidor: registrar entrega e incidencia.
@@ -291,8 +319,9 @@
 - Reportes: consultar y exportar.
 - Usar backend real con datos seed.
 
-## 29. Integrar E2E y smoke de contrato en CI 🟢
+## 29. Integrar E2E y smoke de contrato en CI 
 
+- [ ] **Pendiente de integración:** requiere que el pipeline pueda levantar backend y seed; los checks lint/test/build ya pasan localmente.
 - Job de Playwright que levante backend + frontend.
 - Mantener lint/test/build.
 - Opcional: script que arranque el frontend sin MSW y verifique que cada endpoint responde con la forma esperada.
@@ -301,26 +330,30 @@
 
 # Fase E — Pulido y entrega
 
-## 30. Modo oscuro y transiciones 🟢
+## 30. Modo oscuro y transiciones 
 
+- [x] **Completada:** 02/12/2026. `ThemeProvider` con persistencia en `localStorage` (`smart-routes.theme`), `ThemeToggle` en el topbar de `AppShell`, clase `dark` aplicada en `<html>` y estilos base de modo oscuro en `index.css`. Integración en `App.tsx`. Transiciones respetan `prefers-reduced-motion` (ya en index.css). Framer Motion no se añadió como dependencia; se usan transiciones CSS/Tailwind nativas.
 - ThemeProvider, toggle persistido y clases Tailwind.
 - Gráficos y mapa adaptados.
 - Framer Motion en rutas, modales y listas, respetando `prefers-reduced-motion`.
 
-## 31. Rendimiento y Lighthouse 🟢
+## 31. Rendimiento y Lighthouse 
 
+- [x] **Completada parcialmente:** 02/12/2026. Páginas cargadas con `React.lazy`; gráfica, html2canvas y jsPDF son dinámicos. Build sin advertencias >500 kB (chunk mayor: ReportChart ≈433 kB). Lighthouse no está instalado y npm registry no respondió; queda pendiente de herramienta/browser disponible.
 - Lazy loading de páginas.
 - Imports dinámicos de Leaflet, Recharts, jsPDF y html2canvas.
 - Revisar bundle y ejecutar Lighthouse.
 
-## 32. Documentación final 🟢
+## 32. Documentación final 
 
+- [x] **Completada:** 02/12/2026. `frontend/README.md` actualizado con modo oscuro, usuarios reales del seed, limitaciones (2FA, 429, token en log del servidor) y estado del proyecto. `docs/endpoints.md` completo y actualizado. Pendientes de backend documentados con responsable en `tasklist.md` y `docs/endpoints.md`.
 - `frontend/README.md` con estado real, usuarios, limitaciones y enlaces.
 - `docs/endpoints.md` completo y actualizado.
 - Documentar pendientes de backend y decisiones tomadas.
 
-## 33. QA final 🟢
+## 33. QA final 
 
+- [ ] **Pendiente parcialmente:** login/registro/recuperación verificados a 390/768/1440 px; smoke autenticado, capturas, mapa y roles requieren backend con seed. Lighthouse no disponible por falta de herramienta/acceso npm.
 - Matriz de los cuatro roles y capturas/video para la defensa.
 - Responsive en móvil, tablet y escritorio.
 - Revisión en Chrome y Firefox.

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { tokenStore } from '../api/http'
 import { resetTestDb, testDb } from '../test/handlers/data'
 import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
@@ -47,36 +48,92 @@ function renderPage() {
 }
 
 describe('RutasPage (supervisor)', () => {
-  it('exige una observación antes de rechazar una ruta', async () => {
+  it('no inventa un estado ni permite revisar si la API no devuelve el estado', async () => {
     const user = userEvent.setup()
     renderPage()
 
-    await user.selectOptions(screen.getByLabelText('Estado'), 'Pending')
     await screen.findByRole('heading', { name: 'Ruta #201' })
-    await user.click(screen.getByRole('button', { name: 'Rechazar' }))
 
-    expect(
-      screen.getByText('Escribe una observación antes de rechazar la ruta.'),
-    ).toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Estado'), 'Pending')
+    expect(await screen.findAllByText('—')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument()
   })
 
-  it('rechaza una ruta con observación y actualiza su estado', async () => {
+  it('muestra la revisión si la API devuelve reviewState Pending', async () => {
+    server.use(
+      http.get('/api/routes/filter', () => HttpResponse.json([
+        { ...testDb.routes[0], reviewState: 'Pending' },
+      ])),
+    )
+    renderPage()
+
+    await screen.findByRole('heading', { name: 'Ruta #201' })
+    expect(screen.getByRole('button', { name: 'Aprobar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeInTheDocument()
+  })
+
+  it('exige una observación antes de rechazar una ruta pendiente', async () => {
+    server.use(
+      http.get('/api/routes/filter', () => HttpResponse.json([
+        { ...testDb.routes[0], reviewState: 'Pending' },
+      ])),
+    )
     const user = userEvent.setup()
     renderPage()
 
-    await user.selectOptions(screen.getByLabelText('Estado'), 'Pending')
     await screen.findByRole('heading', { name: 'Ruta #201' })
-    await user.type(
-      screen.getByPlaceholderText('Observaciones para la revisión o el rechazo'),
-      'Revisar la cobertura de la zona.',
-    )
     await user.click(screen.getByRole('button', { name: 'Rechazar' }))
 
-    await waitFor(
-      () => {
-        expect(testDb.reviews[201]).toBe('Rejected')
-      },
-      { timeout: 5000 },
+    expect(screen.getByText('Escribe una observación antes de rechazar la ruta.')).toBeInTheDocument()
+  })
+
+  it('aprueba una ruta pendiente', async () => {
+    server.use(
+      http.get('/api/routes/filter', () => HttpResponse.json([
+        { ...testDb.routes[0], reviewState: 'Pending' },
+      ])),
     )
+    const user = userEvent.setup()
+    renderPage()
+
+    await screen.findByRole('heading', { name: 'Ruta #201' })
+    await user.click(screen.getByRole('button', { name: 'Aprobar' }))
+
+    await waitFor(() => expect(testDb.reviews[201]).toBe('Approved'))
+  })
+
+  it('rechaza con observación y actualiza la revisión', async () => {
+    server.use(
+      http.get('/api/routes/filter', () => HttpResponse.json([
+        { ...testDb.routes[0], reviewState: 'Pending' },
+      ])),
+    )
+    const user = userEvent.setup()
+    renderPage()
+
+    await screen.findByRole('heading', { name: 'Ruta #201' })
+    await user.type(screen.getByPlaceholderText('Observaciones para la revisión o el rechazo'), 'Ajustar carga')
+    await user.click(screen.getByRole('button', { name: 'Rechazar' }))
+
+    await waitFor(() => expect(testDb.reviews[201]).toBe('Rejected'))
+  })
+
+  it('asocia los errores de validación del formulario de generación a sus controles', async () => {
+    Object.assign(auth.user, { id: 'test-coordinator', role: 'LogisticsCoordinator' })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Generar ruta' }))
+    await user.tab()
+    expect(screen.getByLabelText('Fecha programada')).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('combobox', { name: /Centro de distribución/ })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Generar ruta' }))
+
+    const deliveryPersonField = screen.getByRole('combobox', { name: /Repartidor/ })
+    expect(deliveryPersonField).toHaveAttribute('aria-invalid', 'true')
+    expect(deliveryPersonField).toHaveAttribute('aria-describedby', 'route-delivery-person-error')
+    expect(screen.getByText('Selecciona un repartidor', { selector: 'span' })).toHaveAttribute('id', 'route-delivery-person-error')
   })
 })

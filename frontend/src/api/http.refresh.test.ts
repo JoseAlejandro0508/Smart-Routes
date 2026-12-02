@@ -72,4 +72,43 @@ describe('interceptor de renovación', () => {
     expect(tokenStore.refresh).toBeNull()
     expect(expired).toHaveBeenCalledTimes(1)
   })
+
+  it('usa URL absoluta de refresh cuando VITE_API_URL es absoluta', async () => {
+    tokenStore.set('access-viejo', 'refresh-viejo')
+
+    const originalApiUrl = import.meta.env.VITE_API_URL
+    // @ts-ignore import.meta.env se puede reasignar en pruebas
+    import.meta.env.VITE_API_URL = 'https://api.example.com/api'
+
+    const refresh = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValue({ data: { accessToken: 'access-nuevo', refreshToken: 'refresh-nuevo' } })
+
+    let calls = 0
+    http.defaults.adapter = async (config) => {
+      calls += 1
+      if (calls === 1) throw unauthorized(config)
+      return {
+        data: { ok: true, authorization: config.headers?.Authorization },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
+    }
+
+    const response = await http.get('/recurso-protegido')
+
+    expect(refresh).toHaveBeenCalledWith(
+      'https://api.example.com/api/auth/refresh',
+      { refreshToken: 'refresh-viejo' },
+    )
+    expect(response.data.authorization).toBe('Bearer access-nuevo')
+    expect(calls).toBe(2)
+    expect(tokenStore.access).toBe('access-nuevo')
+
+    // Restauramos el entorno original
+    // @ts-ignore
+    import.meta.env.VITE_API_URL = originalApiUrl
+  })
 })
