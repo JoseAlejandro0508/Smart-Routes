@@ -1293,20 +1293,32 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | `carlos@demo.dev` | `Password123!` | `Administrator` | Administrador total |
 | `ana@demo.dev` | `Password123!` | `LogisticsCoordinator` | Coordinadora del Centro Habana |
 | `sofia@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisora de Centro Habana |
-| `marco@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Centro |
+| `marco@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Centro, en Centro Habana |
+| `pedro@demo.dev` | `Password123!` | `LogisticsCoordinator` | Coordinador de Centro Este y Centro Sur |
+| `raul@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisor |
+| `laura@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidora de Flota Centro, en Centro Habana |
+| `diego@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Este, en Centro Este y Centro Sur |
+| `elena@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidora de Flota Este, en Centro Este y Centro Sur |
 | `administrator@localhost` | `Administrator1!` | `Administrator` | Usuario de plantilla |
 
 **No hay 2FA habilitado en los usuarios demo.** El flujo existe en el frontend, pero no se puede probar con el seed actual sin habilitarlo en Identity.
 
 ### 18.2 Datos demo
 
-- Zonas: `Centro`, `Vedado`, `Plaza`.
-- Centro: `Centro Habana`, cubre las tres zonas.
-- Paradas: `Calle 23 #456`, `Avenida 5ta #120`, `Calle 12 #78`.
-- Pedidos: 3, uno por parada.
-- Criterio: `Equilibrio base`.
+| Dato | Cantidad |
+|---|---|
+| Centros | 3: `Centro Habana`, `Centro Este` y `Centro Sur` |
+| Zonas | 8; `Cerro` la cubren dos centros |
+| Paradas | 20, todas con coordenadas |
+| Pedidos | 68, con todas las combinaciones de tipo y prioridad |
+| Criterios | `Equilibrio base`, `Rutas cortas` y `Prioridad a perecederos` |
+| Rutas | 15, en los cuatro estados: 10 aprobadas, 2 pendientes, 2 rechazadas y 1 en modificación |
+| Entregas | A tiempo, tardías y fallidas |
+| Reprogramaciones | 7: pendiente, en proceso y resueltas con los tres resultados |
 
-Los datos se crean al arrancar el backend en Development (`ApplicationDbContextInitialiser.SeedDemoDataAsync`).
+- Las fechas son relativas al día en que se crean los datos. Ese día hay una ruta para `marco` y otra para `elena`; la de `elena` no tiene ninguna entrega registrada.
+- El pedido `Teléfono móvil (CE-04)` pasó por tres rutas: falló en dos y se entregó en la tercera.
+- Los datos se crean al arrancar el backend en Development: los básicos en `ApplicationDbContextInitialiser.SeedDemoDataAsync` y el resto en `SampleDataSeeder`. Arrancar otra vez no los duplica, y una base que ya tenía los básicos recibe el resto.
 
 ---
 

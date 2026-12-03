@@ -30,13 +30,15 @@ public class ApplicationDbContextInitialiser
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly TimeProvider _timeProvider;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, TimeProvider timeProvider)
     {
         _logger = logger;
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _timeProvider = timeProvider;
     }
 
     public async Task InitialiseAsync()
@@ -61,6 +63,7 @@ public class ApplicationDbContextInitialiser
         {
             await TrySeedAsync();
             await SeedDemoDataAsync();
+            await SeedSampleDataAsync();
         }
         catch (Exception ex)
         {
@@ -300,6 +303,22 @@ public class ApplicationDbContextInitialiser
         orders[1].Status = OrderStatus.Delivered;
 
         await _context.SaveChangesAsync();
+    }
+
+    /// <summary>Adds more users, centers, orders and finished routes to the basic demo data.</summary>
+    private async Task SeedSampleDataAsync()
+    {
+        var ana = await EnsureUserAsync("Ana", "Demo", "ana@demo.dev", "Password123!", Roles.LogisticsCoordinator);
+        var pedro = await EnsureUserAsync("Pedro", "Demo", "pedro@demo.dev", "Password123!", Roles.LogisticsCoordinator);
+        var sofia = await EnsureUserAsync("Sofía", "Demo", "sofia@demo.dev", "Password123!", Roles.OperationsSupervisor);
+        var raul = await EnsureUserAsync("Raúl", "Demo", "raul@demo.dev", "Password123!", Roles.OperationsSupervisor);
+        var marco = await EnsureUserAsync("Marco", "Demo", "marco@demo.dev", "Password123!", Roles.DeliveryPerson);
+        var laura = await EnsureUserAsync("Laura", "Demo", "laura@demo.dev", "Password123!", Roles.DeliveryPerson);
+        var diego = await EnsureUserAsync("Diego", "Demo", "diego@demo.dev", "Password123!", Roles.DeliveryPerson);
+        var elena = await EnsureUserAsync("Elena", "Demo", "elena@demo.dev", "Password123!", Roles.DeliveryPerson);
+
+        var users = new SampleUsers(ana.Id, pedro.Id, sofia.Id, raul.Id, marco.Id, laura.Id, diego.Id, elena.Id);
+        await new SampleDataSeeder(_context, users, _timeProvider.GetUtcNow()).SeedAsync();
     }
 
     private async Task<ApplicationUser> EnsureUserAsync(string firstName, string lastName, string email, string password, string role)
