@@ -15,15 +15,16 @@ public class ZonesManagement : IEndpointGroup
 
     public static void Map(RouteGroupBuilder groupBuilder)
     {
-        groupBuilder.RequireAuthorization(new AuthorizeAttribute
+       var onlyForAdmin = new AuthorizeAttribute
         {
             Roles = $"{Roles.Administrator}"
-        });
+        };
+        
 
-        groupBuilder.MapGet(GetZones, "get-all");
-        groupBuilder.MapPost(CreateZone, "create-zone");
-        groupBuilder.MapPut(UpdateZone, "{zoneId:int}");
-        groupBuilder.MapDelete(DeleteZone, "{zoneId:int}");
+        groupBuilder.MapGet(GetZones, "get-all").RequireAuthorization();
+        groupBuilder.MapPost(CreateZone, "create-zone").RequireAuthorization(onlyForAdmin);
+        groupBuilder.MapPut(UpdateZone, "{zoneId:int}").RequireAuthorization(onlyForAdmin);
+        groupBuilder.MapDelete(DeleteZone, "{zoneId:int}").RequireAuthorization(onlyForAdmin);
     }
 
     [EndpointSummary("Get all zones")]
