@@ -8,6 +8,7 @@ import { adminApi } from '../api/admin.api'
 import { centersApi } from '../api/centers.api'
 import { getApiErrorMessage } from '../api/http'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { useToast } from '../components/ui/Toast'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
@@ -16,6 +17,7 @@ import { coordinatorSchema, type CoordinatorFormValues } from '../features/actor
 /** Gestión de coordinadores logísticos. */
 export function CoordinadoresPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [formOpen, setFormOpen] = useState(false)
   const [actionError, setActionError] = useState('')
   const coordinators = useQuery({ queryKey: ['coordinators'], queryFn: adminApi.listCoordinators })
@@ -30,6 +32,7 @@ export function CoordinadoresPage() {
   const createCoordinator = useMutation({
     mutationFn: actorsApi.createCoordinator,
     onSuccess: async () => {
+      notify('Coordinador creado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['coordinators'] })
       form.reset({ email: '', password: '', firstName: '', lastName: '', specialty: '', authorizedCenterIds: [] })
       setFormOpen(false)

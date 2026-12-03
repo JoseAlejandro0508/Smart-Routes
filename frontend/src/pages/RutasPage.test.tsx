@@ -82,7 +82,8 @@ describe('RutasPage (supervisor)', () => {
     ])))
     renderPage()
 
-    expect(await screen.findAllByText('En modificación')).toHaveLength(2)
+    // 1 badge en tabla + 1 badge en detalle lateral (el <option> del filtro se excluye con selector span)
+    expect(await screen.findAllByText('En modificación', { selector: 'span' })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
   })
 

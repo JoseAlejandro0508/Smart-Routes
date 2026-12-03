@@ -8,6 +8,7 @@ import { centersApi, type CenterPayload, type DistributionCenter, type Zone } fr
 import { getApiErrorMessage } from '../api/http'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
+import { useToast } from '../components/ui/Toast'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { centerSchema, zoneSchema, type CenterValues, type ZoneValues } from '../features/centers/schemas'
 
@@ -22,6 +23,7 @@ const emptyCenter: CenterValues = {
 /** Pantalla administrativa de centros de distribución, zonas y cobertura. */
 export function CentrosPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [centerFormOpen, setCenterFormOpen] = useState(false)
   const [editingCenter, setEditingCenter] = useState<DistributionCenter | null>(null)
   const [editingZone, setEditingZone] = useState<Zone | null>(null)
@@ -55,6 +57,7 @@ export function CentrosPage() {
       }
     },
     onSuccess: async () => {
+      notify('Centro guardado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['centers'] })
       closeCenterForm()
     },
@@ -64,6 +67,7 @@ export function CentrosPage() {
   const deleteCenter = useMutation({
     mutationFn: centersApi.remove,
     onSuccess: async () => {
+      notify('Centro eliminado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['centers'] })
     },
     onError: (error) => setActionError(getApiErrorMessage(error, 'No se pudo eliminar el centro.')),
@@ -78,6 +82,7 @@ export function CentrosPage() {
       }
     },
     onSuccess: async () => {
+      notify('Zona guardada correctamente')
       await queryClient.invalidateQueries({ queryKey: ['zones'] })
       setEditingZone(null)
       zoneForm.reset({ name: '' })
@@ -88,6 +93,7 @@ export function CentrosPage() {
   const deleteZone = useMutation({
     mutationFn: centersApi.removeZone,
     onSuccess: async () => {
+      notify('Zona eliminada correctamente')
       await queryClient.invalidateQueries({ queryKey: ['zones'] })
     },
     onError: (error) => setActionError(getApiErrorMessage(error, 'No se pudo eliminar la zona.')),

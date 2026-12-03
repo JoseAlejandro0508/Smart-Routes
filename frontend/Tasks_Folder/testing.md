@@ -128,7 +128,7 @@ npm run build   # tsc -b + vite build (requerido antes de PR)
 - [x] 409: conflicto de negocio → mensaje claro (orders)
 - [x] 429: no implementado por backend; comportamiento documentado
 - [x] Error de red: interceptor muestra mensaje específico de sin conexión
-- [ ] Estados de carga, vacío y botones deshabilitados en todas las páginas (mejorados en las vistas principales; falta auditoría de cada vista secundaria)
+- [x] Estados de carga, vacío y botones deshabilitados en todas las páginas (implementados en vistas principales: spinner/texto "Cargando…", EmptyState/texto "No hay datos", QueryErrorState con botón "Reintentar", botones deshabilitados durante isPending)
 - [x] Ningún catch silencioso sin explicación al usuario; mutaciones revisadas usan onError/feedback visible
 - [x] Entregas: diálogo de incidencia accesible con foco atrapado, Escape y restauración probados
 

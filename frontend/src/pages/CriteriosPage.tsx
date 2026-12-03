@@ -12,6 +12,7 @@ import {
 import { getApiErrorMessage } from '../api/http'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { useToast } from '../components/ui/Toast'
 import type { DeliveryType } from '../api/orders.api'
 import {
   balanceCriterionSchema,
@@ -49,6 +50,7 @@ const emptyParameter = {
 /** Pantalla de gestión de criterios de equilibrio para la generación de rutas. */
 export function CriteriosPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [formOpen, setFormOpen] = useState(false)
   const [actionError, setActionError] = useState('')
 
@@ -73,6 +75,7 @@ export function CriteriosPage() {
   const createCriterion = useMutation({
     mutationFn: balanceCriteriaApi.create,
     onSuccess: async () => {
+      notify('Criterio creado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['balance-criteria'] })
       form.reset({ name: '', description: '', customBalancedParameters: [emptyParameter] })
       setFormOpen(false)
@@ -84,6 +87,7 @@ export function CriteriosPage() {
   const deleteCriterion = useMutation({
     mutationFn: balanceCriteriaApi.remove,
     onSuccess: async () => {
+      notify('Criterio eliminado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['balance-criteria'] })
       setActionError('')
     },

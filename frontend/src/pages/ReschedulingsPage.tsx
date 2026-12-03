@@ -5,6 +5,7 @@ import { adminApi } from '../api/admin.api'
 import { deliveriesApi } from '../api/deliveries.api'
 import { getApiErrorMessage } from '../api/http'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { useToast } from '../components/ui/Toast'
 import { reschedulingsApi, type ManualResolution } from '../api/reschedulings.api'
 import { useAuth } from '../features/auth/AuthProvider'
 
@@ -13,6 +14,7 @@ const resultLabels: Record<ManualResolution, string> = { Reassigned: 'Reasignado
 
 export function ReschedulingsPage() {
   const { user } = useAuth()
+  const notify = useToast()
   const queryClient = useQueryClient()
   const [reason, setReason] = useState('')
   const [selectedRouteId, setSelectedRouteId] = useState<number>(0)
@@ -36,6 +38,7 @@ export function ReschedulingsPage() {
   const createRequest = useMutation({
     mutationFn: reschedulingsApi.create,
     onSuccess: async () => {
+      notify('Solicitud de reprogramación enviada')
       await queryClient.invalidateQueries({ queryKey: ['reschedulings'] })
       setReason('')
       setFormError('')
@@ -47,6 +50,7 @@ export function ReschedulingsPage() {
     mutationFn: ({ id, result }: { id: number; result: ManualResolution }) => reschedulingsApi.resolve(id, result),
     onSuccess: async () => {
       setResolutionError('')
+      notify('Solicitud resuelta correctamente')
       await queryClient.invalidateQueries({ queryKey: ['reschedulings'] })
     },
     onError: (error) => setResolutionError(getApiErrorMessage(error, 'No se pudo resolver la solicitud.')),

@@ -7,19 +7,22 @@ import { getApiErrorMessage } from '../api/http'
 import { ROLE_LABELS } from '../components/layout/navConfig'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useToast } from '../components/ui/Toast'
 
 const roles: UserRole[] = ['Administrator', 'LogisticsCoordinator', 'OperationsSupervisor', 'DeliveryPerson']
 
 export function AdminUsersPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [draftRoles, setDraftRoles] = useState<Record<string, UserRole | ''>>({})
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const users = useQuery({ queryKey: ['admin-user-roles'], queryFn: adminApi.listUsers })
   const setRole = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: UserRole | '' }) => adminApi.setUserRole(userId, role),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] })
+      notify('Rol actualizado correctamente')
       setFeedback({ type: 'success', message: 'Rol actualizado correctamente.' })
+      await queryClient.invalidateQueries({ queryKey: ['admin-user-roles'] })
     },
     onError: (error) => setFeedback({ type: 'error', message: getApiErrorMessage(error, 'No se pudo actualizar el rol.') }),
   })

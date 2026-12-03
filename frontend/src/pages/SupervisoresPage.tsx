@@ -7,6 +7,7 @@ import { actorsApi } from '../api/actors.api'
 import { adminApi } from '../api/admin.api'
 import { getApiErrorMessage } from '../api/http'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { useToast } from '../components/ui/Toast'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
@@ -15,6 +16,7 @@ import { supervisorSchema, type SupervisorFormValues } from '../features/actors/
 /** Gestión de supervisores de operaciones. */
 export function SupervisoresPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [formOpen, setFormOpen] = useState(false)
   const [actionError, setActionError] = useState('')
   const supervisors = useQuery({ queryKey: ['supervisors'], queryFn: adminApi.listSupervisors })
@@ -27,6 +29,7 @@ export function SupervisoresPage() {
   const createSupervisor = useMutation({
     mutationFn: actorsApi.createSupervisor,
     onSuccess: async () => {
+      notify('Supervisor creado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['supervisors'] })
       form.reset({ email: '', password: '', firstName: '', lastName: '', controlArea: '' })
       setFormOpen(false)

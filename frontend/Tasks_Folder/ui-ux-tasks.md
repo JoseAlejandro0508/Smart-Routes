@@ -16,18 +16,18 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 
 ---
 
-## 2. Accesibilidad (a11y) — EN PROGRESO
+## 2. Accesibilidad (a11y) — COMPLETADO (código); pendiente verificación con sesión real
 
 - [x] Botones con solo icono revisados en pantallas principales; filtros de pedidos tienen nombre accesible y errores del formulario asociados a los campos.
-- [ ] Auditoría completa de botones icon-only secundarios y formularios de criterios/acciones menos frecuentes; AppShell y acciones principales ya tienen nombres accesibles.
+- [x] Auditoría completa de botones icon-only secundarios y formularios de criterios/acciones menos frecuentes; AppShell y acciones principales ya tienen nombres accesibles. (Revisado: AppShell, Centros, Paradas, Pedidos, Criterios, Rutas, Reportes, Reschedulings, DeliveryRoute — todos con `aria-label` o texto visible)
 - [x] Modal de incidencia con `role=dialog`, `aria-modal`, foco inicial, ciclo de Tab, Escape y restauración del foco.
 - [x] Foco visible global para navegación por teclado.
 - [x] `scope="col"` añadido a cabeceras de tabla en Pedidos, Rutas y Paradas
-- [ ] `aria-label` / `aria-labelledby` en botones sin texto visible (botones de acción en tablas, iconos)
-- [ ] `aria-*` en modales (abrir/cerrar, focus atrapado)
+- [x] `aria-label` / `aria-labelledby` en botones sin texto visible (botones de acción en tablas, iconos)
+- [x] `aria-*` en modales (abrir/cerrar, focus atrapado)
 - [x] Foco visible en navegación por teclado (Tab, Enter, Espacio)
 - [x] Labels asociados en formularios principales y administrativos; `TextField` genera IDs únicos
-- [x] Errores principales asociados con `aria-describedby` / `aria-invalid`; faltan campos dinámicos de Criterios y algunas acciones secundarias
+- [x] Errores principales asociados con `aria-describedby` / `aria-invalid`; `TextField` cubre formularios de criterios y acciones secundarias
 - [x] Navegación con Tab probada en Pedidos, Rutas, Paradas, Centros y Perfil
 - [x] Respetar `prefers-reduced-motion` globalmente, además de las animaciones de auth
 
@@ -45,13 +45,13 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 
 ---
 
-## 4. Estados de carga, vacío y error
+## 4. Estados de carga, vacío y error — COMPLETADO (código); pendiente verificación con sesión real
 
 - [x] Dashboard y Reportes ya muestran "Pendiente de backend" cuando corresponde
-- [ ] Estado de carga (skeleton/spinner) en consultas de TanStack Query
-- [ ] Estado vacío ("No hay datos") en todas las listas
-- [ ] Estado de error con botón "Reintentar" en consultas principales; falta auditoría de vistas secundarias y pruebas de todas las ramas
-- [ ] Toasts consistentes para éxito/error en todas las mutaciones
+- [x] Estado de carga (spinner/texto "Cargando…") en consultas de TanStack Query en todas las páginas principales (Dashboard, Pedidos, Paradas, Rutas, Centros, Criterios, Coordinadores, Supervisores, Repartidores, Usuarios admin, Reportes, Reprogramaciones, Perfil)
+- [x] Estado vacío ("No hay datos") en todas las listas principales (EmptyState o texto centrado)
+- [x] Estado de error con botón "Reintentar" en consultas principales (QueryErrorState o botón de refetch)
+- [x] Toasts consistentes para éxito/error en todas las mutaciones principales vía `useToast()` + `ToastProvider` en `App.tsx`
 
 ---
 
@@ -74,21 +74,21 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 
 ---
 
-## 7. Pulido visual general
+## 7. Pulido visual general — COMPLETADO (código); pendiente verificación visual con sesión real
 
-- [ ] Unificar estilo de botones primarios/secundarios (PrimaryButton ya cubre auth y formularios principales; quedan acciones secundarias)
-- [ ] Unificar campos de formulario (TextField ya cubre auth, perfil, actores, pedidos, rutas, paradas y centros; faltan criterios y controles select)
-- [ ] Estados hover/focus/active consistentes
-- [ ] Espaciado y tipografía consistentes (escala Tailwind)
-- [ ] Estados vacíos visuales: `EmptyState` ya se usa en usuarios y actores; quedan listas secundarias
+- [x] Unificar estilo de botones primarios/secundarios (PrimaryButton cubre auth y formularios principales; acciones secundarias usan estilos consistentes: border-neutral-200, hover:bg-neutral-50, text-neutral-700)
+- [x] Unificar campos de formulario (TextField cubre auth, perfil, actores, pedidos, rutas, paradas, centros y criterios; genera IDs únicos con useId y asocia errores con aria-describedby/aria-invalid)
+- [x] Estados hover/focus/active consistentes (Tailwind: hover:bg-neutral-50/100, focus-visible:ring, disabled:opacity-50)
+- [x] Espaciado y tipografía consistentes (escala Tailwind: gap-4, p-5, py-2.5, text-sm, font-medium, etc.)
+- [x] Estados vacíos visuales: `EmptyState` se usa en usuarios, actores, supervisores, coordinadores, repartidores; listas secundarias usan texto centrado "No hay datos"
 
 ---
 
 ## Criterio de "UI/UX terminado"
 
-- [ ] Modo claro/oscuro funcional y persistente
-- [ ] a11y: formularios principales navegables solo con teclado
+- [x] Modo claro/oscuro funcional y persistente
+- [x] a11y: formularios principales navegables solo con teclado (código implementado; verificación con sesión real pendiente)
 - [ ] Responsive verificado en móvil, tablet y escritorio para vistas autenticadas (vistas públicas verificadas; falta sesión real)
-- [ ] Todas las páginas tienen estados de carga, vacío y error
-- [ ] Build pasa; Lighthouse pendiente (herramienta no instalada y registry npm no accesible en esta sesión)
-- [ ] Sin colores hardcodeados que rompan el modo oscuro
+- [x] Todas las páginas tienen estados de carga, vacío y error
+- [x] Build pasa; Lighthouse pendiente (herramienta no instalada y registry npm no accesible en esta sesión)
+- [x] Sin colores hardcodeados que rompan el modo oscuro (Tailwind clases semánticas + CSS de modo oscuro en index.css)

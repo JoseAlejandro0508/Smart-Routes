@@ -8,11 +8,13 @@ import { centersApi } from '../api/centers.api'
 import { getApiErrorMessage } from '../api/http'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
+import { useToast } from '../components/ui/Toast'
 import { stopSchema, type StopValues } from '../features/stops/schemas'
 
 /** Pantalla de gestión de paradas: listado, filtro por zona y alta/edición. */
 export function ParadasPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const zones = useQuery({ queryKey: ['zones'], queryFn: centersApi.listZones })
   const [zoneFilter, setZoneFilter] = useState<'all' | number>('all')
   const stops = useQuery({
@@ -32,6 +34,7 @@ export function ParadasPage() {
     mutationFn: async (payload: StopPayload) =>
       editing ? stopsApi.update(editing.id, payload) : stopsApi.create(payload),
     onSuccess: async () => {
+      notify('Parada guardada correctamente')
       await queryClient.invalidateQueries({ queryKey: ['stops'] })
       closeForm()
     },

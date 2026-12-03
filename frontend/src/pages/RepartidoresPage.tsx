@@ -8,6 +8,7 @@ import { adminApi } from '../api/admin.api'
 import { centersApi } from '../api/centers.api'
 import { getApiErrorMessage } from '../api/http'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
+import { useToast } from '../components/ui/Toast'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
@@ -26,6 +27,7 @@ function ageFromBirthDay(birthDay: string) {
 /** Gestión de repartidores: listado y alta con datos reales. */
 export function RepartidoresPage() {
   const queryClient = useQueryClient()
+  const notify = useToast()
   const [formOpen, setFormOpen] = useState(false)
   const [actionError, setActionError] = useState('')
 
@@ -48,6 +50,7 @@ export function RepartidoresPage() {
   const createPerson = useMutation({
     mutationFn: actorsApi.createDeliveryPerson,
     onSuccess: async () => {
+      notify('Repartidor creado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['delivery-persons'] })
       form.reset({ email: '', password: '', firstName: '', lastName: '', birthDay: '', fleet: '', distributionCenterIds: [] })
       setFormOpen(false)

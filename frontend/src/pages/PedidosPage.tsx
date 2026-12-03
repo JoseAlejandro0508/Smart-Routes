@@ -17,6 +17,7 @@ import {
 import { StopSelector } from '../components/ui/StopSelector'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
+import { useToast } from '../components/ui/Toast'
 import { orderSchema, type OrderValues } from '../features/orders/schemas'
 import { useAuth } from '../features/auth/AuthProvider'
 
@@ -46,6 +47,7 @@ function PriorityBadge({ priority }: { priority: OrderPriority }) {
 /** Pantalla del banco de pedidos: listado, filtros, paginación y alta de pedidos. */
 export function PedidosPage() {
   const { user } = useAuth()
+  const notify = useToast()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<ListOrdersParams>({ pageNumber: 1, pageSize: 20 })
@@ -80,6 +82,7 @@ export function PedidosPage() {
   const createOrder = useMutation({
     mutationFn: (payload: CreateOrderPayload) => ordersApi.create(payload),
     onSuccess: async () => {
+      notify('Pedido registrado correctamente')
       await queryClient.invalidateQueries({ queryKey: ['orders'] })
       form.reset({
         description: '',

@@ -21,6 +21,7 @@ import { RouteMap } from '../components/RouteMap'
 import { QueryErrorState } from '../components/ui/QueryErrorState'
 import { PrimaryButton } from '../components/ui/PrimaryButton'
 import { TextField } from '../components/ui/TextField'
+import { useToast } from '../components/ui/Toast'
 
 type ViewState = RouteStatus | 'all'
 
@@ -56,6 +57,7 @@ export function RutasPage() {
 
 function RoutePlanningPage() {
   const { user } = useAuth()
+  const notify = useToast()
   const queryClient = useQueryClient()
   const [stateFilter, setStateFilter] = useState<ViewState>('all')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -100,6 +102,7 @@ function RoutePlanningPage() {
   const generateRoute = useMutation({
     mutationFn: (payload: GenerateRoutePayload) => routesApi.generate(payload),
     onSuccess: async (created) => {
+      notify('Ruta generada correctamente')
       await queryClient.invalidateQueries({ queryKey: ['routes'] })
       setSelectedId(created.routeId)
       setFormOpen(false)
@@ -117,8 +120,8 @@ function RoutePlanningPage() {
   const addReview = useMutation({
     mutationFn: (payload: AddReviewPayload) => routesApi.addReview(payload),
     onSuccess: async () => {
+      notify('Revisión registrada correctamente')
       await queryClient.invalidateQueries({ queryKey: ['routes'] })
-      setReviewObservation('')
       setReviewError('')
       setReconfigCriterionId('')
     },

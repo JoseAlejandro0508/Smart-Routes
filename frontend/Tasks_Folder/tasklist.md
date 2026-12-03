@@ -24,19 +24,19 @@
 
 ## Estado de partida
 
-- ✅ Login real contra backend.
-- ✅ 19 pantallas/vistas implementadas.
-- ✅ CI de frontend con lint, test y build.
-- ✅ 137 pruebas pasando en 32 archivos.
-- ✅ MSW de runtime eliminado; la app arranca directo contra el backend real.
-- ❌ Dashboard y reportes sin endpoint de backend.
-- ✅ Contratos de pedidos alineados (array + cabeceras X-Total-Count).
-- ✅ Paradas responden 204 (tipos ajustados a `Promise<void>`).
-- ⚠️ Rutas: campo de revisión frontend alineado; estado de revisión depende del backend. Centros/zonas mantienen permisos/contrato pendientes.
-- ✅ Botón "Clasificar" eliminado (no existe endpoint en backend).
-- ✅ Estado 403 reutilizable (`Unauthorized`).
-- ✅ Código muerto limpiado (`DeliveryReportsView`, assets).
-- ✅ Documentación y README alineados con el backend real.
+- Login real contra backend.
+- 19 pantallas/vistas implementadas.
+- CI de frontend con lint, test y build.
+- 137 pruebas pasando en 32 archivos.
+- MSW de runtime eliminado; la app arranca directo contra el backend real.
+- Dashboard y reportes sin endpoint de backend.
+- Contratos de pedidos alineados (array + cabeceras X-Total-Count).
+- Paradas responden 204 (tipos ajustados a `Promise<void>`).
+- Rutas: campo de revisión frontend alineado; estado de revisión depende del backend. Centros/zonas mantienen permisos/contrato pendientes.
+- Botón "Clasificar" eliminado (no existe endpoint en backend).
+- Estado 403 reutilizable (`Unauthorized`).
+- Código muerto limpiado (`DeliveryReportsView`, assets).
+- Documentación y README alineados con el backend real.
 
 ## Decisiones registradas y pendientes
 
