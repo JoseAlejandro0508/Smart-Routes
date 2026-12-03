@@ -4,6 +4,8 @@ using Smart_Routes.Domain.Factories;
 using Smart_Routes.Domain.Services;
 using Smart_Routes.Domain.Routing;
 using Smart_Routes.Application.Common.Interfaces;
+using Smart_Routes.Application.Reports;
+using Smart_Routes.Application.Reports.Definitions;
 using Smart_Routes.Application.Routes.Services;
 using Microsoft.Extensions.Hosting;
 
@@ -27,6 +29,9 @@ public static class DependencyInjection
         builder.Services.AddSingleton<RouteBalanceParameterEvaluator>();
         builder.Services.AddSingleton<RouteOrderSelector>();
         builder.Services.AddScoped<IRouteGenerator, RouteGenerator>();
+
+        builder.Services.AddScoped<IReport, GeneratedRoutesReport>();
+        builder.Services.AddScoped<IReport, ValidatedRoutesReport>();
 
         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 

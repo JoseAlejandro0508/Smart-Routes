@@ -1,5 +1,6 @@
 using Smart_Routes.Application.Common.Interfaces;
 using Smart_Routes.Application.Common.Security;
+using Smart_Routes.Application.Routes;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Enums;
 using Smart_Routes.Domain.Routing;
@@ -52,19 +53,10 @@ public class GetDeliveryReportsByCenterQueryHandler
         GetDeliveryReportsByCenterQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _context.Routes
+        var routes = await _context.Routes
             .AsNoTracking()
-            .Where(RouteStatusRules.HasStatus(RouteStatus.Approved));
-
-        if (!HasRole(Roles.Administrator) && !HasRole(Roles.OperationsSupervisor))
-        {
-            query = HasRole(Roles.LogisticsCoordinator)
-                ? query.Where(r => _context.CoordinatorCenters.Any(
-                    cc => cc.CoordinatorId == _user.Id && cc.DistributionCenterId == r.DistributionCenterId))
-                : query.Where(r => r.DeliveryPersonId == _user.Id);
-        }
-
-        var routes = await query
+            .Where(RouteStatusRules.HasStatus(RouteStatus.Approved))
+            .VisibleTo(_user, _context)
             .Select(r => new
             {
                 r.DistributionCenterId,
@@ -93,6 +85,4 @@ public class GetDeliveryReportsByCenterQueryHandler
             .OrderBy(report => report.CenterName)
             .ToList();
     }
-
-    private bool HasRole(string role) => _user.Roles?.Contains(role) ?? false;
 }
