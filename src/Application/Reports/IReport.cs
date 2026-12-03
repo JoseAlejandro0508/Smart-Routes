@@ -29,12 +29,14 @@ public interface IReport
 /// <param name="From">First day, included (UTC).</param>
 /// <param name="To">Last day, included (UTC).</param>
 /// <param name="OnlyApproved">Only the reviews that approved the route.</param>
+/// <param name="RouteId">Only this route.</param>
 public sealed record ReportFilter(
     int? DistributionCenterId = null,
     string? SupervisorId = null,
     DateOnly? From = null,
     DateOnly? To = null,
-    bool OnlyApproved = false)
+    bool OnlyApproved = false,
+    int? RouteId = null)
 {
     /// <summary>Start of the first day.</summary>
     public DateTimeOffset? FromInstant => From is null ? null : new DateTimeOffset(From.Value, TimeOnly.MinValue, TimeSpan.Zero);

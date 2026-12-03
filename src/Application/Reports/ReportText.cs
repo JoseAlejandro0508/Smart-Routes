@@ -26,6 +26,14 @@ internal static class ReportText
         _ => "Pendiente"
     };
 
+    public static string Of(OrderPriority priority) => priority switch
+    {
+        OrderPriority.Low => "Baja",
+        OrderPriority.Medium => "Media",
+        OrderPriority.Urgent => "Urgente",
+        _ => priority.ToString()
+    };
+
     public static string Of(BalanceMetric metric, DeliveryType? targetType) => metric switch
     {
         BalanceMetric.OrderCount => "Cantidad de pedidos",

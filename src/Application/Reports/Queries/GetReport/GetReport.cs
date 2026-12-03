@@ -28,6 +28,9 @@ public record GetReportQuery : IRequest<ReportDto>
     /// <summary>Only the reviews that approved the route.</summary>
     public bool? OnlyApproved { get; init; }
 
+    /// <summary>Only this route. Used by the reports about final routes.</summary>
+    public int? RouteId { get; init; }
+
     /// <summary>Column to sort by; without it, the report keeps its own order.</summary>
     public string? SortBy { get; init; }
 
@@ -63,6 +66,7 @@ public class GetReportQueryValidator : AbstractValidator<GetReportQuery>
     {
         RuleFor(x => x.ReportId).NotEmpty();
         RuleFor(x => x.DistributionCenterId).GreaterThan(0);
+        RuleFor(x => x.RouteId).GreaterThan(0);
         RuleFor(x => x.To)
             .GreaterThanOrEqualTo(x => x.From)
             .When(x => x.From is not null && x.To is not null)
@@ -96,7 +100,7 @@ public class GetReportQueryHandler : IRequestHandler<GetReportQuery, ReportDto>
         var sortColumn = FindSortColumn(report, request.SortBy);
 
         var rows = await report.GetRowsAsync(
-            new ReportFilter(request.DistributionCenterId, request.SupervisorId, request.From, request.To, request.OnlyApproved ?? false),
+            new ReportFilter(request.DistributionCenterId, request.SupervisorId, request.From, request.To, request.OnlyApproved ?? false, request.RouteId),
             cancellationToken);
 
         IEnumerable<object[]> result = rows;

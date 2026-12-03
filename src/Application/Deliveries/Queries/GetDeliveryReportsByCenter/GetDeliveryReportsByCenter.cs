@@ -77,8 +77,7 @@ public class GetDeliveryReportsByCenterQueryHandler
                     center.Count(),
                     orders.Count,
                     orders.Count(o => o.DeliveryRecord?.Result == DeliveryResult.Successful),
-                    orders.Count(o => o.DeliveryRecord is not null &&
-                        DeliveryRules.IsOnTime(o.DeliveryRecord.Result, o.DeliveryRecord.DeliveredAt, o.DeadlineAt)),
+                    orders.Count(o => DeliveryRules.IsOnTime(o.DeliveryRecord, o.DeadlineAt)),
                     orders.Count(o => o.DeliveryRecord?.Result == DeliveryResult.Failed),
                     orders.Count(o => o.DeliveryRecord is null));
             })
