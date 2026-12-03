@@ -10,6 +10,10 @@ public static class DeliveryRules
     public static bool IsOnTime(DeliveryResult result, DateTimeOffset deliveredAt, DateTimeOffset deadlineAt) =>
         result == DeliveryResult.Successful && deliveredAt <= deadlineAt;
 
+    /// <summary>Same rule for an order of a route; without a delivery record it is not on time.</summary>
+    public static bool IsOnTime(DeliveryRecord? record, DateTimeOffset deadlineAt) =>
+        record is not null && IsOnTime(record.Result, record.DeliveredAt, deadlineAt);
+
     /// <summary>
     /// Earliest moment a delivery of the route can have: the start of its scheduled day
     /// or the review that approved it, whichever is later.

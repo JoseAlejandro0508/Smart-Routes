@@ -1168,9 +1168,9 @@ No debe mostrarse información inventada. Si el endpoint no existe, la UI debe i
 | Identificador | Demanda | Estado |
 |---|---|---|
 | `generated-routes` | RI-01 | Implementado |
-| `managed-orders` | RI-02 | Pendiente (#22) |
+| `managed-orders` | RI-02 | Implementado |
 | `validated-routes` | RI-03 | Implementado |
-| `delivery-performance` | RI-04 | Pendiente (#22) |
+| `delivery-performance` | RI-04 | Implementado |
 | `center-comparison` | RI-05 | Pendiente (#23) |
 | `priority-correlation` | RI-06 | Pendiente (#24) |
 
@@ -1180,8 +1180,9 @@ Parámetros de la URL, todos opcionales:
 
 | Parámetro | Tipo | Se aplica a | Notas |
 |---|---|---|---|
-| `distributionCenterId` | int | Ambos | |
-| `from`, `to` | fecha `yyyy-MM-dd` | Ambos | Fecha de creación de la ruta o de la revisión, en UTC; ambos días incluidos |
+| `distributionCenterId` | int | Todos | |
+| `from`, `to` | fecha `yyyy-MM-dd` | Todos | En UTC, ambos días incluidos. Fecha de creación de la ruta (RI-01) o de la revisión (RI-03); fecha programada de la ruta en RI-02 y RI-04 |
+| `routeId` | int | `managed-orders`, `delivery-performance` | |
 | `supervisorId` | string (GUID) | `validated-routes` | |
 | `onlyApproved` | bool | `validated-routes` | |
 | `sortBy`, `sortDescending` | string, bool | Todos | Nombre de una columna; `400` si no existe |
@@ -1209,6 +1210,9 @@ Parámetros de la URL, todos opcionales:
 
 - `generated-routes` tiene una fila por cada parámetro aplicado a la ruta, en cualquier estado.
 - `validated-routes` tiene una fila por revisión, de la más antigua a la más reciente.
+- `managed-orders` tiene una fila por pedido con la cantidad de rutas finales en las que aparece. Va por centro, zona y prioridad (primero las urgentes) y, dentro de cada grupo, de mayor a menor.
+- `delivery-performance` tiene una fila por repartidor y prioridad: pedidos asignados, entregados a tiempo y la tasa en porcentaje. Un pedido sin registro de entrega cuenta como no entregado a tiempo, aunque la ruta todavía no haya terminado. Si el repartidor trabaja en varios centros, la columna «Centro» los lista separados por comas.
+- Una ruta es final si su última revisión la aprobó.
 - Para añadir un reporte se implementa `IReport` y se registra en `src/Application/DependencyInjection.cs`.
 
 ### 15.3 Clasificación — ORD-04
