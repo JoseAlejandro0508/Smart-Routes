@@ -260,7 +260,8 @@ public class ApplicationDbContextInitialiser
 
         var route = new Route
         {
-            ScheduledDate = DateTimeOffset.UtcNow.Date.AddDays(1),
+            // Today, so the demo delivery person can record its deliveries.
+            ScheduledDate = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero),
             GeneratorCoordinatorId = ana.Id,
             DistributionCenterId = center.Id,
             DeliveryPersonId = marco.Id,
@@ -278,6 +279,17 @@ public class ApplicationDbContextInitialiser
         _context.Routes.Add(route);
         await _context.SaveChangesAsync();
 
+        route.Reviews.Add(new Review
+        {
+            Decision = ReviewDecision.Approved,
+            Observations = "Criterios cumplidos",
+            SupervisorId = sofia.Id,
+            BalanceCriterioId = criterion.Id
+        });
+
+        // Saved first: a delivery cannot be earlier than the review that approved the route.
+        await _context.SaveChangesAsync();
+
         var delivered = route.RouteOrders.First(routeOrder => routeOrder.OrderId == orders[1].Id);
         delivered.DeliveryRecord = new DeliveryRecord
         {
@@ -286,14 +298,6 @@ public class ApplicationDbContextInitialiser
             Observations = "Recibido en recepción"
         };
         orders[1].Status = OrderStatus.Delivered;
-
-        route.Reviews.Add(new Review
-        {
-            Decision = ReviewDecision.Approved,
-            Observations = "Criterios cumplidos",
-            SupervisorId = sofia.Id,
-            BalanceCriterioId = criterion.Id
-        });
 
         await _context.SaveChangesAsync();
     }

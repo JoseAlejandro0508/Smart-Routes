@@ -246,7 +246,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ZONE-04 | DELETE | `/api/admin/zones/{zoneId}` | Admin | 204 |
 | DEL-01 | GET | `/api/delivery/routes` | Repartidor | 200 |
 | DEL-02 | POST | `/api/delivery/routes/{routeId}/stops/{orderId}` | Repartidor | 200 |
-| DEL-03 | GET | `/api/delivery/reports/by-center` | Admin/Coord/Sup | 200 |
+| DEL-03 | GET | `/api/delivery/reports/by-center` | Admin/Coord/Sup/Repartidor | 200 |
 | RESCH-01 | GET | `/api/reschedulings` | Bearer | 200 |
 | RESCH-02 | POST | `/api/reschedulings` | Repartidor | 201 |
 | RESCH-03 | POST | `/api/reschedulings/{id}/resolve` | Coordinador | 200 |
@@ -990,7 +990,7 @@ Con criterio nuevo:
 
 ## 13. Entregas
 
-**Fuente:** `src/Web/Endpoints/Deliveries.cs`.
+**Fuente:** `src/Web/Endpoints/Deliveries.cs` y `src/Application/Deliveries`.
 
 ### 13.1 Endpoints
 
@@ -998,7 +998,7 @@ Con criterio nuevo:
 |---|---|---|---|---|---|
 | DEL-01 | GET | `/api/delivery/routes` | Repartidor | 200 `AssignedRoute[]` | 401, 403 |
 | DEL-02 | POST | `/api/delivery/routes/{routeId}/stops/{orderId}` | Repartidor | 200 `AssignedStop` | 400, 401, 403, 404, 409 |
-| DEL-03 | GET | `/api/delivery/reports/by-center` | Admin/Coord/Sup | 200 `DeliveryCenterReport[]` | 401, 403 |
+| DEL-03 | GET | `/api/delivery/reports/by-center` | Admin/Coord/Sup/Repartidor | 200 `DeliveryCenterReport[]` | 401, 403 |
 
 ### 13.2 Modelos
 
@@ -1016,8 +1016,11 @@ Con criterio nuevo:
       "address": "Calle 23 #456",
       "zoneName": "Centro",
       "priority": "Urgent",
+      "deadlineAt": "2026-11-27T18:00:00+00:00",
       "result": "Pending",
-      "observations": null
+      "observations": null,
+      "deliveredAt": null,
+      "onTime": null
     }
   ]
 }
@@ -1032,6 +1035,7 @@ Con criterio nuevo:
   "approvedRoutes": 2,
   "totalStops": 12,
   "successfulDeliveries": 8,
+  "onTimeDeliveries": 7,
   "failedDeliveries": 1,
   "pendingDeliveries": 3
 }
@@ -1042,6 +1046,7 @@ Con criterio nuevo:
 ```json
 {
   "result": "Failed",
+  "deliveredAt": "2026-11-26T15:30:00+00:00",
   "observations": "El cliente no estaba en el domicilio."
 }
 ```
@@ -1050,7 +1055,10 @@ Con criterio nuevo:
 - `observations` es obligatorio cuando `result` es `Failed`.
 - `404` si la ruta no existe o el pedido no pertenece a la ruta.
 - `409` si la entrega ya fue registrada.
-- `400` si la ruta no está asignada al repartidor o no está aprobada.
+- `deliveredAt` es opcional; si no se envía, se usa la hora actual. No puede ser futura ni anterior al día programado de la ruta o a su aprobación.
+- `403` si la ruta es de otro repartidor.
+- `400` si la ruta no está aprobada, si la fecha no es válida o si se registra como exitoso un pedido con solicitud de reprogramación.
+- Una entrega exitosa deja el pedido en `Delivered`. Con una fallida sigue en `InRoute` hasta que el coordinador resuelva la reprogramación.
 - El path usa `stops`, pero el segundo ID es `orderId`.
 
 ### 13.4 Notas
@@ -1058,9 +1066,10 @@ Con criterio nuevo:
 - DEL-01 solo devuelve rutas **aprobadas por la última revisión** y asignadas al repartidor.
 - `result` es `Pending` si no hay registro; en caso contrario, `Successful` o `Failed`.
 - Una parada con varios pedidos aparece como varias entradas.
+- `onTime` se calcula en la consulta: entrega exitosa y `deliveredAt` no posterior a `deadlineAt`.
 - DEL-03 solo considera rutas aprobadas.
 - `totalStops` en realidad cuenta **pedidos**, no paradas.
-- DEL-03 no está filtrado por coordinador: devuelve datos de todos los centros. Ver [R-09](#16-hallazgos-de-integración).
+- DEL-03 se filtra por rol: administrador y supervisor ven todos los centros, el coordinador los centros donde está autorizado y el repartidor solo sus rutas.
 
 ---
 
@@ -1190,7 +1199,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
 | R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |
-| R-09 | Media | Reporte por centro sin alcance y `totalStops` cuenta pedidos | `Deliveries.cs` | Corregir backend y etiqueta |
+| R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
 | R-10 | Media | Nombre del coordinador es placeholder; `InProgress` no se usa | `Reschedulings.cs` | Resolver nombre y transiciones |
 | R-11 | Media | Repartidores sin centros asignados en la lista | `ManageRoles.cs` | Incluir `distributionCenterIds` |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
