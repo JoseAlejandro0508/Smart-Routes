@@ -34,7 +34,7 @@
 | Centros | 11 | Parcial | Solo admin; alta incompleta |
 | Zonas | 4 | Parcial | Solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
-| Reprogramaciones | 3 | Parcial | Nombre del coordinador placeholder |
+| Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | No existe | Debe mostrar “Pendiente de backend” |
 | Reportes | 1 | No existe | Solo existe el reporte por centro |
 | Clasificación | 1 | No existe | Eliminar o implementar |
@@ -1057,7 +1057,7 @@ Con criterio nuevo:
 - `409` si la entrega ya fue registrada.
 - `deliveredAt` es opcional; si no se envía, se usa la hora actual. No puede ser futura ni anterior al día programado de la ruta o a su aprobación.
 - `403` si la ruta es de otro repartidor.
-- `400` si la ruta no está aprobada, si la fecha no es válida o si se registra como exitoso un pedido con solicitud de reprogramación.
+- `400` si la ruta no está aprobada, si la fecha no es válida o si el pedido tiene una solicitud de reprogramación (solo admite un intento fallido anterior a la solicitud, y ninguno si ya está resuelta).
 - Una entrega exitosa deja el pedido en `Delivered`. Con una fallida sigue en `InRoute` hasta que el coordinador resuelva la reprogramación.
 - El path usa `stops`, pero el segundo ID es `orderId`.
 
@@ -1075,7 +1075,7 @@ Con criterio nuevo:
 
 ## 14. Reprogramaciones
 
-**Fuente:** `src/Web/Endpoints/Reschedulings.cs`.
+**Fuente:** `src/Web/Endpoints/Reschedulings.cs` y `src/Application/Reschedulings`.
 
 ### 14.1 Endpoints
 
@@ -1083,7 +1083,7 @@ Con criterio nuevo:
 |---|---|---|---|---|---|
 | RESCH-01 | GET | `/api/reschedulings` | Bearer | 200 `Rescheduling[]` | 401 |
 | RESCH-02 | POST | `/api/reschedulings` | Repartidor | 201 `Rescheduling` | 400, 401, 403, 404, 409 |
-| RESCH-03 | POST | `/api/reschedulings/{id}/resolve` | Coordinador | 200 `Rescheduling` | 400, 401, 403, 404 |
+| RESCH-03 | POST | `/api/reschedulings/{id}/resolve` | Coordinador | 200 `Rescheduling` | 400, 401, 403, 404, 409 |
 
 ### 14.2 Modelo
 
@@ -1097,8 +1097,9 @@ Con criterio nuevo:
   "requestDate": "2026-11-25T15:30:00-05:00",
   "status": "Pending",
   "manualResult": null,
+  "resolutionDate": null,
   "resolverCoordinatorId": "GUID",
-  "resolverCoordinatorName": "Coordinador"
+  "resolverCoordinatorName": "Ana Demo"
 }
 ```
 
@@ -1114,8 +1115,9 @@ Con criterio nuevo:
 ```
 
 - `reason` y `resolverCoordinatorId` son obligatorios.
-- El pedido debe pertenecer a la ruta y la ruta debe estar asignada al repartidor.
-- El coordinador debe existir.
+- La ruta debe estar aprobada; `403` si es de otro repartidor y `404` si el pedido no pertenece a ella.
+- El coordinador debe estar autorizado en el centro de la ruta.
+- Se puede solicitar antes de la entrega o después de una fallida, pero no si el pedido ya fue entregado.
 - `409` si ya existe una solicitud para ese pedido en esa ruta.
 - El estado inicial es `Pending`.
 
@@ -1126,14 +1128,13 @@ Con criterio nuevo:
 ```
 
 - Valores: `Reassigned`, `Rescheduled`, `ReturnedToWarehouse`.
-- Solo el coordinador asignado puede resolver.
-- `400` si ya está resuelta o si el coordinador no es el asignado.
+- `403` si el coordinador no es el asignado y `409` si ya está resuelta.
+- `Reassigned` y `Rescheduled` dejan el pedido en `Pending`, disponible para otra ruta aunque haya pasado su hora límite. `ReturnedToWarehouse` lo deja en `Returned`.
+- El pedido conserva su registro en la ruta anterior, pero ya no se puede entregar en ella.
 
 ### 14.5 Notas
 
-- RESCH-01 filtra por relación: rutas del repartidor o solicitudes asignadas al coordinador.
-- Administrador y supervisor normalmente reciben una lista vacía.
-- `resolverCoordinatorName` siempre devuelve `"Coordinador"`; falta resolver el nombre real.
+- RESCH-01 se filtra por rol: el repartidor ve las de sus rutas, el coordinador las que tiene asignadas, y el administrador y el supervisor todas.
 - El estado `InProgress` existe, pero ningún endpoint lo asigna.
 
 ---
@@ -1200,7 +1201,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
 | R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |
 | R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
-| R-10 | Media | Nombre del coordinador es placeholder; `InProgress` no se usa | `Reschedulings.cs` | Resolver nombre y transiciones |
+| R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |
 | R-11 | Media | Repartidores sin centros asignados en la lista | `ManageRoles.cs` | Incluir `distributionCenterIds` |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
 | R-13 | Media | Refresh en memoria, sin cookie `httpOnly`, sin `429` | `RefreshTokenStore.cs`, `DependencyInjection.cs` | Decidir estrategia de seguridad |
@@ -1236,7 +1237,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Centros | `src/Web/Endpoints/AdminManagement/DistributionCenters.cs` | `src/api/centers.api.ts` | Parcial; solo admin |
 | Zonas | `src/Web/Endpoints/AdminManagement/ZonesManagement.cs` | `src/api/centers.api.ts` | Parcial; solo admin |
 | Entregas | `src/Web/Endpoints/Deliveries.cs` | `src/api/deliveries.api.ts` | Implementado; revisar reporte |
-| Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Parcial |
+| Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Implementado |
 | Dashboard | No existe | `src/api/dashboard.api.ts` | No existe |
 | Reportes | No existe | `src/api/reports.api.ts` | No existe |
 

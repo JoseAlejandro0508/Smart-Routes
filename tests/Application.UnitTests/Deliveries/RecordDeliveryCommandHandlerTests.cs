@@ -7,7 +7,6 @@ using Smart_Routes.Application.Common.Exceptions;
 using Smart_Routes.Application.Deliveries;
 using Smart_Routes.Application.Deliveries.Commands.RecordDelivery;
 using Smart_Routes.Domain.Constants;
-using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
 using Smart_Routes.Infrastructure.Data;
 using static Smart_Routes.Application.UnitTests.Deliveries.DeliveryTestData;
@@ -94,19 +93,29 @@ public class RecordDeliveryCommandHandlerTests
     [Test]
     public async Task OrderWithAReschedulingRequestCanOnlyFail()
     {
-        _context.Reschedulings.Add(new Rescheduling
-        {
-            RouteId = MarcoRoute,
-            OrderId = FirstOrder,
-            Reason = "Calle cerrada",
-            RequestDate = Now.AddHours(-1),
-            ResolverCoordinatorId = Ana
-        });
-        await _context.SaveChangesAsync();
-        _context.ChangeTracker.Clear();
+        AddRescheduling(_context, ReschedulingStatus.Pending, Now.AddHours(-1));
+        var attempt = Command() with { DeliveredAt = Now.AddHours(-2) };
 
-        await Should.ThrowAsync<ValidationException>(() => Send(Command()));
-        await Send(Command() with { Result = DeliveryResult.Failed, Observations = "Calle cerrada" });
+        await Should.ThrowAsync<ValidationException>(() => Send(attempt));
+        await Send(attempt with { Result = DeliveryResult.Failed, Observations = "Calle cerrada" });
+    }
+
+    [Test]
+    public async Task FailedAttemptCannotBeLaterThanTheReschedulingRequest()
+    {
+        AddRescheduling(_context, ReschedulingStatus.Pending, Now.AddHours(-1));
+
+        await Should.ThrowAsync<ValidationException>(() =>
+            Send(Command() with { Result = DeliveryResult.Failed, Observations = "Calle cerrada" }));
+    }
+
+    [Test]
+    public async Task OrderWithAResolvedReschedulingIsNoLongerDeliveredInTheRoute()
+    {
+        AddRescheduling(_context, ReschedulingStatus.Resolved, Now.AddHours(-1));
+
+        await Should.ThrowAsync<ValidationException>(() =>
+            Send(Command() with { Result = DeliveryResult.Failed, Observations = "Calle cerrada", DeliveredAt = Now.AddHours(-2) }));
     }
 
     [Test]
