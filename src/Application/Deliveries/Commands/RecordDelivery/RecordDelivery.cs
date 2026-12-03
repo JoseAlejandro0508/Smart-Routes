@@ -84,6 +84,11 @@ public class RecordDeliveryCommandHandler : IRequestHandler<RecordDeliveryComman
             throw Invalid(nameof(request.Result), "El pedido tiene una solicitud de reprogramación: la entrega solo puede registrarse como fallida.");
         }
 
+        if (routeOrder.Rescheduling?.Status == ReschedulingStatus.Resolved)
+        {
+            throw Invalid(nameof(request.OrderId), "La reprogramación del pedido ya fue resuelta: el pedido ya no se entrega en esta ruta.");
+        }
+
         var now = _timeProvider.GetUtcNow();
         var deliveredAt = request.DeliveredAt ?? now;
         var approvedAt = route.Reviews.Max(r => r.Created);
@@ -96,6 +101,11 @@ public class RecordDeliveryCommandHandler : IRequestHandler<RecordDeliveryComman
         if (deliveredAt < DeliveryRules.EarliestDelivery(route.ScheduledDate, approvedAt))
         {
             throw Invalid(nameof(request.DeliveredAt), "La entrega no puede ser anterior al día programado de la ruta ni a su aprobación.");
+        }
+
+        if (deliveredAt > routeOrder.Rescheduling?.RequestDate)
+        {
+            throw Invalid(nameof(request.DeliveredAt), "El pedido ya tiene una solicitud de reprogramación: el intento de entrega no puede ser posterior a ella.");
         }
 
         var record = new DeliveryRecord

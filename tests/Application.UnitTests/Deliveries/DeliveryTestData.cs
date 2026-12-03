@@ -66,6 +66,34 @@ internal static class DeliveryTestData
         context.ChangeTracker.Clear();
     }
 
+    /// <summary>Adds a request for the first order of Marco's route and returns its id.</summary>
+    public static int AddRescheduling(ApplicationDbContext context, ReschedulingStatus status, DateTimeOffset requestDate)
+    {
+        var resolved = status == ReschedulingStatus.Resolved;
+        var rescheduling = new Rescheduling
+        {
+            RouteId = MarcoRoute,
+            OrderId = FirstOrder,
+            Reason = "Calle cerrada",
+            RequestDate = requestDate,
+            Status = status,
+            ManualResult = resolved ? ManualResolution.Rescheduled : null,
+            ResolutionDate = resolved ? requestDate.AddMinutes(10) : null,
+            ResolverCoordinatorId = Ana
+        };
+        context.Reschedulings.Add(rescheduling);
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+        return rescheduling.Id;
+    }
+
+    public static void AddDelivery(ApplicationDbContext context, DeliveryResult result)
+    {
+        context.DeliveryRecords.Add(new DeliveryRecord { RouteId = MarcoRoute, OrderId = FirstOrder, Result = result, DeliveredAt = Now.AddHours(-2) });
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+    }
+
     private static Order MakeOrder(int id, int centerId, int stopId) => new()
     {
         Id = id,

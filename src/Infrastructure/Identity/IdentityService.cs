@@ -29,6 +29,21 @@ public class IdentityService : IIdentityService
         return user?.UserName;
     }
 
+    public async Task<IReadOnlyDictionary<string, string>> GetFullNamesAsync(IReadOnlyCollection<string> userIds, CancellationToken cancellationToken)
+    {
+        var users = await _userManager.Users
+            .AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.FirstName, u.LastName, u.UserName })
+            .ToListAsync(cancellationToken);
+
+        return users.ToDictionary(u => u.Id, u =>
+        {
+            var fullName = $"{u.FirstName} {u.LastName}".Trim();
+            return fullName.Length > 0 ? fullName : u.UserName ?? u.Id;
+        });
+    }
+
     public async Task<(Result Result, string UserId)> CreateUserAsync(string userName, string password)
     {
         var user = new ApplicationUser

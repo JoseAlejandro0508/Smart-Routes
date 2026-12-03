@@ -14,7 +14,7 @@ namespace Smart_Routes.Application.Routes.Services;
 /// <remarks>
 /// <list type="number">
 /// <item>Takes the pending orders of the route's center whose stop is in a zone the center covers
-/// and whose deadline is not before the scheduled day.</item>
+/// and whose deadline is not before the scheduled day, unless the order was rescheduled.</item>
 /// <item>Chooses the orders with <see cref="RouteOrderSelector"/>, which applies the balance criterion.</item>
 /// <item>Locates the stops on the map (geocoding the address when a stop has no coordinates).</item>
 /// <item>Asks the road network for the distance between every pair of points and orders the stops
@@ -123,6 +123,7 @@ public sealed class RouteGenerator : IRouteGenerator
         var review = await _context.Reviews
             .Include(r => r.Route).ThenInclude(r => r.RouteOrders).ThenInclude(ro => ro.Order)
             .Include(r => r.Route).ThenInclude(r => r.RouteOrders).ThenInclude(ro => ro.DeliveryRecord)
+            .Include(r => r.Route).ThenInclude(r => r.RouteOrders).ThenInclude(ro => ro.Rescheduling)
             .FirstOrDefaultAsync(r => r.Id == ReviewId, cancellationToken)
             ?? throw new NotFoundException(ReviewId.ToString(), nameof(Review));
 
@@ -134,8 +135,10 @@ public sealed class RouteGenerator : IRouteGenerator
 
         var previous = review.Route;
 
-        // The orders of the reviewed route go back to the pool so the new route can take them.
-        foreach (var item in previous.RouteOrders.Where(ro => ro.DeliveryRecord is null))
+        // The orders of the reviewed route go back to the pool so the new route can take them,
+        // except the ones a coordinator already took out of it by resolving their rescheduling.
+        foreach (var item in previous.RouteOrders.Where(ro =>
+                     ro.DeliveryRecord is null && ro.Rescheduling?.Status != ReschedulingStatus.Resolved))
         {
             item.Order.Status = OrderStatus.Pending;
         }
@@ -168,15 +171,19 @@ public sealed class RouteGenerator : IRouteGenerator
         return await _context.Orders
             .Where(o => o.DistributionCenterId == route.DistributionCenterId &&
                         o.Status == OrderStatus.Pending &&
-                        o.DeadlineAt >= scheduledDayStart &&
+                        // A rescheduled order can go out after its deadline; it will count as late (RF-15).
+                        (o.DeadlineAt >= scheduledDayStart ||
+                         o.RouteOrders.Any(ro => ro.Rescheduling != null && ro.Rescheduling.Status == ReschedulingStatus.Resolved)) &&
                         coveredZoneIds.Contains(o.Stop.ZoneId) &&
                         // Already delivered in some route.
                         !o.RouteOrders.Any(ro => ro.DeliveryRecord != null && ro.DeliveryRecord.Result == DeliveryResult.Successful) &&
                         // Single current order (3.2): not in another active route, that is, a route without reviews
                         // or whose latest review is not a rejection, where it has no delivery record yet.
+                        // A resolved rescheduling also takes the order out of that route.
                         !o.RouteOrders.Any(ro =>
                             ro.RouteId != route.Id &&
                             ro.DeliveryRecord == null &&
+                            (ro.Rescheduling == null || ro.Rescheduling.Status != ReschedulingStatus.Resolved) &&
                             (!ro.Route.Reviews.Any() ||
                              ro.Route.Reviews.OrderByDescending(r => r.Created).First().Decision != ReviewDecision.Rejected)))
             .Select(o => new RouteCandidate(
