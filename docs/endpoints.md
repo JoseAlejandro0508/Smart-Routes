@@ -1144,7 +1144,7 @@ Con criterio nuevo:
 | ID | Capacidad esperada | Estado | Forma esperada por el frontend |
 |---|---|---|---|
 | DASH-01 | `GET /api/dashboard/summary` | **No existe** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
-| REP-01 | `GET /api/reports/{reportId}` | **No existe** | `{ id, title, description, columns[], rows[] }` |
+| REP-01 | `GET /api/reports/{reportId}` | Parcial: 2 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
 | ORD-04 | Clasificación/cambio de estado de pedido | **No existe** | Sin contrato definido |
 
 ### 15.1 Dashboard — DASH-01
@@ -1163,16 +1163,53 @@ No debe mostrarse información inventada. Si el endpoint no existe, la UI debe i
 
 ### 15.2 Reportes — REP-01
 
-Identificadores esperados:
+**Fuente:** `src/Web/Endpoints/Reports.cs` y `src/Application/Reports`. **Rol:** Admin/Coord/Sup. El coordinador solo ve los centros donde está autorizado.
 
-- `generated-routes`
-- `managed-orders`
-- `validated-routes`
-- `delivery-performance`
-- `center-comparison`
-- `priority-correlation`
+| Identificador | Demanda | Estado |
+|---|---|---|
+| `generated-routes` | RI-01 | Implementado |
+| `managed-orders` | RI-02 | Pendiente (#22) |
+| `validated-routes` | RI-03 | Implementado |
+| `delivery-performance` | RI-04 | Pendiente (#22) |
+| `center-comparison` | RI-05 | Pendiente (#23) |
+| `priority-correlation` | RI-06 | Pendiente (#24) |
 
-El único reporte real es `DEL-03` (`/api/delivery/reports/by-center`), que no cubre los seis reportes del frontend.
+Un identificador pendiente o desconocido devuelve `404`.
+
+Parámetros de la URL, todos opcionales:
+
+| Parámetro | Tipo | Se aplica a | Notas |
+|---|---|---|---|
+| `distributionCenterId` | int | Ambos | |
+| `from`, `to` | fecha `yyyy-MM-dd` | Ambos | Fecha de creación de la ruta o de la revisión, en UTC; ambos días incluidos |
+| `supervisorId` | string (GUID) | `validated-routes` | |
+| `onlyApproved` | bool | `validated-routes` | |
+| `sortBy`, `sortDescending` | string, bool | Todos | Nombre de una columna; `400` si no existe |
+| `pageNumber`, `pageSize` | int | Todos | Sin `pageSize` se devuelven todas las filas; máximo 500 |
+
+```json
+{
+  "id": "validated-routes",
+  "title": "Rutas validadas por revisor",
+  "description": "Historial de revisiones de los supervisores...",
+  "columns": ["Supervisor", "Ruta", "Centro", "Fecha de validación (UTC)", "Decisión", "Observaciones"],
+  "rows": [
+    {
+      "Supervisor": "Sofía Demo",
+      "Ruta": 1,
+      "Centro": "Centro Habana",
+      "Fecha de validación (UTC)": "2026-12-03 14:46",
+      "Decisión": "Aprobada",
+      "Observaciones": "Criterios cumplidos"
+    }
+  ],
+  "totalRows": 1
+}
+```
+
+- `generated-routes` tiene una fila por cada parámetro aplicado a la ruta, en cualquier estado.
+- `validated-routes` tiene una fila por revisión, de la más antigua a la más reciente.
+- Para añadir un reporte se implementa `IReport` y se registra en `src/Application/DependencyInjection.cs`.
 
 ### 15.3 Clasificación — ORD-04
 
@@ -1239,7 +1276,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Entregas | `src/Web/Endpoints/Deliveries.cs` | `src/api/deliveries.api.ts` | Implementado; revisar reporte |
 | Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Implementado |
 | Dashboard | No existe | `src/api/dashboard.api.ts` | No existe |
-| Reportes | No existe | `src/api/reports.api.ts` | No existe |
+| Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Parcial: 2 de 6 reportes |
 
 ---
 
