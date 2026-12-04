@@ -4,7 +4,7 @@ using Smart_Routes.Application.Common.Security;
 namespace Smart_Routes.Application.DistributionCenters.Queries.GetAll;
 
 [Authorize]
-public record GetAllQuery : IRequest<IEnumerable<DistributionCenterReducedDto>>;
+public record GetAllQuery(): IRequest<IEnumerable<DistributionCenterReducedDto>>;
 
 public class GetAllQueryHandler : IRequestHandler<GetAllQuery, IEnumerable<DistributionCenterReducedDto>>
 {

@@ -4,7 +4,7 @@ using Smart_Routes.Domain.Enums;
 
 using RouteStatus = Smart_Routes.Domain.Enums.RouteStatus;
 
-namespace Smart_Routes.Application.Routes.Commands.GetRouteByFilter;
+namespace Smart_Routes.Application.Routes.Queries.GetRouteByFilter;
 public class RouteDto
 {
     public int Id { get; set; }

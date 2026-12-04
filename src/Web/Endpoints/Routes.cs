@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Smart_Routes.Application.Common.Models;
 using Smart_Routes.Application.Routes.Commands.AddReview;
 using Smart_Routes.Application.Routes.Commands.Generate;
-using Smart_Routes.Application.Routes.Commands.GetRouteByFilter;
+using Smart_Routes.Application.Routes.Queries.GetRouteByFilter;
 using Smart_Routes.Application.Routes.Queries.GetRouteMap;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Entities;
