@@ -6,7 +6,7 @@ using Smart_Routes.Domain.Entities;
 
 namespace Smart_Routes.Application.DistributionCenters.Commands.Create;
 [Authorize(Roles = Roles.Administrator)]
-public class CreateCommand : IRequest
+public class CreateCommand : IRequest<int>
 {
     public required string Name { get; init; }
     public required string LogisticProgram { get; init; }
@@ -18,7 +18,7 @@ public class CreateCommand : IRequest
     public double? Longitude { get; init; }
 
 }
-public class CreateCommandHandler:IRequestHandler<CreateCommand>
+public class CreateCommandHandler:IRequestHandler<CreateCommand,int>
 {
     private readonly IApplicationDbContext _context;
 
@@ -27,7 +27,7 @@ public class CreateCommandHandler:IRequestHandler<CreateCommand>
         _context = context;
     }
 
-    public async Task Handle(CreateCommand request, CancellationToken cancellationToken)
+    public async Task<int> Handle(CreateCommand request, CancellationToken cancellationToken)
     {
         var entity = new DistributionCenter
         {
@@ -36,6 +36,7 @@ public class CreateCommandHandler:IRequestHandler<CreateCommand>
             X = request.Longitude,
             Y = request.Latitude,
         };
+        
         if(_context.DistributionCenters.Any(dc => dc.Name == request.Name))
         {
             throw new ValidationException("Distribution Center name  already exists");
@@ -43,6 +44,7 @@ public class CreateCommandHandler:IRequestHandler<CreateCommand>
         _context.DistributionCenters.Add(entity);
 
         await _context.SaveChangesAsync(cancellationToken);
+        return entity.Id;
 
       
     }

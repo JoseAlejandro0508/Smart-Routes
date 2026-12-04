@@ -1,4 +1,4 @@
-namespace Smart_Routes.Application.Routes.Commands.GetRouteByFilter;
+namespace Smart_Routes.Application.Routes.Queries.GetRouteByFilter;
 
 public class GetRouteByFilterCommandValidator : AbstractValidator<GetRouteByFilter>
 {
