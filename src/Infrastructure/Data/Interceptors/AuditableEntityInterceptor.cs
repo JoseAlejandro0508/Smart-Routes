@@ -45,10 +45,24 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
                 if (entry.State == EntityState.Added)
                 {
                     entry.Entity.CreatedBy = _user.Id;
-                    entry.Entity.Created = utcNow;
-                } 
-                entry.Entity.LastModifiedBy = _user.Id;
-                entry.Entity.LastModified = utcNow;
+
+                    // The seeder sets the date of its past routes and reviews; everything else is created now.
+                    if (entry.Entity.Created == default)
+                    {
+                        entry.Entity.Created = utcNow;
+                    }
+
+                    entry.Entity.LastModifiedBy = _user.Id;
+                    if (entry.Entity.LastModified == default)
+                    {
+                        entry.Entity.LastModified = entry.Entity.Created;
+                    }
+                }
+                else
+                {
+                    entry.Entity.LastModifiedBy = _user.Id;
+                    entry.Entity.LastModified = utcNow;
+                }
             }
         }
     }
