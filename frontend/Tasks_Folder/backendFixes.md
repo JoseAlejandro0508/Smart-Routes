@@ -1,7 +1,9 @@
-3.1 Cerrado,agregado endpoint /api/distribution-center/get-by-filter con filtro ,y la ruta para obtener las znes se hizo publcia
-3.2 Resuelto,nuevo campo status agregado,devuelve el estado actual de la ruta
-3.3 Adapta el front a como recibe le back la información
-3.4 Agregado el retornod e Id al crear centro,opta por la opción a: Opción A (frontend en dos pasos): crear centro, buscarlo por nombre, luego asociar zonas con CTR-06 (add-covered-zone).
-3.5 El filtro supervisorId,buscas las rutas ,tal que dicho supervisor le haya echo una review,y si funciona
-3.6 Aplica filtros de visibilidad automatico,infiriendo el usuario a partir del token
-3.8 DeliveryPersonDto incluye una lista con los ids de todos los centros asignados
+# Backend fixes (PR #73)
+
+- 3.1: Agregado endpoint `GET /api/distribution-center/get-by-filter` (filtros opcionales por id/nombre/programa/zona/coordinador/repartidor/ruta/pedido). `GET /api/admin/zones/get-all` ahora requiere autenticación (ya no solo admin).
+- 3.2: `RouteDto.Status` y filtro `Status`/`SupervisorId` en `GetRouteByFilter` ya existen en la base; este PR solo normaliza el namespace de `GetRouteByFilter` a Queries.
+- 3.3: Pendiente en frontend (adaptar consumo del contrato).
+- 3.4: `POST /api/admin/distribution-centers/create` ahora devuelve `200 OK` con el `id` (int) del centro creado.
+- 3.5: Filtro `supervisorId` en rutas ya existente en la base (verificado en `GetRouteByFilter`).
+- 3.6: Aplicada visibilidad automática por token/rol en `get-by-filter` (admin: todos; coordinador: centros autorizados; repartidor: centros asignados; otros roles: sin resultados).
+- 3.8: `DeliveryPersonDto` incluye `assignedCenterIds`.

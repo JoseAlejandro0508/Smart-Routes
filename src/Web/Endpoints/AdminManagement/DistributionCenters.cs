@@ -68,8 +68,8 @@ public class DistributionCenterManagement : IEndpointGroup
     [EndpointDescription("Creates a new Distribution Center.")]
     public static async Task<Results<Ok<int>, BadRequest>> CreateDistributionCenter(ISender sender, CreateCommand request)
     {
-        var DCId =await sender.Send(request);
-        return TypedResults.Ok(DCId);
+        var distributionCenterId = await sender.Send(request);
+        return TypedResults.Ok(distributionCenterId);
     }
 
     [EndpointSummary("Update a distribution center")]

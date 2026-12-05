@@ -33,7 +33,6 @@ public class ResolveReschedulingCommandHandler : IRequestHandler<ResolveReschedu
 {
     private readonly IApplicationDbContext _context;
     private readonly IUser _user;
-    
     private readonly IIdentityService _identityService;
     private readonly TimeProvider _timeProvider;
 

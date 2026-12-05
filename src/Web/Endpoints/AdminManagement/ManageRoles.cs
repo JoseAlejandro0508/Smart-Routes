@@ -89,14 +89,13 @@ public class Admin : IEndpointGroup
             .Where(u => persons.Select(p => p.Id).Contains(u.Id))
             .ToDictionaryAsync(u => u.Id);
 
-        var deliveryDtos= persons.ToDictionary(p => p.Id);
         var result = persons.Select(p => new DeliveryPersonDto(
                 p.Id,
                 users.TryGetValue(p.Id, out var u) ? (u.Email ?? u.UserName ?? p.Id) : p.Id,
                 users.TryGetValue(p.Id, out var u2) ? BuildName(u2) : p.Id,
                 p.DateOfBirth,
                 p.Fleet,
-                deliveryDtos.TryGetValue(p.Id, out var dp) ? dp.AssignedCenters.Select(ac => ac.DistributionCenterId).ToList() : new List<int>()))
+                p.AssignedCenters.Select(ac => ac.DistributionCenterId).ToList()))
             .OrderBy(p => p.Name)
             .ToList();
 
