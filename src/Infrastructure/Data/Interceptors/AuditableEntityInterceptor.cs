@@ -51,9 +51,18 @@ public class AuditableEntityInterceptor : SaveChangesInterceptor
                     {
                         entry.Entity.Created = utcNow;
                     }
-                } 
-                entry.Entity.LastModifiedBy = _user.Id;
-                entry.Entity.LastModified = utcNow;
+
+                    entry.Entity.LastModifiedBy = _user.Id;
+                    if (entry.Entity.LastModified == default)
+                    {
+                        entry.Entity.LastModified = entry.Entity.Created;
+                    }
+                }
+                else
+                {
+                    entry.Entity.LastModifiedBy = _user.Id;
+                    entry.Entity.LastModified = utcNow;
+                }
             }
         }
     }
