@@ -84,7 +84,7 @@ public class Admin : IEndpointGroup
         IApplicationDbContext context,
         UserManager<ApplicationUser> userManager)
     {
-        var persons = await context.DeliveryPersons.AsNoTracking().ToListAsync();
+        var persons = await context.DeliveryPersons.Include(p => p.AssignedCenters).AsNoTracking().ToListAsync();
         var users = await userManager.Users.AsNoTracking()
             .Where(u => persons.Select(p => p.Id).Contains(u.Id))
             .ToDictionaryAsync(u => u.Id);
@@ -94,7 +94,8 @@ public class Admin : IEndpointGroup
                 users.TryGetValue(p.Id, out var u) ? (u.Email ?? u.UserName ?? p.Id) : p.Id,
                 users.TryGetValue(p.Id, out var u2) ? BuildName(u2) : p.Id,
                 p.DateOfBirth,
-                p.Fleet))
+                p.Fleet,
+                p.AssignedCenters.Select(ac => ac.DistributionCenterId).ToList()))
             .OrderBy(p => p.Name)
             .ToList();
 
@@ -326,7 +327,7 @@ public class Admin : IEndpointGroup
 }
 
 public sealed record UserWithRoleDto(string Id, string Email, string Name, string Role, bool Active);
-public sealed record DeliveryPersonDto(string Id, string Email, string Name, DateOnly DateOfBirth, string Fleet);
+public sealed record DeliveryPersonDto(string Id, string Email, string Name, DateOnly DateOfBirth, string Fleet,List<int> AssignedCenterIds);
 public sealed record CoordinatorDto(string Id, string Email, string Name, string Specialty, List<int> AuthorizedCenterIds);
 public sealed record SupervisorDto(string Id, string Email, string Name, string ControlArea);
 public sealed record SetUserRoleRequest(string Role);

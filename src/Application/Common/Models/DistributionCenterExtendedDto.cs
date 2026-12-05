@@ -1,4 +1,4 @@
-namespace Smart_Routes.Application.DistributionCenters.Queries.GetById;
+namespace Smart_Routes.Application.Common.Models;
 
 /// <summary>Detalle completo de un centro de distribución y sus vínculos.</summary>
 public class DistributionCenterExtendedDto

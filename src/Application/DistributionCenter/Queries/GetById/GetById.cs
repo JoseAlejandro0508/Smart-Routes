@@ -1,4 +1,5 @@
 using Smart_Routes.Application.Common.Interfaces;
+using Smart_Routes.Application.Common.Models;
 using Smart_Routes.Application.Common.Security;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Entities;

@@ -16,6 +16,7 @@ using Smart_Routes.Application.DistributionCenters.Commands.Update;
 using Smart_Routes.Application.DistributionCenters.Commands.Delete;
 using Smart_Routes.Application.DistributionCenters.Queries.GetAll;
 using Smart_Routes.Application.DistributionCenters.Queries.GetById;
+using Smart_Routes.Application.Common.Models;
 
 namespace Smart_Routes.Web.Endpoints;
 
@@ -65,10 +66,10 @@ public class DistributionCenterManagement : IEndpointGroup
 
     [EndpointSummary("Create a distribution center")]
     [EndpointDescription("Creates a new Distribution Center.")]
-    public static async Task<Results<NoContent, BadRequest>> CreateDistributionCenter(ISender sender, CreateCommand request)
+    public static async Task<Results<Ok<int>, BadRequest>> CreateDistributionCenter(ISender sender, CreateCommand request)
     {
-        await sender.Send(request);
-        return TypedResults.NoContent();
+        var distributionCenterId = await sender.Send(request);
+        return TypedResults.Ok(distributionCenterId);
     }
 
     [EndpointSummary("Update a distribution center")]

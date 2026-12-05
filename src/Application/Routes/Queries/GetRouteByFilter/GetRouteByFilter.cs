@@ -9,7 +9,7 @@ using Smart_Routes.Domain.Routing;
 
 using RouteStatus = Smart_Routes.Domain.Enums.RouteStatus;
 
-namespace Smart_Routes.Application.Routes.Commands.GetRouteByFilter;
+namespace Smart_Routes.Application.Routes.Queries.GetRouteByFilter;
 
 [Authorize]
 public record GetRouteByFilter : IRequest<IList<RouteDto>>
