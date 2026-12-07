@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { User } from '../../api/auth.api'
+import { LanguageProvider } from '../../features/i18n/LanguageProvider'
 import { AppShell } from './AppShell'
 
 const auth = vi.hoisted(() => ({
@@ -16,13 +17,15 @@ vi.mock('../../features/theme/ThemeToggle', () => ({ ThemeToggle: () => <button 
 function renderShell(role: User['role']) {
   auth.user = { id: 'user-1', name: 'Ana Demo', email: 'ana@demo.dev', role }
   return render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<p>Contenido protegido</p>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <LanguageProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<p>Contenido protegido</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </LanguageProvider>,
   )
 }
 

@@ -1,5 +1,6 @@
 // src/pages/auth/TwoFactorPage.tsx
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { getApiErrorMessage } from '../../api/http'
@@ -10,6 +11,7 @@ import { PrimaryButton } from '../../components/ui/PrimaryButton'
 const LENGTH = 6
 
 export function TwoFactorPage() {
+  const { t } = useTranslation()
   const { verify2FA } = useAuth()
   const notify = useToast()
   const navigate = useNavigate()
@@ -42,7 +44,7 @@ export function TwoFactorPage() {
     if (!challengeToken) return
     try {
       await authApi.resend2FA(challengeToken)
-      notify('Código reenviado. Mira la consola 📱')
+      notify(t('auth.twoFactor.resendSent'))
       setResendCooldown(60)
     } catch (err) {
       setError(getApiErrorMessage(err))
@@ -90,7 +92,7 @@ export function TwoFactorPage() {
     e.preventDefault()
     const code = digits.join('')
     if (!/^\d{6}$/.test(code)) {
-      setError('El código debe tener exactamente 6 dígitos')
+      setError(t('auth.validation.codeLength', { count: LENGTH }))
       return
     }
     if (!challengeToken) return
@@ -113,10 +115,10 @@ export function TwoFactorPage() {
     <div className="flex flex-col gap-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Verificación en dos pasos
+          {t('auth.twoFactor.title')}
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Introduce el código de 6 dígitos de tu aplicación de autenticación.
+          {t('auth.twoFactor.subtitle')}
         </p>
       </header>
 
@@ -129,7 +131,7 @@ export function TwoFactorPage() {
               value={digit}
               onChange={(e) => handleChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
-              aria-label={`Dígito ${i + 1} del código`}
+              aria-label={t('auth.twoFactor.digitLabel', { index: i + 1 })}
               inputMode="numeric"            // teclado numérico en móvil
               autoComplete="one-time-code"   // el navegador sugiere el código SMS
               maxLength={i === 0 ? LENGTH : 1} // la 1ª celda acepta el pegado completo
@@ -144,7 +146,7 @@ export function TwoFactorPage() {
           disabled={resendCooldown > 0 || isLoading}
           className="self-start text-sm font-medium text-neutral-900 hover:underline disabled:opacity-50 disabled:no-underline"
         >
-          {resendCooldown > 0 ? `Reenviar código en ${resendCooldown}s` : 'Reenviar código'}
+          {resendCooldown > 0 ? t('auth.twoFactor.resendIn', { seconds: resendCooldown }) : t('auth.twoFactor.resend')}
         </button>
 
         {error && (
@@ -154,13 +156,13 @@ export function TwoFactorPage() {
         )}
 
         <PrimaryButton loading={isLoading}>
-          {isLoading ? 'Verificando…' : 'Verificar código'}
+          {isLoading ? t('auth.twoFactor.submitting') : t('auth.twoFactor.submit')}
         </PrimaryButton>
       </form>
 
       <p className="text-center text-sm text-neutral-500">
         <Link to="/login" className="font-medium text-neutral-900 hover:underline">
-          ← Volver al login
+          ← {t('auth.forgot.backToLogin')}
         </Link>
       </p>
     </div>

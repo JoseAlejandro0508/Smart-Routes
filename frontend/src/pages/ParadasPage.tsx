@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Filter, MapPin, Pencil, Plus, X } from 'lucide-react'
 import { stopsApi, type Stop, type StopPayload } from '../api/stops.api'
 import { centersApi } from '../api/centers.api'
@@ -13,6 +14,7 @@ import { stopSchema, type StopValues } from '../features/stops/schemas'
 
 /** Pantalla de gestión de paradas: listado, filtro por zona y alta/edición. */
 export function ParadasPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const notify = useToast()
   const zones = useQuery({ queryKey: ['zones'], queryFn: centersApi.listZones })
@@ -34,11 +36,11 @@ export function ParadasPage() {
     mutationFn: async (payload: StopPayload) =>
       editing ? stopsApi.update(editing.id, payload) : stopsApi.create(payload),
     onSuccess: async () => {
-      notify('Parada guardada correctamente')
+      notify(t('stops.saved'))
       await queryClient.invalidateQueries({ queryKey: ['stops'] })
       closeForm()
     },
-    onError: (error) => setFormError(getApiErrorMessage(error, 'No se pudo guardar la parada. Intenta de nuevo.')),
+    onError: (error) => setFormError(getApiErrorMessage(error, t('stops.saveError'))),
   })
 
   const filteredStops = useMemo(() => stops.data ?? [], [stops.data])
@@ -73,11 +75,9 @@ export function ParadasPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-neutral-500">Operación</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Paradas</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Registra y edita las paradas disponibles para asignarlas a los pedidos.
-          </p>
+          <p className="text-sm font-medium text-neutral-500">{t('stops.eyebrow')}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{t('stops.title')}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{t('stops.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -85,7 +85,7 @@ export function ParadasPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700"
         >
           {formOpen && !editing ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {formOpen && !editing ? 'Cerrar formulario' : 'Nueva parada'}
+          {formOpen && !editing ? t('stops.closeForm') : t('stops.new')}
         </button>
       </header>
 
@@ -94,13 +94,13 @@ export function ParadasPage() {
           <div className="mb-5 flex items-center gap-2">
             <MapPin className="h-5 w-5 text-neutral-500" />
             <h2 className="font-semibold text-neutral-900">
-              {editing ? `Editar parada #${editing.id}` : 'Registrar parada'}
+              {editing ? t('stops.editTitle', { id: editing.id }) : t('stops.createTitle')}
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="md:col-span-2"><TextField label="Dirección" error={form.formState.errors.address} placeholder="Calle, número y referencias" {...form.register('address')} /></div>
+            <div className="md:col-span-2"><TextField label={t('stops.fields.address')} error={form.formState.errors.address} placeholder={t('stops.fields.addressPlaceholder')} {...form.register('address')} /></div>
             <label className="text-sm font-medium text-neutral-700">
-              Zona
+              {t('stops.fields.zone')}
               <select
                 {...form.register('zoneId', { valueAsNumber: true })}
                 disabled={zones.isPending || zones.isError || !zones.data?.length}
@@ -108,7 +108,7 @@ export function ParadasPage() {
                 aria-describedby={form.formState.errors.zoneId ? 'stop-zone-error' : undefined}
                 className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 font-normal outline-none focus:border-neutral-500 disabled:bg-neutral-50"
               >
-                <option value="">{zones.isPending ? 'Cargando zonas…' : zones.isError ? 'Zonas no disponibles' : 'Selecciona una zona'}</option>
+                <option value="">{zones.isPending ? t('stops.fields.zoneLoading') : zones.isError ? t('stops.fields.zoneUnavailable') : t('stops.fields.zoneSelect')}</option>
                 {(zones.data ?? []).map((zone) => (
                   <option key={zone.id} value={zone.id}>
                     {zone.name}
@@ -118,7 +118,7 @@ export function ParadasPage() {
               {form.formState.errors.zoneId && (
                 <span id="stop-zone-error" className="mt-1 block text-xs text-rose-600">{form.formState.errors.zoneId.message}</span>
               )}
-              {zones.isError && <span className="mt-1 block text-xs text-rose-600">{getApiErrorMessage(zones.error, 'El backend no permite consultar zonas a este rol.')}</span>}
+              {zones.isError && <span className="mt-1 block text-xs text-rose-600">{getApiErrorMessage(zones.error, t('stops.fields.zonesForbidden'))}</span>}
             </label>
           </div>
           {formError && (
@@ -133,7 +133,7 @@ export function ParadasPage() {
               loading={saveStop.isPending}
               disabled={zones.isPending || zones.isError || !zones.data?.length}
             >
-              {saveStop.isPending ? 'Guardando…' : editing ? 'Guardar cambios' : 'Registrar parada'}
+              {saveStop.isPending ? t('stops.saving') : editing ? t('stops.saveChanges') : t('stops.createTitle')}
             </PrimaryButton>
             {editing && (
               <button
@@ -141,7 +141,7 @@ export function ParadasPage() {
                 onClick={closeForm}
                 className="rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
               >
-                Cancelar
+                {t('stops.cancel')}
               </button>
             )}
           </div>
@@ -152,7 +152,7 @@ export function ParadasPage() {
         <div className="flex flex-wrap gap-3 border-b border-neutral-200 p-4">
           <label className="flex items-center gap-2 text-sm text-neutral-600">
             <Filter className="h-4 w-4" />
-            <span className="sr-only">Filtrar por zona</span>
+            <span className="sr-only">{t('stops.filterZone')}</span>
             <select
               value={zoneFilter}
               onChange={(event) =>
@@ -160,7 +160,7 @@ export function ParadasPage() {
               }
               className="h-10 rounded-lg border border-neutral-200 bg-white px-3 outline-none focus:border-neutral-500"
             >
-              <option value="all">Todas las zonas</option>
+              <option value="all">{t('stops.allZones')}</option>
               {(zones.data ?? []).map((zone) => (
                 <option key={zone.id} value={zone.id}>
                   {zone.name}
@@ -169,31 +169,31 @@ export function ParadasPage() {
             </select>
           </label>
           {zones.isError && <div className="flex items-center gap-2 text-sm text-rose-700" role="alert">
-            <span>No se pudieron cargar las zonas.</span>
-            <button type="button" onClick={() => zones.refetch()} className="underline underline-offset-2">Reintentar</button>
+            <span>{t('stops.zonesError')}</span>
+            <button type="button" onClick={() => zones.refetch()} className="underline underline-offset-2">{t('stops.retry')}</button>
           </div>}
         </div>
 
         {stops.isPending ? (
-          <div className="p-8 text-center text-sm text-neutral-500">Cargando paradas…</div>
+          <div className="p-8 text-center text-sm text-neutral-500">{t('stops.loading')}</div>
         ) : stops.isError ? (
           <div className="p-8 text-center">
-            <p className="text-sm text-rose-600">No se pudieron cargar las paradas.</p>
-            <button type="button" onClick={() => stops.refetch()} className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">Reintentar</button>
+            <p className="text-sm text-rose-600">{t('stops.error')}</p>
+            <button type="button" onClick={() => stops.refetch()} className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">{t('stops.retry')}</button>
           </div>
         ) : filteredStops.length === 0 ? (
           <div className="p-8 text-center text-sm text-neutral-500">
-            No hay paradas que coincidan con el filtro.
+            {t('stops.empty')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                 <tr>
-                  <th className="px-4 py-3 font-medium" scope="col">Parada</th>
-                  <th className="px-4 py-3 font-medium" scope="col">Zona</th>
-                  <th className="px-4 py-3 font-medium" scope="col">Dirección</th>
-                  <th className="px-4 py-3 text-right font-medium" scope="col">Acciones</th>
+                  <th className="px-4 py-3 font-medium" scope="col">{t('stops.columns.stop')}</th>
+                  <th className="px-4 py-3 font-medium" scope="col">{t('stops.columns.zone')}</th>
+                  <th className="px-4 py-3 font-medium" scope="col">{t('stops.columns.address')}</th>
+                  <th className="px-4 py-3 text-right font-medium" scope="col">{t('stops.columns.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -208,7 +208,7 @@ export function ParadasPage() {
                         onClick={() => openEdit(stop)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
                       >
-                        <Pencil className="h-3.5 w-3.5" /> Editar
+                        <Pencil className="h-3.5 w-3.5" /> {t('stops.edit')}
                       </button>
                     </td>
                   </tr>

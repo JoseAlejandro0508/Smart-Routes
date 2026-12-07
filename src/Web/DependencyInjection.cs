@@ -46,8 +46,11 @@ public static class DependencyInjection
 
         // JWT: el frontend guarda access/refresh tokens y los envía como Bearer.
         builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+        builder.Services.Configure<OAuthOptions>(builder.Configuration.GetSection(OAuthOptions.SectionName));
         builder.Services.AddSingleton<RefreshTokenStore>();
         builder.Services.AddSingleton<PasswordResetTokenStore>();
+        builder.Services.AddSingleton<OAuthStateStore>();
+        builder.Services.AddHttpClient();
         builder.Services.AddScoped<TokenService>();
 
         var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
