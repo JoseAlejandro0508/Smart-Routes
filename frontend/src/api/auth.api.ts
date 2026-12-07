@@ -69,7 +69,7 @@ export const authApi = {
     const { data } = await http.post('/auth/2fa/verify', { challengeToken, code })
     return data
   },
-  
+
   async resend2FA(challengeToken: string) {
     const { data } = await http.post('/auth/2fa/resend', { challengeToken })
     return data
