@@ -8,7 +8,6 @@ namespace Domain.Graph;
 {
     public required string Id { get; set; }
     public required string Nombre { get; set; }
-    public required string? ZonaId { get; set; } // Vínculo opcional a zona
-    public double Latitud { get; set; }
+    public required string? ZonaId { get; set; } double Latitud { get; set; }
     public double Longitud { get; set; }
 }

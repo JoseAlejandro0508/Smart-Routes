@@ -1,6 +1,6 @@
-using SmartRoute.Application.Interfaces;
-using SmartRoute.Application.Services;
-using SmartRoute.Infrastructure.Graph;
+using Application.Interfaces;
+using Application.Services;
+using Infrastructure.Graph;
 
 var builder = WebApplication.CreateBuilder(args);
 

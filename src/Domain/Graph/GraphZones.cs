@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Smart_Routes.Domain.Graph;
+namespace Domain.Graph;
  
     /// <summary>
     /// Grafo completo de zonas y conexiones. Se gestiona de forma

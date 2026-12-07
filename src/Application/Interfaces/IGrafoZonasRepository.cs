@@ -1,15 +1,13 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Domain.Graph;
+using System.Threading.Tasks; 
 
-namespaceApplication.Interfaces;
+namespace Application.Interfaces;
 
 /// <summary>
 /// Repositorio del grafo de zonas. Modelo independiente del relacional.
 /// </summary>
 public interface IGraphZonesRepository
 {
-
     /// <summary>Obtiene un grafo por su identificador.</summary>
     Task<GraphZones?> ObtenerAsync(string grafoId);
 

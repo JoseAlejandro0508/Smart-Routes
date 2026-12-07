@@ -6,3 +6,4 @@ global using FluentValidation;
 global using MediatR;
 global using Domain.Enums;
 global using Domain.Entities;
+global using Domain.Graph;

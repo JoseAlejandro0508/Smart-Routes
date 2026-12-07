@@ -1,7 +1,7 @@
     using System.Collections.Generic;
     using System.Linq;
     
-    namespace Smart_Routes.Domain.Graph;
+    namespace Domain.Graph;
 
     /// <summary>
     /// Arista dirigida del grafo. Representa una vía entre dos nodos con

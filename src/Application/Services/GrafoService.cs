@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Application.Interfaces;
-using Domain.Graph;
+
 
 namespace SmartRoute.Application.Services
 {
@@ -28,7 +28,7 @@ namespace SmartRoute.Application.Services
             if (grafo == null) return new();
 
             grafo.ConstruirIndice();
-            return grafo.CaminosAlternativos(origenNodoId, destinoNodoId, k);
+            return MethodContainer.CaminosAlternativos(grafo, origenNodoId, destinoNodoId, k);
         }
 
         /// <summary>
@@ -40,8 +40,11 @@ namespace SmartRoute.Application.Services
             var grafo = await _repo.ObtenerAsync(grafoId);
             if (grafo == null) return null;
 
+            NodoZona Node1 = new NodoZona(){Id = origenNodoId, Nombre = "Origen", ZonaId = "null"};
+            NodoZona Node2 = new NodoZona(){Id = destinoNodoId, Nombre = "Destino", ZonaId = "null"};
+
             grafo.ConstruirIndice();
-            var camino = grafo.CaminoMasCorto(origenNodoId, destinoNodoId, porTiempo);
+            var camino = MethodContainer.CaminoMasCortoDijkstra(grafo, Node1, Node2, porTiempo);
             if (camino == null) return null;
 
             double total = 0;
