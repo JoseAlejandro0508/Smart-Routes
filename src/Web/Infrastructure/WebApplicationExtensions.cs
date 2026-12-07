@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Smart_Routes.Web.Infrastructure;
+namespaceWeb.Infrastructure;
 
 public static class WebApplicationExtensions
 {

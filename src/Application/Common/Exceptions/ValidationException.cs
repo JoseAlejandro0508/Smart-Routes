@@ -1,6 +1,6 @@
 ﻿using FluentValidation.Results;
 
-namespace Smart_Routes.Application.Common.Exceptions;
+namespaceApplication.Common.Exceptions;
 
 public class ValidationException : Exception
 {

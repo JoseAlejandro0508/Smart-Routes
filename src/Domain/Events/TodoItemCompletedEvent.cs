@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Domain.Events;
+﻿namespace Domain.Events;
 
 public class TodoItemCompletedEvent : BaseEvent
 {

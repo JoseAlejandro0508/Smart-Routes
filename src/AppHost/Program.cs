@@ -1,4 +1,4 @@
-using Smart_Routes.Shared;
+using Shared;
 
 var builder = DistributedApplication.CreateBuilder(args);
 

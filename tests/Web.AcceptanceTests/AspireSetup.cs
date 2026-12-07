@@ -1,6 +1,6 @@
 using Aspire.Hosting;
 
-namespace Smart_Routes.Web.AcceptanceTests;
+namespaceWeb.AcceptanceTests;
 
 [SetUpFixture]
 public class AspireSetup

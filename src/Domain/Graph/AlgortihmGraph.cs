@@ -1,4 +1,4 @@
-namespace Smart_Routes.Domain.Graph;
+namespace Domain.Graph;
 //Error en la manera de definir el algoritmo para despues si es necesario
 
 /* using System.Collections.Generic;

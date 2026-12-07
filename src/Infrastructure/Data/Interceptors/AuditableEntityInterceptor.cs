@@ -1,10 +1,10 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.Common;
+﻿using Application.Common.Interfaces;
+using Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Smart_Routes.Infrastructure.Data.Interceptors;
+namespaceInfrastructure.Data.Interceptors;
 
 public class AuditableEntityInterceptor : SaveChangesInterceptor
 {

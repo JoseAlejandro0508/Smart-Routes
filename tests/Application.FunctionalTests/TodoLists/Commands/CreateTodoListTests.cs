@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Application.Common.Exceptions;
-using Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
-using Smart_Routes.Domain.Entities;
+﻿using Application.Common.Exceptions;
+using Application.TodoLists.Commands.CreateTodoList;
+using Domain.Entities;
 
-namespace Smart_Routes.Application.FunctionalTests.TodoLists.Commands;
+namespaceApplication.FunctionalTests.TodoLists.Commands;
 
 public class CreateTodoListTests : TestBase
 {

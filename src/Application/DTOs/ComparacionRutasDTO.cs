@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.Enums;
 
-namespace Smart_Routes.Application.DTOs;
+namespace Application.DTOs;
 
 /// <summary>F5: Comparación de rutas entre centros.</summary>
 

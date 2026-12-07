@@ -1,22 +1,22 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Smart_Routes.Domain.Graph;
+using Domain.Graph;
 
-namespace Smart_Routes.Application.Interfaces;
+namespaceApplication.Interfaces;
 
 /// <summary>
 /// Repositorio del grafo de zonas. Modelo independiente del relacional.
 /// </summary>
-public interface IGrafoZonasRepository
+public interface IGraphZonesRepository
 {
 
     /// <summary>Obtiene un grafo por su identificador.</summary>
-    Task<GrafoZonas?> ObtenerAsync(string grafoId);
+    Task<GraphZones?> ObtenerAsync(string grafoId);
 
     /// <summary>Guarda o actualiza un grafo.</summary>
-    Task GuardarAsync(GrafoZonas grafo);
+    Task GuardarAsync(GraphZones grafo);
 
     /// <summary>Lista todos los grafos disponibles.</summary>
-    Task<List<GrafoZonas>> ListarAsync();
+    Task<List<GraphZones>> ListarAsync();
 
 }

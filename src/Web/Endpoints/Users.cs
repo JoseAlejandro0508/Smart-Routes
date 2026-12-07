@@ -1,9 +1,9 @@
-﻿using Smart_Routes.Infrastructure.Identity;
+﻿using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Smart_Routes.Web.Endpoints;
+namespaceWeb.Endpoints;
 
 public class Users : IEndpointGroup
 {

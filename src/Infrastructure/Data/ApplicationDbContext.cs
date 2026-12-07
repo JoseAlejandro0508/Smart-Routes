@@ -1,11 +1,11 @@
 ﻿using System.Reflection;
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Infrastructure.Identity;
+using Application.Common.Interfaces;
+using Domain.Entities;
+using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Smart_Routes.Infrastructure.Data;
+namespaceInfrastructure.Data;
 
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplicationDbContext
 {

@@ -1,4 +1,4 @@
-namespace Smart_Routes.Web.AcceptanceTests.StepDefinitions;
+namespaceWeb.AcceptanceTests.StepDefinitions;
 
 [Binding]
 public sealed class CounterStepDefinitions(CounterPage counterPage)

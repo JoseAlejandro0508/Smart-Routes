@@ -1,8 +1,8 @@
 ﻿using System.Diagnostics;
-using Smart_Routes.Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
 
-namespace Smart_Routes.Application.Common.Behaviours;
+namespaceApplication.Common.Behaviours;
 
 public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull

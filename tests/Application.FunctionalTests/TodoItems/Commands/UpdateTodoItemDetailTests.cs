@@ -1,11 +1,11 @@
-﻿using Smart_Routes.Application.TodoItems.Commands.CreateTodoItem;
-using Smart_Routes.Application.TodoItems.Commands.UpdateTodoItem;
-using Smart_Routes.Application.TodoItems.Commands.UpdateTodoItemDetail;
-using Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.Enums;
+﻿using Application.TodoItems.Commands.CreateTodoItem;
+using Application.TodoItems.Commands.UpdateTodoItem;
+using Application.TodoItems.Commands.UpdateTodoItemDetail;
+using Application.TodoLists.Commands.CreateTodoList;
+using Domain.Entities;
+using Domain.Enums;
 
-namespace Smart_Routes.Application.FunctionalTests.TodoItems.Commands;
+namespaceApplication.FunctionalTests.TodoItems.Commands;
 
 public class UpdateTodoItemDetailTests : TestBase
 {

@@ -1,5 +1,5 @@
 ﻿using System.Reflection;
-using Smart_Routes.Application.Common.Behaviours;
+using Application.Common.Behaviours;
 using Microsoft.Extensions.Hosting;
 
 namespace Microsoft.Extensions.DependencyInjection;

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Smart_Routes.Web.AcceptanceTests;
+namespaceWeb.AcceptanceTests;
 
 [SetUpFixture]
 public class PlaywrightSetup

@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Application.TodoLists.Queries.GetTodos;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.ValueObjects;
+﻿using Application.TodoLists.Queries.GetTodos;
+using Domain.Entities;
+using Domain.ValueObjects;
 
-namespace Smart_Routes.Application.FunctionalTests.TodoLists.Queries;
+namespaceApplication.FunctionalTests.TodoLists.Queries;
 
 public class GetTodosTests : TestBase
 {

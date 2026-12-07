@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Smart_Routes.Domain.Entities;
+using Domain.Entities;
 
-namespace Smart_Routes.Application.DTOs;
+namespace Application.DTOs;
     
     /// <summary>F6: Correlación prioridad / rendimiento y top 10 incumplimiento.</summary>
      

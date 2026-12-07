@@ -1,4 +1,4 @@
-namespace Smart_Routes.Domain.ValueObjects;
+namespace Domain.ValueObjects;
 
 public class Colour(string code) : ValueObject
 {
@@ -28,7 +28,7 @@ public class Colour(string code) : ValueObject
 
     public static Colour Grey => new("#78909C");
 
-    public required string Code { get; private set; } = string.IsNullOrWhiteSpace(code)?"#000000":code;
+    public string Code { get;  init; } = string.IsNullOrWhiteSpace(code)?"#000000":code;
 
     public static implicit operator string(Colour colour)
     {

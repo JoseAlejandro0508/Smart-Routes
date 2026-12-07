@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Models;
+﻿using Application.Common.Models;
 
-namespace Smart_Routes.Application.Common.Interfaces;
+namespaceApplication.Common.Interfaces;
 
 public interface IIdentityService
 {

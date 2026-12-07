@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.ValueObjects;
+﻿using Application.Common.Interfaces;
+using Domain.Entities;
+using Domain.ValueObjects;
 
-namespace Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
+namespaceApplication.TodoLists.Commands.CreateTodoList;
 
 public record CreateTodoListCommand : IRequest<int>
 {

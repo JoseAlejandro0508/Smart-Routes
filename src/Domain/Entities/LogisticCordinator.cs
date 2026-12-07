@@ -1,6 +1,6 @@
-using Smart_Routes.Domain.Enums;
+using Domain.Enums;
 
-namespace Smart_Routes.Domain.Entities;
+namespace Domain.Entities;
 
 /// <summary>
 /// Coordinador logístico. Puede crear/validar rutas en los centros

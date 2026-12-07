@@ -1,5 +1,5 @@
-using Smart_Routes.Domain.Enums;
-namespace Smart_Routes.Domain.Entities;
+using Domain.Enums;
+namespace Domain.Entities;
 
 /// <summary>
 /// Parámetro concreto de un criterio de equilibrio aplicado a una ruta.

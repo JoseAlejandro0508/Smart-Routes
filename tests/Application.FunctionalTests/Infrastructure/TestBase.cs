@@ -1,4 +1,4 @@
-namespace Smart_Routes.Application.FunctionalTests.Infrastructure;
+namespaceApplication.FunctionalTests.Infrastructure;
 
 public abstract class TestBase
 {

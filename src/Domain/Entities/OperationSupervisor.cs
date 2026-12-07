@@ -1,6 +1,6 @@
-using Smart_Routes.Domain.Enums;
+using Domain.Enums;
 
-namespace Smart_Routes.Domain.Entities;
+namespace Domain.Entities;
 
 /// <summary>Supervisor de operaciones: revisa y aprueba rutas generadas.</summary>
 

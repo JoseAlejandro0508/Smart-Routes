@@ -8,7 +8,7 @@ namespace Smart_Routes.Domain.Graph;
     /// independiente (documento propio o motor de grafos) para navegación
     /// eficiente y consultas de rutas alternativas.
     /// </summary>
-    public class GrafoZonas
+    public class GraphZones
 {
 
     public required string Id { get; set; }

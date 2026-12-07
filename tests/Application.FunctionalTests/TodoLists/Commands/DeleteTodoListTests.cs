@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
-using Smart_Routes.Application.TodoLists.Commands.DeleteTodoList;
-using Smart_Routes.Domain.Entities;
+﻿using Application.TodoLists.Commands.CreateTodoList;
+using Application.TodoLists.Commands.DeleteTodoList;
+using Domain.Entities;
 
-namespace Smart_Routes.Application.FunctionalTests.TodoLists.Commands;
+namespaceApplication.FunctionalTests.TodoLists.Commands;
 
 public class DeleteTodoListTests : TestBase
 {

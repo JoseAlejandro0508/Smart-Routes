@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
-namespace Smart_Routes.Infrastructure.Identity;
+namespaceInfrastructure.Identity;
 
 public class ApplicationUser : IdentityUser
 {

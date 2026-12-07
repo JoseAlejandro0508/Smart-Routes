@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 
-namespace Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
+namespaceApplication.TodoLists.Commands.CreateTodoList;
 
 public class CreateTodoListCommandValidator : AbstractValidator<CreateTodoListCommand>
 {

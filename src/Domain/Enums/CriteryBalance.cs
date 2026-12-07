@@ -1,4 +1,4 @@
-namespace Smart_Routes.Domain.Enums;
+namespace Domain.Enums;
 public enum TipoCriterioEquilibrio
 {
 

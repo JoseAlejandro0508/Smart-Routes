@@ -1,6 +1,6 @@
-using Smart_Routes.Domain.Enums;
+using Domain.Enums;
 
-namespace Smart_Routes.Domain.Entities;
+namespace Domain.Entities;
 
 /// <summary>
 /// Repartidor. Ejecuta rutas asignadas en los centros donde está

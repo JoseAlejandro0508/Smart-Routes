@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.Common.Exceptions;
+﻿namespaceApplication.Common.Exceptions;
 
 public class ForbiddenAccessException : Exception
 {

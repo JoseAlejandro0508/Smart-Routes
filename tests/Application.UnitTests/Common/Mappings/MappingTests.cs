@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
 using AutoMapper;
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Application.TodoLists.Queries.GetTodos;
-using Smart_Routes.Domain.Entities;
+using Application.Common.Interfaces;
+using Application.TodoLists.Queries.GetTodos;
+using Domain.Entities;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
-namespace Smart_Routes.Application.UnitTests.Common.Mappings;
+namespaceApplication.UnitTests.Common.Mappings;
 
 public class MappingTests
 {

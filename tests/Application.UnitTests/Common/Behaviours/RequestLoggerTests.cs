@@ -1,11 +1,11 @@
-﻿using Smart_Routes.Application.Common.Behaviours;
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Application.TodoItems.Commands.CreateTodoItem;
+﻿using Application.Common.Behaviours;
+using Application.Common.Interfaces;
+using Application.TodoItems.Commands.CreateTodoItem;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespace Smart_Routes.Application.UnitTests.Common.Behaviours;
+namespaceApplication.UnitTests.Common.Behaviours;
 
 public class RequestLoggerTests
 {

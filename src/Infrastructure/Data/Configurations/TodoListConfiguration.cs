@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Domain.Entities;
+﻿using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Smart_Routes.Infrastructure.Data.Configurations;
+namespaceInfrastructure.Data.Configurations;
 
 public class TodoListConfiguration : IEntityTypeConfiguration<TodoList>
 {

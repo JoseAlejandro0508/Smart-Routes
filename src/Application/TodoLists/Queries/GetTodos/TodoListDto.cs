@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Domain.Entities;
+﻿using Domain.Entities;
 
-namespace Smart_Routes.Application.TodoLists.Queries.GetTodos;
+namespaceApplication.TodoLists.Queries.GetTodos;
 
 public class TodoListDto
 {

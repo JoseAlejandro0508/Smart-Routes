@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.TodoItems.Commands.UpdateTodoItem;
+﻿namespaceApplication.TodoItems.Commands.UpdateTodoItem;
 
 public class UpdateTodoItemCommandValidator : AbstractValidator<UpdateTodoItemCommand>
 {

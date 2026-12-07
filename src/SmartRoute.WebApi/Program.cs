@@ -12,8 +12,8 @@ builder.Services.AddOpenApi();
 // ... (lo que ya tengas: AddControllers, AddEndpointsApiExplorer, AddSwaggerGen, etc.)
 
 // Repositorio del grafo (singleton: vive mientras la app esté arriba)
-builder.Services.AddSingleton<IGrafoZonasRepository>(_ =>
-    new JsonGrafoZonasRepository(
+builder.Services.AddSingleton<IGraphZonesRepository>(_ =>
+    new JsonGraphZonesRepository(
         Path.Combine(builder.Environment.ContentRootPath, "App_Data", "grafos")));
 
 // Servicio del grafo

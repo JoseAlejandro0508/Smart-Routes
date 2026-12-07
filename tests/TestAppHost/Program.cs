@@ -1,6 +1,6 @@
-using Smart_Routes.Shared;
+using Shared;
 
-namespace Smart_Routes.TestAppHost;
+namespaceTestAppHost;
 
 public class Program
 {

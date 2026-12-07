@@ -1,10 +1,10 @@
-using Smart_Routes.Application.TodoLists.Commands.CreateTodoList;
-using Smart_Routes.Application.TodoLists.Commands.DeleteTodoList;
-using Smart_Routes.Application.TodoLists.Commands.UpdateTodoList;
-using Smart_Routes.Application.TodoLists.Queries.GetTodos;
+using Application.TodoLists.Commands.CreateTodoList;
+using Application.TodoLists.Commands.DeleteTodoList;
+using Application.TodoLists.Commands.UpdateTodoList;
+using Application.TodoLists.Queries.GetTodos;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Smart_Routes.Web.Endpoints;
+namespaceWeb.Endpoints;
 
 public class TodoLists : IEndpointGroup
 {

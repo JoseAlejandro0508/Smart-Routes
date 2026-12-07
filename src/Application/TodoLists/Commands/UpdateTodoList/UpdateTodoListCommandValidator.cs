@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 
-namespace Smart_Routes.Application.TodoLists.Commands.UpdateTodoList;
+namespaceApplication.TodoLists.Commands.UpdateTodoList;
 
 public class UpdateTodoListCommandValidator : AbstractValidator<UpdateTodoListCommand>
 {

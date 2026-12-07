@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using SmartRoute.Application.Interfaces;
-using SmartRoute.Domain.Graph;
+using Application.Interfaces;
+using Domain.Graph;
 
 namespace SmartRoute.Application.Services
 {
@@ -10,9 +10,9 @@ namespace SmartRoute.Application.Services
     /// </summary>
     public class GrafoService
     {
-        private readonly IGrafoZonasRepository _repo;
+        private readonly IGraphZonesRepository _repo;
 
-        public GrafoService(IGrafoZonasRepository repo)
+        public GrafoService(IGraphZonesRepository repo)
         {
             _repo = repo;
         }
@@ -51,6 +51,6 @@ namespace SmartRoute.Application.Services
         }
 
         /// <summary>Lista todos los grafos disponibles.</summary>
-        public Task<List<GrafoZonas>> ListarGrafosAsync() => _repo.ListarAsync();
+        public Task<List<GraphZones>> ListarGrafosAsync() => _repo.ListarAsync();
     }
 }

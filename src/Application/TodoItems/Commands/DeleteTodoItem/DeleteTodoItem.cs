@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 
-namespace Smart_Routes.Application.TodoItems.Commands.DeleteTodoItem;
+namespaceApplication.TodoItems.Commands.DeleteTodoItem;
 
 public record DeleteTodoItemCommand(int Id) : IRequest;
 

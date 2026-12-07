@@ -1,10 +1,10 @@
-using Smart_Routes.Application.TodoItems.Commands.CreateTodoItem;
-using Smart_Routes.Application.TodoItems.Commands.DeleteTodoItem;
-using Smart_Routes.Application.TodoItems.Commands.UpdateTodoItem;
-using Smart_Routes.Application.TodoItems.Commands.UpdateTodoItemDetail;
+using Application.TodoItems.Commands.CreateTodoItem;
+using Application.TodoItems.Commands.DeleteTodoItem;
+using Application.TodoItems.Commands.UpdateTodoItem;
+using Application.TodoItems.Commands.UpdateTodoItemDetail;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Smart_Routes.Web.Endpoints;
+namespaceWeb.Endpoints;
 
 public class TodoItems : IEndpointGroup
 {

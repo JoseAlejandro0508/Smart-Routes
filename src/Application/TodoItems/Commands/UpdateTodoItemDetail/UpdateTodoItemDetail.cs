@@ -1,7 +1,7 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.Enums;
+﻿using Application.Common.Interfaces;
+using Domain.Enums;
 
-namespace Smart_Routes.Application.TodoItems.Commands.UpdateTodoItemDetail;
+namespaceApplication.TodoItems.Commands.UpdateTodoItemDetail;
 
 public record UpdateTodoItemDetailCommand : IRequest
 {

@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Domain.Entities;
+﻿namespace Domain.Entities;
 
 public class TodoList : BaseAuditableEntity
 {

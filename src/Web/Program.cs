@@ -1,4 +1,4 @@
-using Smart_Routes.Infrastructure.Data;
+using Infrastructure.Data;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

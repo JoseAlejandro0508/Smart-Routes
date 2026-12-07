@@ -1,10 +1,10 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Application.Common.Models;
-using Smart_Routes.Application.Common.Security;
-using Smart_Routes.Domain.Enums;
-using Smart_Routes.Domain.ValueObjects;
+﻿using Application.Common.Interfaces;
+using Application.Common.Models;
+using Application.Common.Security;
+using Domain.Enums;
+using Domain.ValueObjects;
 
-namespace Smart_Routes.Application.TodoLists.Queries.GetTodos;
+namespaceApplication.TodoLists.Queries.GetTodos;
 
 [Authorize]
 public record GetTodosQuery : IRequest<TodosVm>;

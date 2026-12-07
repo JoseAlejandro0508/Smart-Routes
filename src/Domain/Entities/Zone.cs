@@ -1,5 +1,5 @@
-using Smart_Routes.Domain.Enums;
-namespace Smart_Routes.Domain.Entities;
+using Domain.Enums;
+namespace Domain.Entities;
 
 /// <summary>
 /// Zona de Smart_Routes. Puede modelarse embebida dentro del centro o como

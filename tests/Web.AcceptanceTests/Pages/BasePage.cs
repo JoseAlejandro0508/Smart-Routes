@@ -1,4 +1,4 @@
-namespace Smart_Routes.Web.AcceptanceTests.Pages;
+namespaceWeb.AcceptanceTests.Pages;
 
 public abstract class BasePage(IPage page)
 {

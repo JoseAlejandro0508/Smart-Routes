@@ -1,4 +1,4 @@
-namespace Smart_Routes.Web.Infrastructure;
+namespaceWeb.Infrastructure;
 
 /// <summary>
 /// Defines a group of related Minimal API endpoints.

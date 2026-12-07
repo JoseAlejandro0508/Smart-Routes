@@ -1,7 +1,7 @@
-﻿using Smart_Routes.Domain.Events;
+﻿using Domain.Events;
 using Microsoft.Extensions.Logging;
 
-namespace Smart_Routes.Application.TodoItems.EventHandlers;
+namespaceApplication.TodoItems.EventHandlers;
 
 public class LogTodoItemCompleted : INotificationHandler<TodoItemCompletedEvent>
 {

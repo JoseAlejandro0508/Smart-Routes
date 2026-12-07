@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 
-namespace Smart_Routes.Application.TodoItems.Commands.UpdateTodoItem;
+namespaceApplication.TodoItems.Commands.UpdateTodoItem;
 
 public record UpdateTodoItemCommand : IRequest
 {

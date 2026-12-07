@@ -1,13 +1,13 @@
-﻿using Smart_Routes.Domain.Constants;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.ValueObjects;
-using Smart_Routes.Infrastructure.Identity;
+﻿using Domain.Constants;
+using Domain.Entities;
+using Domain.ValueObjects;
+using Infrastructure.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace Smart_Routes.Infrastructure.Data;
+namespaceInfrastructure.Data;
 
 public static class InitialiserExtensions
 {

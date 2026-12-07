@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Domain.Exceptions;
+﻿namespace Domain.Exceptions;
 
 public class UnsupportedColourException : Exception
 {

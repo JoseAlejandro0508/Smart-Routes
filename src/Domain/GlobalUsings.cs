@@ -1,6 +1,7 @@
-﻿global using Smart_Routes.Domain.Common;
-global using Smart_Routes.Domain.Entities;
-global using Smart_Routes.Domain.Enums;
-global using Smart_Routes.Domain.Events;
-global using Smart_Routes.Domain.Exceptions;
-global using Smart_Routes.Domain.ValueObjects;
+﻿global using Domain.Common;
+global using Domain.Entities;
+global using Domain.Enums;
+global using Domain.Events;
+global using Domain.Exceptions;
+global using Domain.ValueObjects;
+global using Domain.Graph;

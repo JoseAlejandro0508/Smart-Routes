@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.WeatherForecasts.Queries.GetWeatherForecasts;
+﻿namespaceApplication.WeatherForecasts.Queries.GetWeatherForecasts;
 
 public class WeatherForecast
 {

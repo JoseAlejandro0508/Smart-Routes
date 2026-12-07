@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Shared;
+﻿namespaceShared;
 
 public static class Services
 {

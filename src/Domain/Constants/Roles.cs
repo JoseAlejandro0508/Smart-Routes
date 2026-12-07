@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Domain.Constants;
+﻿namespace Domain.Constants;
 
 public abstract class Roles
 {

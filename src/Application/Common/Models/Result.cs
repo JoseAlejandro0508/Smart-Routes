@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.Common.Models;
+﻿namespaceApplication.Common.Models;
 
 public class Result
 {

@@ -1,6 +1,6 @@
-using Smart_Routes.Domain.Enums;
+using Domain.Enums;
 
-namespace Smart_Routes.Domain.Entities;
+namespace Domain.Entities;
 
 ///<summary>
 /// Ruta de Smart_Routes generada automáticamente. Almacena los parámetros

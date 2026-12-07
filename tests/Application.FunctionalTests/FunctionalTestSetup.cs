@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Smart_Routes.Application.FunctionalTests;
+namespaceApplication.FunctionalTests;
 
 [SetUpFixture]
 public class FunctionalTestSetup

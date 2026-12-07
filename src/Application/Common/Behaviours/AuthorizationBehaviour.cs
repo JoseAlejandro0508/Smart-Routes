@@ -1,9 +1,9 @@
 ﻿using System.Reflection;
-using Smart_Routes.Application.Common.Exceptions;
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Application.Common.Security;
+using Application.Common.Exceptions;
+using Application.Common.Interfaces;
+using Application.Common.Security;
 
-namespace Smart_Routes.Application.Common.Behaviours;
+namespaceApplication.Common.Behaviours;
 
 public class AuthorizationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> 
     where TRequest : notnull

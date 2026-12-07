@@ -1,5 +1,5 @@
-using Smart_Routes.Domain.Enums;
-namespace Smart_Routes.Domain.Entities;
+
+namespace Domain.Entities;
 
 /// <summary>
 /// Pedido ingresado por un coordinador. Clasificado por zona, tipo de
@@ -19,7 +19,7 @@ public class Pedido
 
     public TipoEntrega TipoEntrega { get; set; }
 
-    public NivelPrioridad Prioridad { get; set; }
+    public PriorityLevel Prioridad { get; set; }
 
     public required string Descripcion { get; set; }
 

@@ -1,9 +1,9 @@
-using Smart_Routes.Domain.Exceptions;
-using Smart_Routes.Domain.ValueObjects;
+using Domain.Exceptions;
+using Domain.ValueObjects;
 using NUnit.Framework;
 using Shouldly;
 
-namespace Smart_Routes.Domain.UnitTests.ValueObjects;
+namespace Domain.UnitTests.ValueObjects;
 
 public class ColourTests
 {

@@ -1,9 +1,9 @@
-﻿using Smart_Routes.Application.Common.Exceptions;
+﻿using Application.Common.Exceptions;
 using FluentValidation.Results;
 using NUnit.Framework;
 using Shouldly;
 
-namespace Smart_Routes.Application.UnitTests.Common.Exceptions;
+namespaceApplication.UnitTests.Common.Exceptions;
 
 public class ValidationExceptionTests
 {

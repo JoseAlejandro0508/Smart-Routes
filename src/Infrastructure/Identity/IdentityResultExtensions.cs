@@ -1,7 +1,7 @@
-﻿using Smart_Routes.Application.Common.Models;
+﻿using Application.Common.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace Smart_Routes.Infrastructure.Identity;
+namespaceInfrastructure.Identity;
 
 public static class IdentityResultExtensions
 {

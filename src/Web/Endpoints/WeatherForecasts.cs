@@ -1,7 +1,7 @@
-using Smart_Routes.Application.WeatherForecasts.Queries.GetWeatherForecasts;
+using Application.WeatherForecasts.Queries.GetWeatherForecasts;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Smart_Routes.Web.Endpoints;
+namespaceWeb.Endpoints;
 
 public class WeatherForecasts : IEndpointGroup
 {

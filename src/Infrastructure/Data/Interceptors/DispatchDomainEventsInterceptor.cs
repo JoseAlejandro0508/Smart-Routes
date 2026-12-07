@@ -1,9 +1,9 @@
-﻿using Smart_Routes.Domain.Common;
+﻿using Domain.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Smart_Routes.Infrastructure.Data.Interceptors;
+namespaceInfrastructure.Data.Interceptors;
 
 public class DispatchDomainEventsInterceptor : SaveChangesInterceptor
 {

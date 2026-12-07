@@ -1,7 +1,7 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Infrastructure.Data;
-using Smart_Routes.Infrastructure.Data.Interceptors;
-using Smart_Routes.Infrastructure.Identity;
+﻿using Application.Common.Interfaces;
+using Infrastructure.Data;
+using Infrastructure.Data.Interceptors;
+using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;

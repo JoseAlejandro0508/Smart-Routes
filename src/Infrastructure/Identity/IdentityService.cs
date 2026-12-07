@@ -1,10 +1,10 @@
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Application.Common.Models;
+using Application.Common.Interfaces;
+using Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Smart_Routes.Infrastructure.Identity;
+namespaceInfrastructure.Identity;
 
 public class IdentityService : IIdentityService
 {

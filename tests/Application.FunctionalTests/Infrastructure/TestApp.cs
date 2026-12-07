@@ -1,12 +1,12 @@
-using Smart_Routes.Domain.Constants;
-using Smart_Routes.Infrastructure.Data;
-using Smart_Routes.Infrastructure.Identity;
+using Domain.Constants;
+using Infrastructure.Data;
+using Infrastructure.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Smart_Routes.Application.FunctionalTests.Infrastructure;
+namespaceApplication.FunctionalTests.Infrastructure;
 
 public static class TestApp
 {

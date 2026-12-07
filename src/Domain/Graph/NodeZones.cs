@@ -1,4 +1,4 @@
-namespace Smart_Routes.Domain.Graph;
+namespace Domain.Graph;
 
     /// <summary>
     /// Nodo del grafo de zonas. Representa un punto de tránsito o zona.

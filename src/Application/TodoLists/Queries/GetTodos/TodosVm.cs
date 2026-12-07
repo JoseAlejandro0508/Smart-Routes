@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Models;
+﻿using Application.Common.Models;
 
-namespace Smart_Routes.Application.TodoLists.Queries.GetTodos;
+namespaceApplication.TodoLists.Queries.GetTodos;
 
 public class TodosVm
 {

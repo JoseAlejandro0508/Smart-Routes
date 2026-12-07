@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Domain.Entities;
+﻿using Domain.Entities;
 
-namespace Smart_Routes.Application.Common.Models;
+namespaceApplication.Common.Models;
 
 public class LookupDto
 {

@@ -1,8 +1,8 @@
-using Smart_Routes.Application.Common.Exceptions;
+using Application.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Smart_Routes.Web.Infrastructure;
+namespaceWeb.Infrastructure;
 
 /// <summary>
 /// Converts well-known application exceptions into RFC 9110-compliant <see cref="ProblemDetails"/> responses,

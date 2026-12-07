@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Smart_Routes.Application.DTOs;
-using Smart_Routes.Application.Interfaces;
-using Smart_Routes.Domain.Graph;
+using Application.DTOs;
+using Application.Interfaces;
+using Domain.Graph;
 
 namespace SmartRoute.Infrastructure.Graph;
 
@@ -13,7 +13,7 @@ namespace SmartRoute.Infrastructure.Graph;
     /// Persistencia del grafo en archivos JSON.
     /// Modelo independiente del esquema relacional (requisito del enunciado).
     /// </summary>
-    public class JsonGrafoZonasRepository : IGrafoZonasRepository
+    public class JsonGraphZonesRepository : IGraphZonesRepository
     {
      
         private readonly string _rutaBase;
@@ -27,7 +27,7 @@ namespace SmartRoute.Infrastructure.Graph;
      
         };
 
-        public JsonGrafoZonasRepository(string rutaBase)
+        public JsonGraphZonesRepository(string rutaBase)
         {
      
             _rutaBase = rutaBase;
@@ -39,7 +39,7 @@ namespace SmartRoute.Infrastructure.Graph;
         private string RutaArchivo(string grafoId) =>
             Path.Combine(_rutaBase, $"{grafoId}.json");
 
-        public async Task<GrafoZonas?> ObtenerAsync(string grafoId)
+        public async Task<GraphZones?> ObtenerAsync(string grafoId)
         {
      
             var ruta = RutaArchivo(grafoId);
@@ -49,7 +49,7 @@ namespace SmartRoute.Infrastructure.Graph;
      
             var json = await File.ReadAllTextAsync(ruta);
      
-            var dto = JsonSerializer.Deserialize<GrafoZonasDto>(json, _opciones);
+            var dto = JsonSerializer.Deserialize<GraphZonesDto>(json, _opciones);
      
             if (dto == null) return null;
 
@@ -61,10 +61,10 @@ namespace SmartRoute.Infrastructure.Graph;
             return grafo;
         }
 
-        public async Task GuardarAsync(GrafoZonas grafo)
+        public async Task GuardarAsync(GraphZones grafo)
         {
      
-            var dto = GrafoZonasDto.FromDomain(grafo);
+            var dto = GraphZonesDto.FromDomain(grafo);
      
             var json = JsonSerializer.Serialize(dto, _opciones);
      
@@ -72,10 +72,10 @@ namespace SmartRoute.Infrastructure.Graph;
      
         }
 
-        public async Task<List<GrafoZonas>> ListarAsync()
+        public async Task<List<GraphZones>> ListarAsync()
         {
      
-            var resultado = new List<GrafoZonas>();
+            var resultado = new List<GraphZones>();
      
             if (!Directory.Exists(_rutaBase)) return resultado;
 
@@ -84,7 +84,7 @@ namespace SmartRoute.Infrastructure.Graph;
      
                 var json = await File.ReadAllTextAsync(archivo);
      
-                var dto = JsonSerializer.Deserialize<GrafoZonasDto>(json, _opciones);
+                var dto = JsonSerializer.Deserialize<GraphZonesDto>(json, _opciones);
      
                 if (dto == null) continue;
 

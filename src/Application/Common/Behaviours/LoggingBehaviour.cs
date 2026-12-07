@@ -1,8 +1,8 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 
-namespace Smart_Routes.Application.Common.Behaviours;
+namespaceApplication.Common.Behaviours;
 
 public class LoggingBehaviour<TRequest> : IRequestPreProcessor<TRequest>
     where TRequest : notnull

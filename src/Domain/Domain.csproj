@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Smart_Routes.Domain</RootNamespace>
-    <AssemblyName>Smart_Routes.Domain</AssemblyName>
+    <RootNamespace>Domain</RootNamespace>
+    <AssemblyName>Domain</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

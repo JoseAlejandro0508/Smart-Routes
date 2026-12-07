@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.Enums;
+using Domain.Entities;
+using Domain.Enums;
 
-namespace Smart_Routes.Application.DTOs;
+namespace Application.DTOs;
 
 /// <summary>F2: Pedido más gestionado clasificado por prioridad y zona.</summary>
 

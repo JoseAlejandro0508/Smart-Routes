@@ -1,6 +1,6 @@
 ﻿using ValidationException = Smart_Routes.Application.Common.Exceptions.ValidationException;
 
-namespace Smart_Routes.Application.Common.Behaviours;
+namespaceApplication.Common.Behaviours;
 
 public class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull

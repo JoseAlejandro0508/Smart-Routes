@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.Common.Interfaces;
+﻿namespaceApplication.Common.Interfaces;
 
 public interface IUser
 {

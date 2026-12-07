@@ -1,7 +1,7 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.Entities;
+﻿using Application.Common.Interfaces;
+using Domain.Entities;
 
-namespace Smart_Routes.Application.TodoItems.Commands.CreateTodoItem;
+namespaceApplication.TodoItems.Commands.CreateTodoItem;
 
 public record CreateTodoItemCommand : IRequest<int>
 {

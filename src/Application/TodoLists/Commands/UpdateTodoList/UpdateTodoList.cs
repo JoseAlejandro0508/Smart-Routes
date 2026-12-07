@@ -1,7 +1,7 @@
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Domain.ValueObjects;
+using Application.Common.Interfaces;
+using Domain.ValueObjects;
 
-namespace Smart_Routes.Application.TodoLists.Commands.UpdateTodoList;
+namespaceApplication.TodoLists.Commands.UpdateTodoList;
 
 public record UpdateTodoListCommand : IRequest
 {

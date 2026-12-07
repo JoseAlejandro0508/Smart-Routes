@@ -1,4 +1,4 @@
-﻿namespace Smart_Routes.Application.TodoItems.Commands.CreateTodoItem;
+﻿namespaceApplication.TodoItems.Commands.CreateTodoItem;
 
 public class CreateTodoItemCommandValidator : AbstractValidator<CreateTodoItemCommand>
 {

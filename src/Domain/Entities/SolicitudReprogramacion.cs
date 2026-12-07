@@ -1,5 +1,5 @@
-using Smart_Routes.Domain.Enums;
-namespace Smart_Routes.Domain.Entities;
+using Domain.Enums;
+namespace Domain.Entities;
 
 /// <summary>
 /// Solicitud virtual de reprogramación de entrega realizada por un

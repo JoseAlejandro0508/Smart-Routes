@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.Graph;
+using Domain.Entities;
+using Domain.Graph;
 
-namespace Smart_Routes.Application.DTOs;
+namespace Application.DTOs;
 
 /// <summary>
 /// DTO para persistir el grafo sin los índices en memoria.
-/// Evita serializar campos privados de GrafoZonas.
+/// Evita serializar campos privados de GraphZones.
 /// </summary>
-public class GrafoZonasDto
+public class GraphZonesDto
 {
 
     public required string Id { get; set; } = string.Empty;
@@ -21,7 +21,7 @@ public class GrafoZonasDto
     public List<ConexionZona> Conexiones { get; set; } = new();
 
     /// <summary>Convierte el DTO a la entidad de dominio.</summary>
-    public GrafoZonas ToDomain() => new()
+    public GraphZones ToDomain() => new()
     {
 
         Id = Id,
@@ -35,7 +35,7 @@ public class GrafoZonasDto
     };
 
     /// <summary>Convierte la entidad de dominio a DTO.</summary>
-    public static GrafoZonasDto FromDomain(GrafoZonas g) => new()
+    public static GraphZonesDto FromDomain(GraphZones g) => new()
     {
 
         Id = g.Id,

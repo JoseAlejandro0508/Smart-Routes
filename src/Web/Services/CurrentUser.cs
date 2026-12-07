@@ -1,8 +1,8 @@
 ﻿using System.Security.Claims;
 
-using Smart_Routes.Application.Common.Interfaces;
+using Application.Common.Interfaces;
 
-namespace Smart_Routes.Web.Services;
+namespaceWeb.Services;
 
 public class CurrentUser : IUser
 {

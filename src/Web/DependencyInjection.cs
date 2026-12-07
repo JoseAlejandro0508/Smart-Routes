@@ -1,7 +1,7 @@
 using Azure.Identity;
-using Smart_Routes.Application.Common.Interfaces;
-using Smart_Routes.Infrastructure.Data;
-using Smart_Routes.Web.Services;
+using Application.Common.Interfaces;
+using Infrastructure.Data;
+using Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Microsoft.Extensions.DependencyInjection;

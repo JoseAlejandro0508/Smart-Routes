@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Smart_Routes.Domain.Entities;
-using Smart_Routes.Domain.Enums;
+using Domain.Entities;
+using Domain.Enums;
 
 
-namespace Smart_Routes.Application.DTOs;
+namespace Application.DTOs;
 
 /// <summary>F4: Desempeño de repartidores en una ruta.</summary>
 

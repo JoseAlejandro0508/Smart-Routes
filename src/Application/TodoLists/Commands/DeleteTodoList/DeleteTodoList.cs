@@ -1,6 +1,6 @@
-﻿using Smart_Routes.Application.Common.Interfaces;
+﻿using Application.Common.Interfaces;
 
-namespace Smart_Routes.Application.TodoLists.Commands.DeleteTodoList;
+namespaceApplication.TodoLists.Commands.DeleteTodoList;
 
 public record DeleteTodoListCommand(int Id) : IRequest;
 
