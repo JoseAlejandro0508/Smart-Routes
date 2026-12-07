@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { BarChart3, Download, FileText, PackageCheck, Table2 } from 'lucide-react'
 import { deliveriesApi } from '../api/deliveries.api'
 import { backendCapabilities, isBackendPending } from '../api/capabilities'
@@ -11,17 +12,18 @@ import { exportElementToPdf } from '../utils/exportPdf'
 
 const ReportChart = lazy(() => import('../components/ui/ReportChart').then((module) => ({ default: module.ReportChart })))
 
-const reportOptions: Array<{ id: ReportId; label: string }> = [
-  { id: 'generated-routes', label: 'Rutas generadas por centro' },
-  { id: 'managed-orders', label: 'Pedidos más gestionados' },
-  { id: 'validated-routes', label: 'Rutas validadas por revisor' },
-  { id: 'delivery-performance', label: 'Desempeño de repartidores' },
-  { id: 'center-comparison', label: 'Comparación entre centros' },
-  { id: 'priority-correlation', label: 'Prioridad y rendimiento' },
+const REPORT_IDS: ReportId[] = [
+  'generated-routes',
+  'managed-orders',
+  'validated-routes',
+  'delivery-performance',
+  'center-comparison',
+  'priority-correlation',
 ]
 
 /** Página de reportes operativos con vista en tabla/gráfico y exportación a PDF. */
 export function ReportesPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [reportId, setReportId] = useState<ReportId>('generated-routes')
   const [view, setView] = useState<'table' | 'chart'>('table')
@@ -44,7 +46,7 @@ export function ReportesPage() {
     enabled: canViewDeliveryReports,
     refetchInterval: 30_000,
   })
-  const currentOption = reportOptions.find((option) => option.id === reportId)
+  const currentLabel = t(`reports.options.${reportId}`)
 
   const rows = useMemo<SortableRow[]>(
     () => (report.data?.rows ?? []) as SortableRow[],
@@ -70,7 +72,10 @@ export function ReportesPage() {
       await exportElementToPdf(exportRef.current, {
         title: report.data.title,
         subtitle: report.data.description,
-        filters: [`Reporte: ${currentOption?.label ?? reportId}`, `Vista: ${view === 'table' ? 'Tabla' : 'Gráfico'}`],
+        filters: [
+          t('reports.reportLabel', { label: currentLabel }),
+          t('reports.viewLabel', { view: view === 'table' ? t('reports.table') : t('reports.chart') }),
+        ],
         filename: `reporte-${reportId}`,
       })
     } finally {
@@ -82,11 +87,9 @@ export function ReportesPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-neutral-500">Análisis</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Reportes</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Consulta resultados operativos, ordénalos y expórtalos para su revisión.
-          </p>
+          <p className="text-sm font-medium text-neutral-500">{t('reports.eyebrow')}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{t('reports.title')}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{t('reports.subtitle')}</p>
         </div>
         {reportsAvailable && report.data && (
           <button
@@ -95,7 +98,7 @@ export function ReportesPage() {
             disabled={exporting}
             className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-60"
           >
-            <Download className="h-4 w-4" /> {exporting ? 'Exportando…' : 'Exportar PDF'}
+            <Download className="h-4 w-4" /> {exporting ? t('reports.exporting') : t('reports.export')}
           </button>
         )}
       </header>
@@ -104,28 +107,28 @@ export function ReportesPage() {
         <section className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="flex items-center gap-2">
             <PackageCheck className="h-5 w-5 text-neutral-500" />
-            <h2 className="font-semibold text-neutral-900">Entregas por centro</h2>
+            <h2 className="font-semibold text-neutral-900">{t('reports.deliveryTitle')}</h2>
           </div>
-          <p className="mt-1 text-sm text-neutral-500">Resumen real de entregas registradas en rutas aprobadas.</p>
+          <p className="mt-1 text-sm text-neutral-500">{t('reports.deliverySubtitle')}</p>
           {deliveryReports.isPending ? (
-            <p className="mt-4 text-sm text-neutral-500">Cargando entregas por centro…</p>
+            <p className="mt-4 text-sm text-neutral-500">{t('reports.deliveryLoading')}</p>
           ) : deliveryReports.isError ? (
             <div className="mt-4">
-              <QueryErrorState message="No se pudieron cargar los reportes de entrega por centro." onRetry={() => deliveryReports.refetch()} />
+              <QueryErrorState message={t('reports.deliveryError')} onRetry={() => deliveryReports.refetch()} />
             </div>
           ) : (deliveryReports.data ?? []).length === 0 ? (
-            <p className="mt-4 text-sm text-neutral-500">No hay datos de entregas disponibles.</p>
+            <p className="mt-4 text-sm text-neutral-500">{t('reports.deliveryEmpty')}</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead>
                   <tr className="border-b border-neutral-200 text-left text-neutral-500">
-                    <th className="px-3 py-2 font-medium">Centro</th>
-                    <th className="px-3 py-2 font-medium">Rutas aprobadas</th>
-                    <th className="px-3 py-2 font-medium">Paradas</th>
-                    <th className="px-3 py-2 font-medium">Exitosas</th>
-                    <th className="px-3 py-2 font-medium">Fallidas</th>
-                    <th className="px-3 py-2 font-medium">Pendientes</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.center')}</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.approvedRoutes')}</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.stops')}</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.successful')}</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.failed')}</th>
+                    <th className="px-3 py-2 font-medium">{t('reports.deliveryColumns.pending')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -149,7 +152,7 @@ export function ReportesPage() {
       {reportsAvailable && !reportsPending && (
         <div className="flex flex-wrap items-end gap-4">
           <label className="block w-full max-w-xl text-sm font-medium text-neutral-700">
-            Reporte a consultar
+            {t('reports.selectReport')}
             <select
               value={reportId}
               onChange={(event) => {
@@ -158,16 +161,16 @@ export function ReportesPage() {
               }}
               className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 bg-white px-3.5 outline-none focus:border-neutral-500"
             >
-              {reportOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
+              {REPORT_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {t(`reports.options.${id}`)}
                 </option>
               ))}
             </select>
           </label>
 
           {report.data && (
-            <div className="inline-flex rounded-lg border border-neutral-200 bg-white p-1" role="tablist" aria-label="Vista del reporte">
+            <div className="inline-flex rounded-lg border border-neutral-200 bg-white p-1" role="tablist" aria-label={t('reports.viewTabs')}>
               <button
                 type="button"
                 role="tab"
@@ -175,7 +178,7 @@ export function ReportesPage() {
                 onClick={() => setView('table')}
                 className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${view === 'table' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}
               >
-                <Table2 className="h-4 w-4" /> Tabla
+                <Table2 className="h-4 w-4" /> {t('reports.table')}
               </button>
               <button
                 type="button"
@@ -184,7 +187,7 @@ export function ReportesPage() {
                 onClick={() => setView('chart')}
                 className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${view === 'chart' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}
               >
-                <BarChart3 className="h-4 w-4" /> Gráfico
+                <BarChart3 className="h-4 w-4" /> {t('reports.chart')}
               </button>
             </div>
           )}
@@ -193,34 +196,30 @@ export function ReportesPage() {
 
       {reportsAvailable && report.data && (
         <div className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:grid-cols-3">
-          <label className="text-sm font-medium text-neutral-700">Filtro por centro
-            <input value={filters.center ?? ''} onChange={(e) => setFilters((f) => ({ ...f, center: e.target.value }))} placeholder="Ej. Centro Habana" className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
+          <label className="text-sm font-medium text-neutral-700">{t('reports.filters.center')}
+            <input value={filters.center ?? ''} onChange={(e) => setFilters((f) => ({ ...f, center: e.target.value }))} placeholder={t('reports.filters.centerPlaceholder')} className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
           </label>
-          <label className="text-sm font-medium text-neutral-700">Filtro por zona
-            <input value={filters.zone ?? ''} onChange={(e) => setFilters((f) => ({ ...f, zone: e.target.value }))} placeholder="Ej. Centro" className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
+          <label className="text-sm font-medium text-neutral-700">{t('reports.filters.zone')}
+            <input value={filters.zone ?? ''} onChange={(e) => setFilters((f) => ({ ...f, zone: e.target.value }))} placeholder={t('reports.filters.zonePlaceholder')} className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
           </label>
-          <label className="text-sm font-medium text-neutral-700">Filtro por prioridad
-            <input value={filters.priority ?? ''} onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))} placeholder="Ej. Urgente" className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
+          <label className="text-sm font-medium text-neutral-700">{t('reports.filters.priority')}
+            <input value={filters.priority ?? ''} onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))} placeholder={t('reports.filters.priorityPlaceholder')} className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500" />
           </label>
-          <p className="text-xs text-neutral-500 sm:col-span-3">Filtros de vista frontend; los filtros específicos por endpoint/reportes reales quedan pendientes de backend cuando aplique.</p>
+          <p className="text-xs text-neutral-500 sm:col-span-3">{t('reports.filters.note')}</p>
         </div>
       )}
 
       {reportsPending ? (
         <div role="status" className="rounded-2xl border border-neutral-200 bg-neutral-50 p-10 text-center">
-          <p className="font-semibold text-neutral-900">Reportes pendientes de backend</p>
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-neutral-600">
-            Los seis reportes estarán disponibles cuando el backend exponga{' '}
-            <code className="font-mono text-xs">GET /reports/{'{reportId}'}</code>. Mientras tanto
-            se mantiene el reporte real de entregas por centro.
-          </p>
+          <p className="font-semibold text-neutral-900">{t('reports.pendingTitle')}</p>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-neutral-600">{t('reports.pendingBody')}</p>
         </div>
       ) : report.isPending ? (
         <div className="rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
-          Generando reporte…
+          {t('reports.generating')}
         </div>
       ) : report.isError ? (
-        <QueryErrorState message="No se pudo cargar el reporte." onRetry={() => report.refetch()} />
+        <QueryErrorState message={t('reports.error')} onRetry={() => report.refetch()} />
       ) : report.data ? (
         <div ref={exportRef} className="space-y-6 bg-neutral-50">
           <section className="rounded-2xl border border-neutral-200 bg-white p-5">
@@ -235,8 +234,8 @@ export function ReportesPage() {
                 </div>
               </div>
               <div className="text-right text-xs text-neutral-500">
-                <p>Reporte: {currentOption?.label ?? reportId}</p>
-                <p>Vista: {view === 'table' ? 'Tabla' : 'Gráfico'}</p>
+                <p>{t('reports.reportLabel', { label: currentLabel })}</p>
+                <p>{t('reports.viewLabel', { view: view === 'table' ? t('reports.table') : t('reports.chart') })}</p>
               </div>
             </div>
           </section>
@@ -244,17 +243,17 @@ export function ReportesPage() {
           {view === 'chart' ? (
             <section className="rounded-2xl border border-neutral-200 bg-white p-5">
               <p className="mb-4 text-xs font-medium uppercase tracking-wide text-neutral-400">
-                Resumen visual
+                {t('reports.visualSummary')}
               </p>
-              <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500" role="status">Cargando gráfico…</p>}>
+              <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500" role="status">{t('reports.chartLoading')}</p>}>
                 <ReportChart columns={report.data.columns} rows={sortedRows.length ? sortedRows : displayedRows} title={report.data.title} />
               </Suspense>
-              {reportId === 'priority-correlation' && <p className="mt-3 text-xs text-neutral-500">Vista limitada a top 10 registros cuando aplica (frontend).</p>}
+              {reportId === 'priority-correlation' && <p className="mt-3 text-xs text-neutral-500">{t('reports.topTenNote')}</p>}
             </section>
           ) : (
             <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
               <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
-                <p className="text-sm text-neutral-500">{(sortedRows.length || displayedRows.length)} filas</p>
+                <p className="text-sm text-neutral-500">{t('reports.rows', { count: sortedRows.length || displayedRows.length })}</p>
                 <FileText className="h-5 w-5 text-neutral-400" />
               </div>
               <SortableTable

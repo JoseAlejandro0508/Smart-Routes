@@ -7,12 +7,15 @@
 //    corte que usa el layout de auth.
 //  - Ocultar del menú NO basta: RequireRole (routes/guards.tsx) defiende
 //    las rutas si alguien escribe la URL a mano (defensa en profundidad).
+//  - Los textos salen de i18next: el shell cambia de idioma en caliente.
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { ThemeToggle } from '../../features/theme/ThemeToggle'
-import { NAV_ITEMS, ROLE_LABELS } from './navConfig'
+import { LanguageToggle } from '../../features/i18n/LanguageToggle'
+import { NAV_ITEMS, ROLE_LABEL_KEYS } from './navConfig'
 
 const COLLAPSE_KEY = 'shell.sidebar-collapsed'
 
@@ -29,6 +32,7 @@ function SidebarContent({
   onToggleColapso?: () => void
   onNavegar?: () => void
 }) {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const visibles = NAV_ITEMS.filter((i) => user && i.roles.includes(user.role))
 
@@ -51,19 +55,19 @@ function SidebarContent({
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-[13px] font-bold text-white">
             SR
           </span>
-          {!colapsada && <span className="text-sm font-semibold text-neutral-900">Smart Routes</span>}
+          {!colapsada && <span className="text-sm font-semibold text-neutral-900">{t('shell.brand')}</span>}
         </Link>
       </div>
 
       {/* Menú */}
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {visibles.map(({ to, label, icon: Icon }) => (
+        {visibles.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             onClick={onNavegar}
-            title={colapsada ? label : undefined}
+            title={colapsada ? t(labelKey) : undefined}
             className={({ isActive }) =>
               [
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
@@ -77,7 +81,7 @@ function SidebarContent({
             }
           >
             <Icon className="h-5 w-5 shrink-0" />
-            {!colapsada && <span>{label}</span>}
+            {!colapsada && <span>{t(labelKey)}</span>}
           </NavLink>
         ))}
       </nav>
@@ -91,7 +95,7 @@ function SidebarContent({
           {!colapsada && (
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-neutral-900">{user?.name}</p>
-              <p className="truncate text-xs text-neutral-500">{user ? ROLE_LABELS[user.role] : ''}</p>
+              <p className="truncate text-xs text-neutral-500">{user ? t(ROLE_LABEL_KEYS[user.role]) : ''}</p>
             </div>
           )}
         </div>
@@ -99,9 +103,9 @@ function SidebarContent({
           {mostrarToggle && (
             <button
               type="button"
-              aria-label={colapsada ? 'Expandir menú' : 'Colapsar menú'}
+              aria-label={colapsada ? t('shell.expandMenu') : t('shell.collapseMenu')}
               onClick={onToggleColapso}
-              title={colapsada ? 'Expandir menú' : 'Colapsar menú'}
+              title={colapsada ? t('shell.expandMenu') : t('shell.collapseMenu')}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
             >
               {colapsada ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
@@ -109,9 +113,9 @@ function SidebarContent({
           )}
           <button
             type="button"
-            aria-label="Cerrar sesión"
+            aria-label={t('shell.logout')}
             onClick={logout}
-            title="Cerrar sesión"
+            title={t('shell.logout')}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
           >
             <LogOut className="h-4 w-4" />
@@ -123,6 +127,7 @@ function SidebarContent({
 }
 
 export function AppShell() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   // Estado inicial leído UNA vez desde localStorage (preferencia persistente)
   const [colapsada, setColapsada] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
@@ -142,10 +147,11 @@ export function AppShell() {
   const itemActual = NAV_ITEMS.find((i) =>
     i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
   )
-  const titulo =
-    itemActual?.label ??
-    ({ '/perfil': 'Mi perfil' } as Record<string, string>)[location.pathname] ??
-    'Smart Routes'
+  const titulo = itemActual
+    ? t(itemActual.labelKey)
+    : location.pathname === '/perfil'
+      ? t('shell.myProfile')
+      : t('shell.titleFallback')
 
   const iniciales = (user?.name ?? '?')
     .split(' ')
@@ -170,14 +176,14 @@ export function AppShell() {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            aria-label="Cerrar menú"
+            aria-label={t('shell.closeMenu')}
             className="absolute inset-0 bg-neutral-950/40"
             onClick={() => setDrawerAbierto(false)}
           />
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
             <button
               type="button"
-              aria-label="Cerrar menú"
+              aria-label={t('shell.closeMenu')}
               onClick={() => setDrawerAbierto(false)}
               className="absolute right-3 top-4 z-10 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
             >
@@ -198,7 +204,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setDrawerAbierto(true)}
-            aria-label="Abrir menú"
+            aria-label={t('shell.openMenu')}
             className="rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 lg:hidden"
           >
             <Menu className="h-5 w-5" />
@@ -206,13 +212,16 @@ export function AppShell() {
 
           <h1 className="text-sm font-semibold">{titulo}</h1>
 
-          <ThemeToggle />
+          <div className="ml-auto flex items-center gap-1">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
 
           {/* Menú del usuario */}
-          <div className="relative ml-auto">
+          <div className="relative">
             <button
               type="button"
-              aria-label="Menú de usuario"
+              aria-label={t('shell.userMenu')}
               aria-controls="user-actions"
               aria-expanded={menuUsuario}
               onClick={() => setMenuUsuario((v) => !v)}
@@ -229,11 +238,11 @@ export function AppShell() {
                 {/* Capa invisible: cierra el menú al hacer click afuera */}
                 <button
                   type="button"
-                  aria-label="Cerrar menú de usuario"
+                  aria-label={t('shell.closeUserMenu')}
                   className="fixed inset-0 z-10 cursor-default"
                   onClick={() => setMenuUsuario(false)}
                 />
-                <div id="user-actions" aria-label="Acciones de usuario" className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
+                <div id="user-actions" aria-label={t('shell.userActions')} className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
                   <div className="px-3 py-2">
                     <p className="truncate text-sm font-medium">{user?.name}</p>
                     <p className="truncate text-xs text-neutral-500">{user?.email}</p>
@@ -244,7 +253,7 @@ export function AppShell() {
                     onClick={() => setMenuUsuario(false)}
                     className="block rounded-lg px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
                   >
-                    Mi perfil
+                    {t('shell.myProfile')}
                   </Link>
                   <button
                     type="button"
@@ -254,7 +263,7 @@ export function AppShell() {
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
                   >
-                    <LogOut className="h-4 w-4" /> Cerrar sesión
+                    <LogOut className="h-4 w-4" /> {t('shell.logout')}
                   </button>
                 </div>
               </>

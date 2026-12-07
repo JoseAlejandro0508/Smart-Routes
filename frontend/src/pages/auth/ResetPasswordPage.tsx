@@ -1,10 +1,11 @@
 // src/pages/auth/ResetPasswordPage.tsx
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Eye, EyeOff, Lock } from 'lucide-react'
-import { resetSchema, type ResetValues } from '../../features/auth/schemas'
+import { createResetSchema, type ResetValues } from '../../features/auth/schemas'
 import { authApi } from '../../api/auth.api'
 import { applyApiErrors } from '../../api/http'
 import { TextField } from '../../components/ui/TextField'
@@ -13,11 +14,14 @@ import { PasswordStrength } from '../../components/auth/PasswordStrength'
 import { useToast } from '../../components/ui/Toast'
 
 export function ResetPasswordPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [showPassword, setShowPassword] = useState(false)
   const notify = useToast()
+
+  const schema = useMemo(() => createResetSchema(t), [t])
   const {
     register,
     handleSubmit,
@@ -25,7 +29,7 @@ export function ResetPasswordPage() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<ResetValues>({
-    resolver: zodResolver(resetSchema),
+    resolver: zodResolver(schema),
     defaultValues: { password: '', confirmPassword: '' },
   })
   const password = watch('password')
@@ -34,7 +38,7 @@ export function ResetPasswordPage() {
     if (!token) return
     try {
       await authApi.reset({ token, newPassword: values.password })
-      notify('Contraseña actualizada')
+      notify(t('profile.passwordUpdated'))
       navigate('/login', { replace: true, state: { passwordReset: true } })
     } catch (err) {
       applyApiErrors(err, setError, { fields: ['password', 'confirmPassword'] })
@@ -49,16 +53,14 @@ export function ResetPasswordPage() {
           <AlertCircle size={28} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Enlace inválido
+          {t('auth.reset.invalidTitle')}
         </h1>
-        <p className="text-sm text-neutral-500">
-          Este enlace de restablecimiento no es válido o ya fue utilizado.
-        </p>
+        <p className="text-sm text-neutral-500">{t('auth.reset.invalidToken')}</p>
         <Link
           to="/forgot-password"
           className="mt-2 text-sm font-medium text-neutral-900 hover:underline"
         >
-          Solicitar uno nuevo
+          {t('auth.reset.requestNew')}
         </Link>
       </div>
     )
@@ -68,17 +70,15 @@ export function ResetPasswordPage() {
     <div className="flex flex-col gap-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Crea tu nueva contraseña
+          {t('auth.reset.title')}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Elige una contraseña fuerte que no uses en otros sitios.
-        </p>
+        <p className="mt-1 text-sm text-neutral-500">{t('auth.reset.subtitle')}</p>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <TextField
-            label="Nueva contraseña"
+            label={t('auth.reset.password')}
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="••••••••"
@@ -88,7 +88,7 @@ export function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
                 className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -100,7 +100,7 @@ export function ResetPasswordPage() {
         </div>
 
         <TextField
-          label="Confirmar nueva contraseña"
+          label={t('auth.reset.confirmPassword')}
           type="password"
           autoComplete="new-password"
           placeholder="••••••••"
@@ -116,12 +116,10 @@ export function ResetPasswordPage() {
         )}
 
         <PrimaryButton loading={isSubmitting}>
-          {isSubmitting ? 'Actualizando…' : 'Actualizar contraseña'}
+          {isSubmitting ? t('auth.reset.submitting') : t('auth.reset.submit')}
         </PrimaryButton>
 
-        <p className="text-xs text-neutral-400">
-          Al cambiarla se cerrarán todas tus sesiones activas.
-        </p>
+        <p className="text-xs text-neutral-400">{t('auth.reset.sessionsNote')}</p>
       </form>
     </div>
   )

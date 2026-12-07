@@ -1,11 +1,12 @@
 // src/pages/auth/RegisterPage.tsx
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
-import { registerSchema, type RegisterValues } from '../../features/auth/schemas'
+import { createRegisterSchema, type RegisterValues } from '../../features/auth/schemas'
 import { authApi } from '../../api/auth.api'
 import { applyApiErrors, getApiErrorMessage } from '../../api/http'
 import { TextField } from '../../components/ui/TextField'
@@ -14,10 +15,13 @@ import { PasswordStrength } from '../../components/auth/PasswordStrength'
 import { useToast } from '../../components/ui/Toast'
 
 export function RegisterPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const notify = useToast()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+
+  const schema = useMemo(() => createRegisterSchema(t), [t])
   const {
     register,
     handleSubmit,
@@ -25,7 +29,7 @@ export function RegisterPage() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: '',
       email: '',
@@ -36,8 +40,6 @@ export function RegisterPage() {
   })
 
   // watch(): lectura REACTIVA de un campo que sigue siendo no controlado.
-  // El input no re-renderiza nada por tecla, pero el medidor sí se
-  // actualiza. Lo mejor de ambos mundos.
   const password = watch('password')
 
   async function onSubmit(values: RegisterValues) {
@@ -50,7 +52,7 @@ export function RegisterPage() {
         password: values.password,
       })
 
-      notify('Cuenta creada con éxito')
+      notify(t('auth.register.success'))
 
       // Éxito → al login con el email "recordado" en el state de navegación
       navigate('/login', {
@@ -81,26 +83,26 @@ export function RegisterPage() {
     <div className="flex flex-col gap-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Crea tu cuenta.
+          {t('auth.register.title')}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">Estás a un minuto de empezar.</p>
+        <p className="mt-1 text-sm text-neutral-500">{t('auth.register.subtitle')}</p>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <TextField
-          label="Nombre"
+          label={t('auth.register.name')}
           autoComplete="name"
-          placeholder="Tu nombre"
+          placeholder={t('auth.register.namePlaceholder')}
           leadingIcon={<User size={16} />}
           error={errors.name}
           {...register('name')}
         />
 
         <TextField
-          label="Correo electrónico"
+          label={t('auth.register.email')}
           type="email"
           autoComplete="email"
-          placeholder="tu@correo.dev"
+          placeholder={t('auth.login.emailPlaceholder')}
           leadingIcon={<Mail size={16} />}
           error={errors.email}
           {...register('email')}
@@ -109,7 +111,7 @@ export function RegisterPage() {
         <div className="flex flex-col gap-2">
           {/* autoComplete="new-password": el gestor de claves OFRECE generarla */}
           <TextField
-            label="Contraseña"
+            label={t('auth.register.password')}
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="••••••••"
@@ -119,7 +121,7 @@ export function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
                 className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -132,7 +134,7 @@ export function RegisterPage() {
 
         {/* El error del superRefine (contraseñas que no coinciden) cae aquí */}
         <TextField
-          label="Confirmar contraseña"
+          label={t('auth.register.confirmPassword')}
           type={showConfirm ? 'text' : 'password'}
           autoComplete="new-password"
           placeholder="••••••••"
@@ -142,7 +144,7 @@ export function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
-              aria-label={showConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-label={showConfirm ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
               className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
             >
               {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -158,7 +160,7 @@ export function RegisterPage() {
               className="mt-1 size-4 rounded border-neutral-300 accent-neutral-900"
               {...register('acceptTerms')}
             />
-            <span>Acepto los términos y condiciones</span>
+            <span>{t('auth.register.acceptTerms')}</span>
           </label>
           {errors.acceptTerms && (
             <p role="alert" className="text-xs text-rose-600">
@@ -174,14 +176,14 @@ export function RegisterPage() {
         )}
 
         <PrimaryButton loading={isSubmitting}>
-          {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
+          {isSubmitting ? t('auth.register.submitting') : t('auth.register.submit')}
         </PrimaryButton>
       </form>
 
       <p className="text-center text-sm text-neutral-500">
-        ¿Ya tienes cuenta?{' '}
+        {t('auth.register.haveAccount')}{' '}
         <Link to="/login" className="font-medium text-neutral-900 hover:underline">
-          Inicia sesión
+          {t('auth.register.login')}
         </Link>
       </p>
     </div>

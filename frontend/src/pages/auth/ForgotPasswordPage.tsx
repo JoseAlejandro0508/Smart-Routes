@@ -1,25 +1,28 @@
 // src/pages/auth/ForgotPasswordPage.tsx
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Mail, MailCheck } from 'lucide-react'
-import { forgotSchema, type ForgotValues } from '../../features/auth/schemas'
+import { createForgotSchema, type ForgotValues } from '../../features/auth/schemas'
 import { authApi } from '../../api/auth.api'
 import { applyApiErrors } from '../../api/http'
 import { TextField } from '../../components/ui/TextField'
 import { PrimaryButton } from '../../components/ui/PrimaryButton'
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation()
   const [sentTo, setSentTo] = useState<string | null>(null)
 
+  const schema = useMemo(() => createForgotSchema(t), [t])
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ForgotValues>({
-    resolver: zodResolver(forgotSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: '' },
   })
 
@@ -42,21 +45,17 @@ export function ForgotPasswordPage() {
           <MailCheck size={28} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Revisa tu correo
+          {t('auth.forgot.checkTitle')}
         </h1>
         <p className="text-sm text-neutral-500">
-          Si <span className="font-medium text-neutral-900">{sentTo}</span> está
-          registrado, te enviamos un enlace para restablecer la contraseña.
+          {t('auth.forgot.checkBody', { email: sentTo })}
         </p>
-        <p className="text-xs text-neutral-400">
-          En esta demo, el enlace de restablecimiento se escribe en el log del
-          servidor: busca el mensaje con el token allí.
-        </p>
+        <p className="text-xs text-neutral-400">{t('auth.forgot.demoHint')}</p>
         <Link
           to="/login"
           className="mt-2 text-sm font-medium text-neutral-900 hover:underline"
         >
-          ← Volver al login
+          {t('auth.forgot.backToLogin')}
         </Link>
       </div>
     )
@@ -67,19 +66,17 @@ export function ForgotPasswordPage() {
     <div className="flex flex-col gap-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          ¿Olvidaste tu contraseña?
+          {t('auth.forgot.title')}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Escribe tu correo y te enviaremos un enlace para crear una nueva.
-        </p>
+        <p className="mt-1 text-sm text-neutral-500">{t('auth.forgot.subtitle')}</p>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <TextField
-          label="Correo electrónico"
+          label={t('auth.forgot.email')}
           type="email"
           autoComplete="email"
-          placeholder="correo@demo.dev"
+          placeholder={t('auth.login.emailPlaceholder')}
           leadingIcon={<Mail size={16} />}
           error={errors.email}
           {...register('email')}
@@ -92,13 +89,13 @@ export function ForgotPasswordPage() {
         )}
 
         <PrimaryButton loading={isSubmitting}>
-          {isSubmitting ? 'Enviando…' : 'Enviar enlace'}
+          {isSubmitting ? t('auth.forgot.submitting') : t('auth.forgot.submit')}
         </PrimaryButton>
       </form>
 
       <p className="text-center text-sm text-neutral-500">
         <Link to="/login" className="font-medium text-neutral-900 hover:underline">
-          ← Volver al login
+          {t('auth.forgot.backToLogin')}
         </Link>
       </p>
     </div>

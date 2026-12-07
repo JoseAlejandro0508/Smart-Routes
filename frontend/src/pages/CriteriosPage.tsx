@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Gauge, Plus, Save, Trash2, X } from 'lucide-react'
 import {
   balanceCriteriaApi,
@@ -19,24 +20,24 @@ import {
   type BalanceCriterionValues,
 } from '../features/balance-criteria/schemas'
 
-const metricLabels: Record<BalanceMetric, string> = {
-  OrderCount: 'Cantidad de pedidos',
-  DeliveryTypeProportion: 'Proporción por tipo de entrega',
-  ZoneCount: 'Cantidad de zonas',
-  TotalWeight: 'Peso total',
-  StopCount: 'Cantidad de paradas',
+const METRIC_KEYS: Record<BalanceMetric, string> = {
+  OrderCount: 'criteria.metrics.OrderCount',
+  DeliveryTypeProportion: 'criteria.metrics.DeliveryTypeProportion',
+  ZoneCount: 'criteria.metrics.ZoneCount',
+  TotalWeight: 'criteria.metrics.TotalWeight',
+  StopCount: 'criteria.metrics.StopCount',
 }
 
-const operatorLabels: Record<ComparisonOperator, string> = {
-  LessThanOrEqual: 'Menor o igual (<=)',
-  GreaterThanOrEqual: 'Mayor o igual (>=)',
-  Equal: 'Igual (=)',
+const OPERATOR_KEYS: Record<ComparisonOperator, string> = {
+  LessThanOrEqual: 'criteria.operators.LessThanOrEqual',
+  GreaterThanOrEqual: 'criteria.operators.GreaterThanOrEqual',
+  Equal: 'criteria.operators.Equal',
 }
 
-const deliveryTypeLabels: Record<DeliveryType, string> = {
-  Parcel: 'Paquetería',
-  Documents: 'Documentos',
-  Perishable: 'Perecederos',
+const DELIVERY_TYPE_KEYS: Record<DeliveryType, string> = {
+  Parcel: 'criteria.types.Parcel',
+  Documents: 'criteria.types.Documents',
+  Perishable: 'criteria.types.Perishable',
 }
 
 const emptyParameter = {
@@ -49,6 +50,7 @@ const emptyParameter = {
 
 /** Pantalla de gestión de criterios de equilibrio para la generación de rutas. */
 export function CriteriosPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const notify = useToast()
   const [formOpen, setFormOpen] = useState(false)
@@ -75,23 +77,23 @@ export function CriteriosPage() {
   const createCriterion = useMutation({
     mutationFn: balanceCriteriaApi.create,
     onSuccess: async () => {
-      notify('Criterio creado correctamente')
+      notify(t('criteria.created'))
       await queryClient.invalidateQueries({ queryKey: ['balance-criteria'] })
       form.reset({ name: '', description: '', customBalancedParameters: [emptyParameter] })
       setFormOpen(false)
       setActionError('')
     },
-    onError: (error) => setActionError(getApiErrorMessage(error, 'No se pudo crear el criterio.')),
+    onError: (error) => setActionError(getApiErrorMessage(error, t('criteria.createError'))),
   })
 
   const deleteCriterion = useMutation({
     mutationFn: balanceCriteriaApi.remove,
     onSuccess: async () => {
-      notify('Criterio eliminado correctamente')
+      notify(t('criteria.deleted'))
       await queryClient.invalidateQueries({ queryKey: ['balance-criteria'] })
       setActionError('')
     },
-    onError: (error) => setActionError(getApiErrorMessage(error, 'No se pudo eliminar el criterio.')),
+    onError: (error) => setActionError(getApiErrorMessage(error, t('criteria.deleteError'))),
   })
 
   function submit(values: BalanceCriterionValues) {
@@ -114,9 +116,9 @@ export function CriteriosPage() {
   function parameterSummary(criterion: BalanceCriterion) {
     return criterion.parameters
       .map((parameter) => {
-        const base = `${parameter.name}: ${metricLabels[parameter.metric]} ${operatorLabels[parameter.operator]} ${parameter.appliedValue}`
+        const base = `${parameter.name}: ${t(METRIC_KEYS[parameter.metric])} ${t(OPERATOR_KEYS[parameter.operator])} ${parameter.appliedValue}`
         return parameter.targetDeliveryType
-          ? `${base} (${deliveryTypeLabels[parameter.targetDeliveryType]})`
+          ? `${base} (${t(DELIVERY_TYPE_KEYS[parameter.targetDeliveryType])})`
           : base
       })
       .join(' · ')
@@ -126,11 +128,9 @@ export function CriteriosPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-neutral-500">Planificación</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Criterios de equilibrio</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Define criterios con parámetros medibles para generar rutas equilibradas.
-          </p>
+          <p className="text-sm font-medium text-neutral-500">{t('criteria.eyebrow')}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{t('criteria.title')}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{t('criteria.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -138,7 +138,7 @@ export function CriteriosPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700"
         >
           {formOpen ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {formOpen ? 'Cerrar formulario' : 'Nuevo criterio'}
+          {formOpen ? t('criteria.closeForm') : t('criteria.new')}
         </button>
       </header>
 
@@ -152,16 +152,16 @@ export function CriteriosPage() {
         <form onSubmit={form.handleSubmit(submit)} className="rounded-2xl border border-neutral-200 bg-white p-5">
           <div className="mb-5 flex items-center gap-2">
             <Gauge className="h-5 w-5 text-neutral-500" />
-            <h2 className="font-semibold text-neutral-900">Crear criterio</h2>
+            <h2 className="font-semibold text-neutral-900">{t('criteria.createTitle')}</h2>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <label className="text-sm font-medium text-neutral-700">
-              Nombre
+              {t('criteria.fields.name')}
               <input
                 {...form.register('name')}
                 className="mt-1.5 h-11 w-full rounded-lg border border-neutral-200 px-3.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Equilibrio urbano"
+                placeholder={t('criteria.fields.namePlaceholder')}
               />
               {form.formState.errors.name && (
                 <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.name.message}</span>
@@ -169,11 +169,11 @@ export function CriteriosPage() {
             </label>
 
             <label className="text-sm font-medium text-neutral-700 md:col-span-2">
-              Descripción
+              {t('criteria.fields.description')}
               <textarea
                 {...form.register('description')}
                 className="mt-1.5 min-h-24 w-full rounded-lg border border-neutral-200 px-3.5 py-2.5 font-normal shadow-sm outline-none focus:border-neutral-500"
-                placeholder="Describe el objetivo del criterio"
+                placeholder={t('criteria.fields.descriptionPlaceholder')}
               />
               {form.formState.errors.description && (
                 <span className="mt-1 block text-xs text-rose-600">{form.formState.errors.description.message}</span>
@@ -183,13 +183,13 @@ export function CriteriosPage() {
 
           <div className="mt-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-neutral-900">Parámetros</h3>
+              <h3 className="text-sm font-semibold text-neutral-900">{t('criteria.parameters')}</h3>
               <button
                 type="button"
                 onClick={() => append(emptyParameter)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
               >
-                <Plus className="h-3.5 w-3.5" /> Agregar parámetro
+                <Plus className="h-3.5 w-3.5" /> {t('criteria.addParameter')}
               </button>
             </div>
 
@@ -204,13 +204,13 @@ export function CriteriosPage() {
               return (
                 <div key={field.id} className="rounded-xl border border-neutral-200 p-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-medium text-neutral-800">Parámetro {index + 1}</p>
+                    <p className="text-sm font-medium text-neutral-800">{t('criteria.parameter', { index: index + 1 })}</p>
                     {fields.length > 1 && (
                       <button
                         type="button"
                         onClick={() => remove(index)}
                         className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50"
-                        aria-label={`Eliminar parámetro ${index + 1}`}
+                        aria-label={t('criteria.deleteParameter', { index: index + 1 })}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -219,7 +219,7 @@ export function CriteriosPage() {
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <label className="text-sm font-medium text-neutral-700 md:col-span-2">
-                      Nombre
+                      {t('criteria.fields.name')}
                       <input
                         {...form.register(`customBalancedParameters.${index}.name`)}
                         className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 px-3 font-normal outline-none focus:border-neutral-500"
@@ -227,35 +227,35 @@ export function CriteriosPage() {
                     </label>
 
                     <label className="text-sm font-medium text-neutral-700">
-                      Métrica
+                      {t('criteria.fields.metric')}
                       <select
                         {...form.register(`customBalancedParameters.${index}.metric`)}
                         className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 font-normal outline-none focus:border-neutral-500"
                       >
-                        {Object.entries(metricLabels).map(([value, label]) => (
+                        {Object.keys(METRIC_KEYS).map((value) => (
                           <option key={value} value={value}>
-                            {label}
+                            {t(METRIC_KEYS[value as BalanceMetric])}
                           </option>
                         ))}
                       </select>
                     </label>
 
                     <label className="text-sm font-medium text-neutral-700">
-                      Operador
+                      {t('criteria.fields.operator')}
                       <select
                         {...form.register(`customBalancedParameters.${index}.operator`)}
                         className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 font-normal outline-none focus:border-neutral-500"
                       >
-                        {Object.entries(operatorLabels).map(([value, label]) => (
+                        {Object.keys(OPERATOR_KEYS).map((value) => (
                           <option key={value} value={value}>
-                            {label}
+                            {t(OPERATOR_KEYS[value as ComparisonOperator])}
                           </option>
                         ))}
                       </select>
                     </label>
 
                     <label className="text-sm font-medium text-neutral-700">
-                      Valor aplicado
+                      {t('criteria.fields.appliedValue')}
                       <input
                         type="number"
                         step="any"
@@ -266,15 +266,15 @@ export function CriteriosPage() {
 
                     {metric === 'DeliveryTypeProportion' && (
                       <label className="text-sm font-medium text-neutral-700">
-                        Tipo de entrega objetivo
+                        {t('criteria.fields.targetType')}
                         <select
                           {...form.register(`customBalancedParameters.${index}.deliveryType`)}
                           className="mt-1.5 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 font-normal outline-none focus:border-neutral-500"
                         >
-                          <option value="">Selecciona un tipo</option>
-                          {Object.entries(deliveryTypeLabels).map(([value, label]) => (
+                          <option value="">{t('criteria.fields.targetTypeSelect')}</option>
+                          {Object.keys(DELIVERY_TYPE_KEYS).map((value) => (
                             <option key={value} value={value}>
-                              {label}
+                              {t(DELIVERY_TYPE_KEYS[value as DeliveryType])}
                             </option>
                           ))}
                         </select>
@@ -293,22 +293,22 @@ export function CriteriosPage() {
 
           <PrimaryButton type="submit" fullWidth={false} loading={createCriterion.isPending} className="mt-6">
             <Save className="h-4 w-4" />
-            {createCriterion.isPending ? 'Guardando…' : 'Crear criterio'}
+            {createCriterion.isPending ? t('criteria.saving') : t('criteria.create')}
           </PrimaryButton>
         </form>
       )}
 
       <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
         <div className="border-b border-neutral-200 px-5 py-4">
-          <h2 className="font-semibold text-neutral-900">Criterios disponibles</h2>
+          <h2 className="font-semibold text-neutral-900">{t('criteria.available')}</h2>
         </div>
 
         {criteria.isPending ? (
-          <p className="p-8 text-center text-sm text-neutral-500">Cargando criterios…</p>
+          <p className="p-8 text-center text-sm text-neutral-500">{t('criteria.loading')}</p>
         ) : criteria.isError ? (
-          <QueryErrorState message="No se pudieron cargar los criterios." onRetry={() => criteria.refetch()} />
+          <QueryErrorState message={t('criteria.error')} onRetry={() => criteria.refetch()} />
         ) : (criteria.data ?? []).length === 0 ? (
-          <p className="p-8 text-center text-sm text-neutral-500">Aún no hay criterios registrados.</p>
+          <p className="p-8 text-center text-sm text-neutral-500">{t('criteria.empty')}</p>
         ) : (
           <ul className="divide-y divide-neutral-100">
             {(criteria.data ?? []).map((criterion) => (
@@ -324,7 +324,7 @@ export function CriteriosPage() {
                             : 'bg-neutral-100 text-neutral-700'
                         }`}
                       >
-                        {criterion.isPredefined ? 'Preestablecido' : 'Creado por coordinador'}
+                        {criterion.isPredefined ? t('criteria.predefined') : t('criteria.custom')}
                       </span>
                     </div>
                     {criterion.description && (
@@ -340,7 +340,7 @@ export function CriteriosPage() {
                       onClick={() => deleteCriterion.mutate(criterion.id)}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40"
                     >
-                      <Trash2 className="h-3.5 w-3.5" /> Eliminar
+                      <Trash2 className="h-3.5 w-3.5" /> {t('criteria.delete')}
                     </button>
                   )}
                 </div>

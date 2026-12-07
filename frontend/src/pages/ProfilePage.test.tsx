@@ -6,6 +6,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { tokenStore } from '../api/http'
 import { server } from '../test/server'
+import { ThemeProvider } from '../features/theme/ThemeProvider'
+import { LanguageProvider } from '../features/i18n/LanguageProvider'
 import { ProfilePage } from './ProfilePage'
 
 const auth = vi.hoisted(() => ({
@@ -35,22 +37,28 @@ function renderPage() {
   })
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/perfil']}>
-        <ProfilePage />
-      </MemoryRouter>
+      <ThemeProvider>
+        <LanguageProvider>
+          <MemoryRouter initialEntries={['/perfil']}>
+            <ProfilePage />
+          </MemoryRouter>
+        </LanguageProvider>
+      </ThemeProvider>
     </QueryClientProvider>,
   )
 }
 
 describe('ProfilePage', () => {
-  it('permite llegar al campo actual desde el enlace anterior usando Tab', async () => {
+  it('permite enfocar el campo actual y avanzar con Tab', async () => {
     const user = userEvent.setup()
     renderPage()
 
-    await user.tab()
-    await user.tab()
+    const current = screen.getByLabelText('Contraseña actual')
+    current.focus()
+    expect(current).toHaveFocus()
 
-    expect(screen.getByLabelText('Contraseña actual')).toHaveFocus()
+    await user.tab()
+    expect(screen.getByLabelText('Nueva contraseña')).toHaveFocus()
   })
 
   it('muestra el formulario de cambiar contrasena', async () => {

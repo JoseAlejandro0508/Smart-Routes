@@ -1,5 +1,6 @@
 // src/features/auth/schemas.ts
 import { z } from 'zod'
+import type { TFunction } from 'i18next'
 
 // ── Reglas de contraseña: compartidas entre esquema y UI ────
 // En Zod 4 los formatos de string viven en el nivel superior
@@ -109,3 +110,89 @@ export const changePasswordSchema = z
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>
 /** Valores inferidos del formulario de restablecimiento de contraseña. */
 export type ResetValues = z.infer<typeof resetSchema>
+
+// ── Fábricas i18n ───────────────────────────────────────────────
+// Los esquemas de arriba conservan los mensajes en español (los usan las
+// pruebas). Las pantallas usan estas fábricas para que los mensajes de
+// validación sigan el idioma activo.
+
+/** Crea el esquema de login con mensajes en el idioma activo. */
+export function createLoginSchema(t: TFunction) {
+  return z.object({
+    email: z.email(t('auth.validation.invalidEmail')),
+    password: z.string().min(1, t('auth.validation.passwordRequired')),
+    remember: z.boolean(),
+  })
+}
+
+/** Crea el esquema de registro con mensajes en el idioma activo. */
+export function createRegisterSchema(t: TFunction) {
+  return z
+    .object({
+      name: z.string().min(2, t('auth.validation.required')),
+      email: z.email(t('auth.validation.invalidEmail')),
+      password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
+      confirmPassword: z.string().min(1, t('auth.validation.required')),
+      acceptTerms: z.boolean().refine((v) => v, t('auth.validation.required')),
+    })
+    .superRefine((values, ctx) => {
+      if (values.password !== values.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmPassword'],
+          message: t('auth.validation.passwordsMismatch'),
+        })
+      }
+    })
+}
+
+/** Crea el esquema de recuperación con mensajes en el idioma activo. */
+export function createForgotSchema(t: TFunction) {
+  return z.object({
+    email: z.email(t('auth.validation.invalidEmail')),
+  })
+}
+
+/** Crea el esquema de restablecimiento con mensajes en el idioma activo. */
+export function createResetSchema(t: TFunction) {
+  return z
+    .object({
+      password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
+      confirmPassword: z.string().min(1, t('auth.validation.required')),
+    })
+    .superRefine((v, ctx) => {
+      if (v.password !== v.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmPassword'],
+          message: t('auth.validation.passwordsMismatch'),
+        })
+      }
+    })
+}
+
+/** Crea el esquema de cambio de contraseña con mensajes en el idioma activo. */
+export function createChangePasswordSchema(t: TFunction) {
+  return z
+    .object({
+      currentPassword: z.string().min(1, t('auth.validation.currentRequired')),
+      password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
+      confirmPassword: z.string().min(1, t('auth.validation.required')),
+    })
+    .superRefine((v, ctx) => {
+      if (v.password === v.currentPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['password'],
+          message: t('auth.validation.newMustDiffer'),
+        })
+      }
+      if (v.password !== v.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmPassword'],
+          message: t('auth.validation.passwordsMismatch'),
+        })
+      }
+    })
+}

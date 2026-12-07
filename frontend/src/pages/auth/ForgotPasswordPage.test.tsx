@@ -65,7 +65,7 @@ describe('ForgotPasswordPage', () => {
     await waitFor(() =>
       expect(screen.getByText('Revisa tu correo')).toBeInTheDocument(),
     )
-    expect(screen.getByText('ana@demo.dev')).toBeInTheDocument()
+    expect(screen.getByText(/ana@demo\.dev/)).toBeInTheDocument()
   })
 
   it('responde siempre 200 generico sin revelar si el correo existe', async () => {

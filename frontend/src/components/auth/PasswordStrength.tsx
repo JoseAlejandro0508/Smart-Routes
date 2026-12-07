@@ -1,9 +1,12 @@
 // src/components/auth/PasswordStrength.tsx
-import { passwordChecks, PASSWORD_CHECK_LABELS } from '../../features/auth/schemas'
+import { useTranslation } from 'react-i18next'
+import { passwordChecks } from '../../features/auth/schemas'
 
 const BAR_COLORS = ['bg-neutral-300', 'bg-rose-500', 'bg-orange-500', 'bg-yellow-400', 'bg-emerald-500']
+const CHECK_KEYS = ['minLength', 'hasUppercase', 'hasNumber', 'hasSymbol'] as const
 
 export function PasswordStrength({ password }: { password: string }) {
+  const { t } = useTranslation()
   const checks = passwordChecks(password)
   const score = Object.values(checks).filter(Boolean).length // 0..4
 
@@ -15,9 +18,9 @@ export function PasswordStrength({ password }: { password: string }) {
         ))}
       </div>
       <ul className="grid grid-cols-2 gap-1">
-        {(Object.keys(PASSWORD_CHECK_LABELS) as Array<keyof typeof PASSWORD_CHECK_LABELS>).map((key) => (
+        {CHECK_KEYS.map((key) => (
           <li key={key} className={checks[key] ? 'text-emerald-600' : ''}>
-            {checks[key] ? '✓' : '○'} {PASSWORD_CHECK_LABELS[key]}
+            {checks[key] ? '✓' : '○'} {t(`auth.passwordChecks.${key}`)}
           </li>
         ))}
       </ul>
