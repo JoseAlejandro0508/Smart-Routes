@@ -35,11 +35,11 @@
 | Zonas | 4 | Parcial | Solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
-| Dashboard | 1 | No existe | Debe mostrar “Pendiente de backend” |
+| Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
 | Reportes | 1 | No existe | Solo existe el reporte por centro |
 | Clasificación | 1 | No existe | Eliminar o implementar |
 
-**Total implementado:** 56 endpoints de producto. **Total ausente:** 3 capacidades.
+**Total implementado:** 57 endpoints de producto. **Total ausente:** 2 capacidades.
 
 ### Método de verificación
 
@@ -1143,7 +1143,7 @@ Con criterio nuevo:
 
 | ID | Capacidad esperada | Estado | Forma esperada por el frontend |
 |---|---|---|---|
-| DASH-01 | `GET /api/dashboard/summary` | **No existe** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
+| DASH-01 | `GET /api/dashboard/summary` | **Implementado** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
 | REP-01 | `GET /api/reports/{reportId}` | Parcial: 2 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
 | ORD-04 | Clasificación/cambio de estado de pedido | **No existe** | Sin contrato definido |
 
@@ -1155,11 +1155,21 @@ Con criterio nuevo:
   "activeRoutes": 0,
   "pendingDeliveries": 0,
   "completedDeliveries": 0,
-  "generatedAt": "2026-11-25T15:30:00-05:00"
+  "generatedAt": "2026-11-25T15:30:00Z"
 }
 ```
 
-No debe mostrarse información inventada. Si el endpoint no existe, la UI debe indicar “Pendiente de backend” o calcular solo métricas derivables de endpoints reales.
+**Fuente:** `src/Web/Endpoints/Dashboard.cs` y `src/Application/Dashboard/Queries/GetDashboardSummary`. **Rol:** Admin, Supervisor, Coordinador y Repartidor.
+
+| Campo | Significado |
+|---|---|
+| `totalOrders` | Pedidos de los centros que ve el usuario: todos (Admin/Supervisor), los que tiene autorizados (Coordinador) o los que tiene asignados (Repartidor) |
+| `activeRoutes` | Rutas cuya última revisión aprobó, entre las visibles para el usuario (misma regla `RouteStatusRules` que el reporte por centro) |
+| `pendingDeliveries` | Pedidos de esas rutas sin `DeliveryRecord` |
+| `completedDeliveries` | Pedidos de esas rutas con `DeliveryRecord.Result == Successful` |
+| `generatedAt` | Instante del cálculo, en UTC |
+
+Un pedido que aparece en varias rutas se cuenta una vez por cada ruta, igual que en el reporte por centro. Un intento fallido no es pendiente ni completado. Ningún valor se inventa: todo se calcula sobre datos reales.
 
 ### 15.2 Reportes — REP-01
 
@@ -1233,7 +1243,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
-| R-01 | Alta | Dashboard, reportes y clasificación no existen | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
+| R-01 | Alta | Reportes y clasificación no existen (dashboard implementado) | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
 | R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
@@ -1258,7 +1268,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
-5. ¿Se implementan dashboard, reportes y clasificación?
+5. ¿Se implementan los reportes pendientes y la clasificación de pedidos?
 6. ¿El refresh token pasará a cookie `httpOnly`?
 7. ¿Se implementarán `429` y bloqueo de cuenta?
 8. ¿Se habilitará 2FA para un usuario demo?
@@ -1279,7 +1289,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Zonas | `src/Web/Endpoints/AdminManagement/ZonesManagement.cs` | `src/api/centers.api.ts` | Parcial; solo admin |
 | Entregas | `src/Web/Endpoints/Deliveries.cs` | `src/api/deliveries.api.ts` | Implementado; revisar reporte |
 | Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Implementado |
-| Dashboard | No existe | `src/api/dashboard.api.ts` | No existe |
+| Dashboard | `src/Web/Endpoints/Dashboard.cs` | `src/api/dashboard.api.ts` | Implementado; `capabilities.dashboardSummary` sigue en `false` |
 | Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Parcial: 2 de 6 reportes |
 
 ---
