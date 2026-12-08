@@ -12,10 +12,10 @@
 
 ## Resumen
 
-- El backend expone **56 endpoints de producto**.
+- El backend expone **58 endpoints de producto**.
 - La autenticación usa **JWT Bearer**: access token de 15 minutos y refresh token de 7 días con rotación.
 - Los enums se serializan como texto; los errores usan `ProblemDetails`.
-- Faltan **tres capacidades** que el frontend ya consume o necesita: dashboard, reportes y clasificación de pedidos.
+- Falta **una capacidad** que el frontend ya consume o necesita: clasificación de pedidos.
 - Los mayores riesgos de integración son: permisos de centros/zonas, estado de revisión de rutas, forma de la lista de pedidos y el campo `balanceCritertiaId`.
 - Los detalles de implementación y las brechas se documentan en las secciones [16](#16-hallazgos-de-integración) y [17](#17-trazabilidad).
 
@@ -36,10 +36,10 @@
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
-| Reportes | 1 | No existe | Solo existe el reporte por centro |
+| Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el front lo mantiene apagado en `capabilities.ts` |
 | Clasificación | 1 | No existe | Eliminar o implementar |
 
-**Total implementado:** 57 endpoints de producto. **Total ausente:** 2 capacidades.
+**Total implementado:** 58 endpoints de producto. **Total ausente:** 1 capacidad.
 
 ### Método de verificación
 
@@ -1139,12 +1139,12 @@ Con criterio nuevo:
 
 ---
 
-## 15. Capacidades no implementadas
+## 15. Capacidades esperadas por el frontend
 
 | ID | Capacidad esperada | Estado | Forma esperada por el frontend |
 |---|---|---|---|
 | DASH-01 | `GET /api/dashboard/summary` | **Implementado** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
-| REP-01 | `GET /api/reports/{reportId}` | Parcial: 2 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
+| REP-01 | `GET /api/reports/{reportId}` | **Implementado**: 6 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
 | ORD-04 | Clasificación/cambio de estado de pedido | **No existe** | Sin contrato definido |
 
 ### 15.1 Dashboard — DASH-01
@@ -1181,22 +1181,27 @@ Un pedido que aparece en varias rutas se cuenta una vez por cada ruta, igual que
 | `managed-orders` | RI-02 | Implementado |
 | `validated-routes` | RI-03 | Implementado |
 | `delivery-performance` | RI-04 | Implementado |
-| `center-comparison` | RI-05 | Pendiente (#23) |
-| `priority-correlation` | RI-06 | Pendiente (#24) |
+| `center-comparison` | RI-05 | Implementado |
+| `priority-correlation` | RI-06 | Implementado |
 
-Un identificador pendiente o desconocido devuelve `404`.
+Un identificador desconocido devuelve `404`.
 
 Parámetros de la URL, todos opcionales:
 
 | Parámetro | Tipo | Se aplica a | Notas |
 |---|---|---|---|
 | `distributionCenterId` | int | Todos | |
-| `from`, `to` | fecha `yyyy-MM-dd` | Todos | En UTC, ambos días incluidos. Fecha de creación de la ruta (RI-01) o de la revisión (RI-03); fecha programada de la ruta en RI-02 y RI-04 |
+| `from`, `to` | fecha `yyyy-MM-dd` | Todos | En UTC, ambos días incluidos. Fecha de creación de la ruta (RI-01 y RI-05) o de la revisión (RI-03); fecha programada de la ruta en RI-02, RI-04 y RI-06 |
 | `routeId` | int | `managed-orders`, `delivery-performance` | |
 | `supervisorId` | string (GUID) | `validated-routes` | |
 | `onlyApproved` | bool | `validated-routes` | |
 | `sortBy`, `sortDescending` | string, bool | Todos | Nombre de una columna; `400` si no existe |
 | `pageNumber`, `pageSize` | int | Todos | Sin `pageSize` se devuelven todas las filas; máximo 500 |
+
+Columnas de los dos reportes nuevos:
+
+- `center-comparison` (RI-05): `Centro`, `Zona`, `Prioridad`, `Pedidos`, `% de pedidos del centro`, `Rutas generadas`, `Parámetros cumplidos`, `Parámetros evaluados`, `% de cumplimiento`. Una fila por centro, zona y prioridad de los pedidos de sus rutas generadas (en cualquier estado, como RI-01). Las columnas de rutas y de parámetros son del centro y se repiten en cada fila. El reparto se hace por resto mayor: cada grupo se redondea a una décima y las décimas sobrantes van a los grupos con mayor resto, así que el porcentaje de pedidos suma exactamente 100 por centro aunque haya tres o más grupos. El de cumplimiento usa el mismo evaluador de parámetros que el generador de rutas.
+- `priority-correlation` (RI-06): `Centro`, `Análisis`, `Repartidor`, `Prioridad`, `Pedido`, `Coordinador`, `Intentos (A)`, `Incumplimientos (I)`, `Tasa I/A (%)`, `Tasa a tiempo (%)`, `Promedio de la flota (%)`, `Coeficiente de Spearman`, `Nota`. Apila tres análisis: los diez pedidos con mayor tasa de incumplimiento (I/A, desempate por más incumplimientos; solo entran pedidos con al menos un incumplimiento, porque uno que nunca se entregó no tiene tasa que ordenar), cada repartidor con reprogramaciones frente al promedio de su flota y la correlación de Spearman entre prioridad (Baja 1, Media 2, Urgente 3) y tasa a tiempo por centro. Cuando no hay varianza el coeficiente queda vacío con la nota correspondiente, en vez de devolver un error.
 
 ```json
 {
@@ -1243,7 +1248,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
-| R-01 | Alta | Reportes y clasificación no existen (dashboard implementado) | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
+| R-01 | Alta | Clasificación de pedidos no existe (dashboard y reportes implementados) | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
 | R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
@@ -1268,7 +1273,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
-5. ¿Se implementan los reportes pendientes y la clasificación de pedidos?
+5. ¿Se implementa la clasificación de pedidos?
 6. ¿El refresh token pasará a cookie `httpOnly`?
 7. ¿Se implementarán `429` y bloqueo de cuenta?
 8. ¿Se habilitará 2FA para un usuario demo?
@@ -1290,7 +1295,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Entregas | `src/Web/Endpoints/Deliveries.cs` | `src/api/deliveries.api.ts` | Implementado; revisar reporte |
 | Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Implementado |
 | Dashboard | `src/Web/Endpoints/Dashboard.cs` | `src/api/dashboard.api.ts` | Implementado; `capabilities.dashboardSummary` sigue en `false` |
-| Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Parcial: 2 de 6 reportes |
+| Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Implementado: 6 de 6 reportes; `capabilities.reports` sigue en `false` |
 
 ---
 

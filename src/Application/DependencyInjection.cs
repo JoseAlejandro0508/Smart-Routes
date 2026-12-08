@@ -34,6 +34,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<IReport, ValidatedRoutesReport>();
         builder.Services.AddScoped<IReport, ManagedOrdersReport>();
         builder.Services.AddScoped<IReport, DeliveryPerformanceReport>();
+        builder.Services.AddScoped<IReport, CenterComparisonReport>();
+        builder.Services.AddScoped<IReport, PriorityCorrelationReport>();
 
         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
