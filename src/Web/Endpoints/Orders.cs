@@ -1,4 +1,5 @@
 using Smart_Routes.Application.Orders.Commands.CreateOrder;
+using Smart_Routes.Application.Orders.Commands.UpdateOrderClassification;
 using Smart_Routes.Application.Orders.Queries.GetOrderById;
 using Smart_Routes.Application.Orders.Queries.ListOrders;
 using Smart_Routes.Domain.Enums;
@@ -21,6 +22,10 @@ public class Orders : IEndpointGroup
         groupBuilder.MapGet(GetOrderById, "{id}")
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        groupBuilder.MapPatch(UpdateOrderClassification, "{id}/classification")
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     /// <summary>Registers a delivery order and returns its summary.</summary>
@@ -69,6 +74,21 @@ public class Orders : IEndpointGroup
     [EndpointDescription("Returns the order details if the authenticated coordinator is authorized for its center.")]
     public static async Task<Ok<OrderResponse>> GetOrderById(ISender sender, int id)
     {
+        var order = await sender.Send(new GetOrderByIdQuery(id));
+
+        return TypedResults.Ok(order);
+    }
+
+    /// <summary>Reclassifies a pending order entered by the current coordinator.</summary>
+    [EndpointSummary("Reclassify an order")]
+    [EndpointDescription("Changes the delivery type, priority or destination stop of a pending order entered by the current coordinator. The zone is derived from the destination stop and only the coordinator who entered the order can reclassify it.")]
+    public static async Task<Ok<OrderResponse>> UpdateOrderClassification(
+        ISender sender,
+        int id,
+        UpdateOrderClassificationCommand command)
+    {
+        await sender.Send(command with { Id = id });
+
         var order = await sender.Send(new GetOrderByIdQuery(id));
 
         return TypedResults.Ok(order);

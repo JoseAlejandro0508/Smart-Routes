@@ -12,10 +12,10 @@
 
 ## Resumen
 
-- El backend expone **58 endpoints de producto**.
+- El backend expone **59 endpoints de producto**.
 - La autenticación usa **JWT Bearer**: access token de 15 minutos y refresh token de 7 días con rotación.
 - Los enums se serializan como texto; los errores usan `ProblemDetails`.
-- Falta **una capacidad** que el frontend ya consume o necesita: clasificación de pedidos.
+- La clasificación de pedidos existe como `PATCH /api/Orders/{id}/classification`, limitada al coordinador que ingresó el pedido y a los pedidos en estado `Pending`.
 - Los mayores riesgos de integración son: permisos de centros/zonas, estado de revisión de rutas, forma de la lista de pedidos y el campo `balanceCritertiaId`.
 - Los detalles de implementación y las brechas se documentan en las secciones [16](#16-hallazgos-de-integración) y [17](#17-trazabilidad).
 
@@ -26,7 +26,7 @@
 | Módulo | Endpoints | Estado | Observación |
 |---|---:|---|---|
 | Auth | 10 | Implementado | Revisar refresh y 2FA |
-| Pedidos | 3 | Parcial | Lista y creación desalineadas |
+| Pedidos | 4 | Parcial | Clasificación añadida; lista y creación desalineadas |
 | Paradas | 4 | Parcial | Crear/editar devuelve `204` |
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
@@ -37,9 +37,8 @@
 | Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
 | Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el front lo mantiene apagado en `capabilities.ts` |
-| Clasificación | 1 | No existe | Eliminar o implementar |
 
-**Total implementado:** 58 endpoints de producto. **Total ausente:** 1 capacidad.
+**Total implementado:** 59 endpoints de producto. **Total ausente:** 0 capacidades.
 
 ### Método de verificación
 
@@ -207,6 +206,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ORD-01 | POST | `/api/Orders` | Coordinador | 201 |
 | ORD-02 | GET | `/api/Orders` | Coordinador | 200 |
 | ORD-03 | GET | `/api/Orders/{id}` | Coordinador | 200 |
+| ORD-04 | PATCH | `/api/Orders/{id}/classification` | Coordinador | 200 |
 | STOP-01 | GET | `/api/stops` | Bearer | 200 |
 | STOP-02 | POST | `/api/stops/create-stop` | Coordinador/Admin | 204 |
 | STOP-03 | PUT | `/api/stops/{stopId}` | Coordinador/Admin | 204 |
@@ -338,6 +338,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ORD-01 | POST | `/api/Orders` | Coordinador | 201 `OrderResponse` | 400, 401, 403, 404, 409 |
 | ORD-02 | GET | `/api/Orders` | Coordinador | 200 `OrderResponse[]` | 400, 401, 403 |
 | ORD-03 | GET | `/api/Orders/{id}` | Coordinador | 200 `OrderResponse` | 401, 403, 404 |
+| ORD-04 | PATCH | `/api/Orders/{id}/classification` | Coordinador | 200 `OrderResponse` | 400, 401, 403, 404, 409 |
 
 ### 6.2 `OrderResponse`
 
@@ -415,6 +416,34 @@ Alternativa con parada por dirección:
 - Solo devuelve pedidos de centros autorizados para el coordinador.
 
 > **Brecha:** el frontend espera `{ items, pageNumber, pageSize, totalCount }` y `create` devuelve `number`. Ver [R-04](#16-hallazgos-de-integración).
+
+### 6.5 Reclasificar pedido — ORD-04
+
+```json
+{
+  "priority": "Urgent",
+  "deliveryType": "Perishable",
+  "stopId": 12
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `priority` | Enum `Low`, `Medium`, `Urgent`; opcional |
+| `deliveryType` | Enum `Parcel`, `Documents`, `Perishable`; opcional |
+| `stopId` | Parada existente; opcional y exclusivo con `stop` |
+| `stop` | `{ address, zoneId }`; opcional y exclusivo con `stopId` |
+
+- Debe enviarse al menos uno de los cuatro campos; si no, `400`.
+- La zona no se almacena en el pedido: se deriva de la parada de destino.
+- Alternativa con parada por dirección: `{ "stop": { "address": "Calle 23 #456", "zoneId": 1 } }`; si la parada no existe, se crea sin geocodificar.
+- Solo el coordinador que ingresó el pedido puede reclasificarlo; otro coordinador del mismo centro recibe `403`.
+- Solo se reclasifican pedidos en estado `Pending`; en cualquier otro estado se responde `409`, porque la clasificación ya quedó congelada en la ruta generada.
+- El centro debe cubrir la zona de la nueva parada; si no, `400`.
+- `409` si la nueva clasificación duplica otro pedido con el mismo centro, parada, tipo, descripción y fecha de entrada.
+- Respuesta: `200` con el `OrderResponse` actualizado.
+
+> **Brecha:** el frontend todavía no consume este endpoint; el issue `#35 [FE] 2.4` sigue abierto. Ver [§15.3](#153-clasificación--ord-04).
 
 ---
 
@@ -1145,7 +1174,7 @@ Con criterio nuevo:
 |---|---|---|---|
 | DASH-01 | `GET /api/dashboard/summary` | **Implementado** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
 | REP-01 | `GET /api/reports/{reportId}` | **Implementado**: 6 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
-| ORD-04 | Clasificación/cambio de estado de pedido | **No existe** | Sin contrato definido |
+| ORD-04 | `PATCH /api/Orders/{id}/classification` | **Implementado** | `200 OrderResponse` |
 
 ### 15.1 Dashboard — DASH-01
 
@@ -1232,7 +1261,7 @@ Columnas de los dos reportes nuevos:
 
 ### 15.3 Clasificación — ORD-04
 
-El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint para cambiar `OrderStatus` ni para clasificar prioridad. Debe eliminarse o implementarse con contrato explícito.
+Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrato en [§6.5](#65-reclasificar-pedido--ord-04). Cambia prioridad, tipo de entrega y parada de destino (de la que se deriva la zona), solo para el coordinador que ingresó el pedido y solo mientras está `Pending`. El frontend todavía no lo consume: el issue `#35 [FE] 2.4` sigue abierto.
 
 ---
 
@@ -1248,7 +1277,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
-| R-01 | Alta | Clasificación de pedidos no existe (dashboard y reportes implementados) | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
+| R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
 | R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
@@ -1273,7 +1302,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
-5. ¿Se implementa la clasificación de pedidos?
+5. ~~¿Se implementa la clasificación de pedidos?~~ Resuelto: implementada como `PATCH /api/Orders/{id}/classification`.
 6. ¿El refresh token pasará a cookie `httpOnly`?
 7. ¿Se implementarán `429` y bloqueo de cuenta?
 8. ¿Se habilitará 2FA para un usuario demo?
@@ -1285,7 +1314,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Grupo | Fuente backend | Cliente frontend | Estado |
 |---|---|---|---|
 | Auth | `src/Web/Endpoints/Auth.cs` | `src/api/auth.api.ts` | Implementado; revisar 2FA y refresh |
-| Pedidos | `src/Web/Endpoints/Orders.cs` | `src/api/orders.api.ts` | Parcial |
+| Pedidos | `src/Web/Endpoints/Orders.cs` | `src/api/orders.api.ts` | Parcial; clasificación implementada (R-04 sigue pendiente en el cliente) |
 | Paradas | `src/Web/Endpoints/Stops.cs` | `src/api/stops.api.ts` | Parcial |
 | Rutas | `src/Web/Endpoints/Routes.cs` | `src/api/routes.api.ts` | Parcial |
 | Criterios | `src/Web/Endpoints/BalanceCriteria.cs` | `src/api/balance-criteria.api.ts` | Implementado |

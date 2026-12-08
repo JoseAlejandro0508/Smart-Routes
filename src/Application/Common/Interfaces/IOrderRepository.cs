@@ -20,6 +20,9 @@ public interface IOrderRepository
     /// <summary>Checks the business key used to prevent duplicate orders.</summary>
     Task<bool> ExistsAsync(int centerId, int stopId, Domain.Enums.DeliveryType deliveryType, string description, DateOnly entryDate, CancellationToken cancellationToken);
 
+    /// <summary>Checks the duplicate-prevention key while ignoring the order that is being reclassified.</summary>
+    Task<bool> ExistsOutsideOrderAsync(int orderId, int centerId, int stopId, Domain.Enums.DeliveryType deliveryType, string description, DateOnly entryDate, CancellationToken cancellationToken);
+
     /// <summary>Adds a new order to the persistence context.</summary>
     void Add(Order order);
 
