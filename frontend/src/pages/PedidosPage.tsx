@@ -59,7 +59,7 @@ export function PedidosPage() {
     queryKey: ['orders', filters],
     queryFn: () => ordersApi.list(filters),
   })
-  const centers = useQuery({ queryKey: ['centers'], queryFn: centersApi.list, enabled: user?.role === 'LogisticsCoordinator' })
+  const centers = useQuery({ queryKey: ['my-centers'], queryFn: centersApi.listMine, enabled: user?.role === 'LogisticsCoordinator' })
   const zones = useQuery({ queryKey: ['zones'], queryFn: centersApi.listZones })
 
   const form = useForm<OrderValues>({

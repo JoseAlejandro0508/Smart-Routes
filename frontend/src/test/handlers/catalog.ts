@@ -14,6 +14,11 @@ export const catalogHandlers = [
     return HttpResponse.json(testDb.centers)
   }),
 
+  http.get('/api/distribution-center/get-by-filter', ({ request }) => {
+    if (!isAuthorized(request)) return unauthorized()
+    return HttpResponse.json(testDb.centers.map(({ coveredZoneIds, ...center }) => ({ ...center, coveredZones: coveredZoneIds })))
+  }),
+
   http.get('/api/balance-criteria/get-all', ({ request }) => {
     if (!isAuthorized(request)) return unauthorized()
     return HttpResponse.json(testDb.criteria)

@@ -91,7 +91,7 @@ function RoutePlanningPage() {
     enabled: Boolean(selectedRoute?.id),
   })
 
-  const centers = useQuery({ queryKey: ['centers'], queryFn: centersApi.list, enabled: user?.role === 'LogisticsCoordinator' })
+  const centers = useQuery({ queryKey: ['my-centers'], queryFn: centersApi.listMine, enabled: user?.role === 'LogisticsCoordinator' })
   const criteria = useQuery({ queryKey: ['balance-criteria'], queryFn: balanceCriteriaApi.list })
   const deliveryPersons = useQuery({
     queryKey: ['delivery-persons'],
