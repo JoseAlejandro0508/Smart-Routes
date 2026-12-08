@@ -25,9 +25,9 @@ public class ExternalAuth : IEndpointGroup
     {
         groupBuilder.MapGet(Providers, "providers");
         groupBuilder.MapGet(Start, "{provider}/start");
-        groupBuilder.MapGet(Callback, "{provider}/callback");
+        groupBuilder.MapGet(CallbackGet, "{provider}/callback").WithName("CallbackGet");
         // Apple responde con response_mode=form_post: el callback llega por POST.
-        groupBuilder.MapPost(Callback, "{provider}/callback");
+        groupBuilder.MapPost(CallbackPost, "{provider}/callback").WithName("CallbackPost");
     }
 
     /// <summary>Qué proveedores tienen credenciales configuradas en el backend.</summary>
@@ -69,8 +69,31 @@ public class ExternalAuth : IEndpointGroup
         return TypedResults.Redirect(QueryHelpers.AddQueryString(settings.AuthorizationEndpoint, query));
     }
 
-    /// <summary>Recibe el código del proveedor, emite tokens y vuelve al frontend.</summary>
-    public static async Task<IResult> Callback(
+    /// <summary>Recibe el código del proveedor (GET), emite tokens y vuelve al frontend.</summary>
+    public static async Task<IResult> CallbackGet(
+        string provider,
+        HttpRequest request,
+        IOptions<OAuthOptions> options,
+        OAuthStateStore states,
+        UserManager<ApplicationUser> users,
+        TokenService tokens,
+        IHttpClientFactory httpClientFactory,
+        ILogger<ExternalAuth> logger) =>
+        await CallbackInternal(provider, request, options, states, users, tokens, httpClientFactory, logger);
+
+    /// <summary>Recibe el código del proveedor (POST / form_post de Apple), emite tokens y vuelve al frontend.</summary>
+    public static async Task<IResult> CallbackPost(
+        string provider,
+        HttpRequest request,
+        IOptions<OAuthOptions> options,
+        OAuthStateStore states,
+        UserManager<ApplicationUser> users,
+        TokenService tokens,
+        IHttpClientFactory httpClientFactory,
+        ILogger<ExternalAuth> logger) =>
+        await CallbackInternal(provider, request, options, states, users, tokens, httpClientFactory, logger);
+
+    private static async Task<IResult> CallbackInternal(
         string provider,
         HttpRequest request,
         IOptions<OAuthOptions> options,

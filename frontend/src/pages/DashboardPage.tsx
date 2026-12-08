@@ -59,8 +59,12 @@ export function DashboardPage() {
       </header>
 
       <section aria-label={t('dashboard.ariaKpis')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {visibleItems.map(({ key, labelKey, icon: Icon, tone }) => (
-          <div key={key} className="rounded-2xl border border-neutral-200 bg-white p-5">
+        {visibleItems.map(({ key, labelKey, icon: Icon, tone }, i) => (
+          <div
+            key={key}
+            className="card-enter rounded-2xl border border-neutral-200 bg-white p-5"
+            style={{ animationDelay: `${i * 60}ms` } as React.CSSProperties}
+          >
             <div className="flex items-start justify-between gap-3">
               <p className="text-sm font-medium text-neutral-500">{t(labelKey)}</p>
               <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>

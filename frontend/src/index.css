@@ -25,6 +25,22 @@
 .animate-modal-panel { animation: modal-panel-enter 160ms ease-out both; }
 .list-enter { animation: list-enter 140ms ease-out both; }
 
+/* --- Nuevas animaciones "al duro y sin guantes" --- */
+
+/* Entrada de cards: fade-up + scale */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card-enter { animation: card-enter 200ms ease-out both; }
+
+/* Bounce suave en hover de acciones rápidas */
+@keyframes bounce-small {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+.hover\:bounce-small:hover { animation: bounce-small 300ms ease-out both; }
+
 :where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid #2563eb !important;
   outline-offset: 2px !important;
