@@ -16,6 +16,16 @@ export interface DistributionCenter {
   coveredZoneIds: number[]
 }
 
+/** Centro tal como lo devuelve `GET /distribution-center/get-by-filter`. */
+interface DistributionCenterDetail {
+  id: number
+  name: string | null
+  logisticsProgram: string | null
+  latitude: number | null
+  longitude: number | null
+  coveredZones: number[] | null
+}
+
 /** Datos para crear o actualizar un centro. */
 export interface CenterPayload {
   name: string
@@ -36,6 +46,22 @@ export const centersApi = {
   async list(): Promise<DistributionCenter[]> {
     const { data } = await http.get<DistributionCenter[]>('/admin/distribution-center/get-all')
     return data
+  },
+
+  /**
+   * Lista los centros que puede ver el usuario actual: todos para el administrador, los autorizados
+   * para el coordinador y los asignados para el repartidor. Sirve para cualquier rol.
+   */
+  async listMine(): Promise<DistributionCenter[]> {
+    const { data } = await http.get<DistributionCenterDetail[]>('/distribution-center/get-by-filter')
+    return data.map((center) => ({
+      id: center.id,
+      name: center.name ?? '',
+      logisticsProgram: center.logisticsProgram ?? '',
+      latitude: center.latitude,
+      longitude: center.longitude,
+      coveredZoneIds: center.coveredZones ?? [],
+    }))
   },
 
   /** Crea un centro de distribución. */

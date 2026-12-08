@@ -24,6 +24,22 @@ describe('centersApi', () => {
     ])
   })
 
+  it('lista los centros del usuario desde el endpoint con filtro y adapta las zonas cubiertas', async () => {
+    server.use(
+      http.get('/api/distribution-center/get-by-filter', () =>
+        HttpResponse.json([
+          { id: 2, name: 'Centro Este', logisticsProgram: null, latitude: 23.12, longitude: -82.33, coveredZones: [4, 6], authorizedCoordinators: ['pedro'] },
+          { id: 3, name: null, logisticsProgram: 'Residencial', latitude: null, longitude: null, coveredZones: null },
+        ]),
+      ),
+    )
+
+    await expect(centersApi.listMine()).resolves.toEqual([
+      { id: 2, name: 'Centro Este', logisticsProgram: '', latitude: 23.12, longitude: -82.33, coveredZoneIds: [4, 6] },
+      { id: 3, name: '', logisticsProgram: 'Residencial', latitude: null, longitude: null, coveredZoneIds: [] },
+    ])
+  })
+
   it('envía create/update/delete de centros al endpoint correspondiente', async () => {
     const calls: string[] = []
     server.use(
