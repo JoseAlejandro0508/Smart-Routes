@@ -31,14 +31,14 @@
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
 | Admin roles | 11 | Implementado | Faltan centros en repartidores |
-| Centros | 11 | Parcial | Solo admin; alta incompleta |
-| Zonas | 4 | Parcial | Solo admin |
+| Centros | 12 | Implementado | Lectura para todos vía `CTR-12`; el alta acepta zonas y devuelve el ID |
+| Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
 | Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el front lo mantiene apagado en `capabilities.ts` |
 
-**Total implementado:** 59 endpoints de producto. **Total ausente:** 0 capacidades.
+**Total implementado:** 60 endpoints de producto. **Total ausente:** 0 capacidades.
 
 ### Método de verificación
 
@@ -231,7 +231,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ROLE-11 | PUT | `/api/admin/manage-roles/users/{userId}/role` | Admin | 204 |
 | CTR-01 | GET | `/api/admin/distribution-center/get-all` | Admin | 200 |
 | CTR-02 | GET | `/api/admin/distribution-center/{id}` | Admin | 200 |
-| CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | Admin | 204 |
+| CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | Admin | 200 |
 | CTR-04 | PUT | `/api/admin/distribution-center/{id}` | Admin | 204 |
 | CTR-05 | DELETE | `/api/admin/distribution-center/{id}` | Admin | 204 |
 | CTR-06 | POST | `/api/admin/distribution-center/add-covered-zone` | Admin | 204 |
@@ -891,7 +891,7 @@ Con criterio nuevo:
 |---|---|---|---|---|
 | CTR-01 | GET | `/api/admin/distribution-center/get-all` | 200 | 401, 403 |
 | CTR-02 | GET | `/api/admin/distribution-center/{id}` | 200 | 401, 403, 404 |
-| CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | 204 | 400, 401, 403 |
+| CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | 200 `int` | 400, 401, 403, 404 |
 | CTR-04 | PUT | `/api/admin/distribution-center/{id}` | 204 | 400, 401, 403, 404, 409 |
 | CTR-05 | DELETE | `/api/admin/distribution-center/{id}` | 204 | 401, 403, 404, 409 |
 | CTR-06 | POST | `/api/admin/distribution-center/add-covered-zone` | 204 | 400, 401, 403, 404 |
@@ -940,14 +940,16 @@ Con criterio nuevo:
   "name": "Centro Vedado",
   "logisticProgram": "Programa urbano",
   "latitude": 23.128,
-  "longitude": -82.389
+  "longitude": -82.389,
+  "coveredZoneIds": [1, 2]
 }
 ```
 
 - Campo real: `logisticProgram` (**singular**).
-- No acepta `coveredZoneIds`.
-- No devuelve el ID.
+- `coveredZoneIds` es opcional: se guarda como cobertura del centro en la misma llamada.
+- Devuelve `200` con el `int` del centro creado.
 - `latitude` y `longitude` van juntas o ninguna.
+- `404` si alguna zona indicada no existe.
 
 ### 11.4 Actualizar — CTR-04
 
@@ -980,8 +982,6 @@ Con criterio nuevo:
 - CTR-07, CTR-09 y CTR-11 usan `DELETE` con body; en axios: `{ data: body }`.
 - `400` si la asociación ya existe o no existe, según la operación.
 - `404` si el centro, la zona, el coordinador o el repartidor no existen.
-
-> **Brecha:** `create` no acepta zonas ni devuelve ID; el frontend envía `logisticsProgram` y `coveredZoneIds`. Ver [R-07](#16-hallazgos-de-integración).
 
 ---
 
@@ -1283,7 +1283,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
-| R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
+| R-07 | Media | ~~Crear centro no acepta zonas ni devuelve ID~~ **Resuelto** | `Create.cs` | `POST create-distribution-center` acepta `coveredZoneIds` y devuelve el ID (2026-12-09) |
 | R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |
 | R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
 | R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |

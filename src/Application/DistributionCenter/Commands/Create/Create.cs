@@ -17,6 +17,8 @@ public class CreateCommand : IRequest<int>
     /// <summary>Optional longitude of the center; routes start and end here when it is known.</summary>
     public double? Longitude { get; init; }
 
+    /// <summary>Zones the center covers from the moment it is created.</summary>
+    public IList<int> CoveredZoneIds { get; init; } = new List<int>();
 }
 public class CreateCommandHandler:IRequestHandler<CreateCommand,int>
 {
@@ -29,23 +31,43 @@ public class CreateCommandHandler:IRequestHandler<CreateCommand,int>
 
     public async Task<int> Handle(CreateCommand request, CancellationToken cancellationToken)
     {
-        var entity = new DistributionCenter
+        var desiredZones = request.CoveredZoneIds.Distinct().ToList();
+
+        if (desiredZones.Count > 0)
         {
-            Name = request.Name,
-            LogisticsProgram=request.LogisticProgram,
-            X = request.Longitude,
-            Y = request.Latitude,
-        };
-        
-        if(_context.DistributionCenters.Any(dc => dc.Name == request.Name))
+            var existingZoneIds = await _context.Zones
+                .Where(zone => desiredZones.Contains(zone.Id))
+                .Select(zone => zone.Id)
+                .ToListAsync(cancellationToken);
+
+            var missingZones = desiredZones.Except(existingZoneIds).ToList();
+            if (missingZones.Count > 0)
+            {
+                throw new NotFoundException(nameof(Zone), string.Join(", ", missingZones));
+            }
+        }
+
+        if (_context.DistributionCenters.Any(dc => dc.Name == request.Name))
         {
             throw new ValidationException("Distribution Center name  already exists");
         }
+
+        var entity = new DistributionCenter
+        {
+            Name = request.Name,
+            LogisticsProgram = request.LogisticProgram,
+            X = request.Longitude,
+            Y = request.Latitude,
+        };
+
+        foreach (var zoneId in desiredZones)
+        {
+            entity.CoveredZones.Add(new CenterZone { ZoneId = zoneId });
+        }
+
         _context.DistributionCenters.Add(entity);
 
         await _context.SaveChangesAsync(cancellationToken);
         return entity.Id;
-
-      
     }
 }
