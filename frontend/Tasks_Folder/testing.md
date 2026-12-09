@@ -11,7 +11,7 @@ npm run lint    # oxlint (0 errores requerido)
 npm run build   # tsc -b + vite build (requerido antes de PR)
 ```
 
-## Estado actual: 137 pruebas pasando, 32 archivos de prueba, lint sin errores (con advertencias), build OK — verificado 02/12/2026
+## Estado actual: 139 pruebas pasando, 32 archivos de prueba, lint sin errores (con advertencias), build OK — verificado 09/12/2026
 
 ## 1. Autenticación y sesión — COMPLETADO
 
@@ -90,10 +90,10 @@ npm run build   # tsc -b + vite build (requerido antes de PR)
 - [x] GET /dashboard/summary: estado "Pendiente de backend" cuando flag = false
 - [x] GET /reports/{reportId}: estado "Pendiente de backend"
 - [x] Reporte real de entregas por centro (/delivery/reports/by-center)
-- [x] GET /dashboard/summary: KPIs cuando la capacidad está habilitada (MSW de prueba; endpoint productivo aún ausente)
+- [x] GET /dashboard/summary: KPIs cuando la capacidad está habilitada (MSW de prueba; endpoint productivo disponible)
 - [x] Reportes: vista tabla y gráfico (página y componente probados con datos MSW)
 - [x] Reportes: gráfico accesible y exportación PDF de contenido
-- [x] Reportes: filtros frontend por centro, zona y prioridad (datos MSW; endpoint productivo aún ausente)
+- [x] Reportes: filtros frontend por centro, zona y prioridad (datos MSW; endpoint productivo disponible)
 
 ## 7. Reprogramaciones — PARCIAL
 
