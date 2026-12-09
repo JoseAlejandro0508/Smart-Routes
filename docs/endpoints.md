@@ -8,15 +8,15 @@
 | Fecha de revisión | 2026-11-25 |
 | Fuentes | `src/Web/Endpoints`, `src/Application`, `src/Domain` |
 | Ámbito | API de producto; excluye endpoints de plantilla |
-| Documento relacionado | [`frontend/tasklist.md`](../frontend/tasklist.md) |
+| Documento relacionado | [`frontend/Tasks_Folder/tasklist.md`](../frontend/Tasks_Folder/tasklist.md) |
 
 ## Resumen
 
-- El backend expone **59 endpoints de producto**.
+- El backend expone **60 endpoints de producto**.
 - La autenticación usa **JWT Bearer**: access token de 15 minutos y refresh token de 7 días con rotación.
 - Los enums se serializan como texto; los errores usan `ProblemDetails`.
 - La clasificación de pedidos existe como `PATCH /api/Orders/{id}/classification`, limitada al coordinador que ingresó el pedido y a los pedidos en estado `Pending`.
-- Los mayores riesgos de integración son: permisos de centros/zonas, estado de revisión de rutas, forma de la lista de pedidos y el campo `balanceCritertiaId`.
+- Los mayores riesgos de integración son: estado de revisión de rutas, forma de la lista de pedidos y el campo `balanceCritertiaId`.
 - Los detalles de implementación y las brechas se documentan en las secciones [16](#16-hallazgos-de-integración) y [17](#17-trazabilidad).
 
 > **Lectura rápida:** Resumen → Vista rápida → Hallazgos de severidad alta.
@@ -31,14 +31,14 @@
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
 | Admin roles | 11 | Implementado | Faltan centros en repartidores |
-| Centros | 11 | Parcial | Solo admin; alta incompleta |
-| Zonas | 4 | Parcial | Solo admin |
+| Centros | 12 | Parcial | Lectura para todos vía `CTR-12`; alta incompleta |
+| Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
-| Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
-| Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el front lo mantiene apagado en `capabilities.ts` |
+| Dashboard | 1 | Implementado | El frontend ya lo consume (`dashboardSummary: true`) |
+| Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el frontend ya lo consume (`reports: true`) |
 
-**Total implementado:** 59 endpoints de producto. **Total ausente:** 0 capacidades.
+**Total implementado:** 60 endpoints de producto. **Total ausente:** 0 capacidades.
 
 ### Método de verificación
 
@@ -240,7 +240,8 @@ No hay otros endpoints paginados en el cuerpo.
 | CTR-09 | DELETE | `/api/admin/distribution-center/remove-logistics-coordinators` | Admin | 204 |
 | CTR-10 | POST | `/api/admin/distribution-center/add-delivery-persons` | Admin | 204 |
 | CTR-11 | DELETE | `/api/admin/distribution-center/remove-delivery-persons` | Admin | 204 |
-| ZONE-01 | GET | `/api/admin/zones/get-all` | Admin | 200 |
+| CTR-12 | GET | `/api/distribution-center/get-by-filter` | Bearer | 200 |
+| ZONE-01 | GET | `/api/admin/zones/get-all` | Bearer | 200 |
 | ZONE-02 | POST | `/api/admin/zones/create-zone` | Admin | 204 |
 | ZONE-03 | PUT | `/api/admin/zones/{zoneId}` | Admin | 204 |
 | ZONE-04 | DELETE | `/api/admin/zones/{zoneId}` | Admin | 204 |
@@ -881,9 +882,9 @@ Con criterio nuevo:
 
 ## 11. Centros de distribución
 
-**Fuente:** `src/Web/Endpoints/AdminManagement/DistributionCenters.cs`.
+**Fuente:** `src/Web/Endpoints/AdminManagement/DistributionCenters.cs` y `src/Web/Endpoints/DistributionCenters.cs` (`CTR-12`).
 
-> Todos los endpoints requieren `Administrator`. El coordinador necesita leer centros y zonas para operar; esa lectura no está habilitada. Ver [R-02](#16-hallazgos-de-integración).
+> Los endpoints de `/api/admin/distribution-center` requieren `Administrator`. Para leer centros desde cualquier rol está `CTR-12` (`GET /api/distribution-center/get-by-filter`), que devuelve solo los centros del usuario: todos para el administrador, los autorizados para el coordinador y los asignados para el repartidor. Las páginas de Pedidos y Rutas del coordinador usan ese endpoint (`centersApi.listMine`).
 
 ### 11.1 Endpoints
 
@@ -900,6 +901,7 @@ Con criterio nuevo:
 | CTR-09 | DELETE | `/api/admin/distribution-center/remove-logistics-coordinators` | 204 | 400, 401, 403, 404 |
 | CTR-10 | POST | `/api/admin/distribution-center/add-delivery-persons` | 204 | 400, 401, 403, 404 |
 | CTR-11 | DELETE | `/api/admin/distribution-center/remove-delivery-persons` | 204 | 400, 401, 403, 404 |
+| CTR-12 | GET | `/api/distribution-center/get-by-filter` | 200 `DistributionCenterExtendedDto[]` | 400, 401 |
 
 ### 11.2 Modelos
 
@@ -989,11 +991,13 @@ Con criterio nuevo:
 
 **Fuente:** `src/Web/Endpoints/AdminManagement/ZonesManagement.cs`.
 
+> La lectura (`ZONE-01`) está disponible para cualquier usuario autenticado; solo las mutaciones requieren `Administrator`.
+
 ### 12.1 Endpoints
 
 | ID | Método | Ruta | Éxito | Errores |
 |---|---|---|---|---|
-| ZONE-01 | GET | `/api/admin/zones/get-all` | 200 `ZoneDto[]` | 401, 403 |
+| ZONE-01 | GET | `/api/admin/zones/get-all` | 200 `ZoneDto[]` | 401 |
 | ZONE-02 | POST | `/api/admin/zones/create-zone` | 204 | 400, 401, 403 |
 | ZONE-03 | PUT | `/api/admin/zones/{zoneId}` | 204 | 400, 401, 403, 404, 409 |
 | ZONE-04 | DELETE | `/api/admin/zones/{zoneId}` | 204 | 401, 403, 404, 409 |
@@ -1278,7 +1282,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
 | R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
-| R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
+| R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Backend en #73 (`CTR-12` y `ZONE-01` abiertos a usuarios autenticados); el frontend usa `CTR-12` en Pedidos y Rutas |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
