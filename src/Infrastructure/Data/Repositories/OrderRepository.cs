@@ -64,6 +64,25 @@ public sealed class OrderRepository : IOrderRepository
             cancellationToken);
     }
 
+    public Task<bool> ExistsOutsideOrderAsync(
+        int orderId,
+        int centerId,
+        int stopId,
+        DeliveryType deliveryType,
+        string description,
+        DateOnly entryDate,
+        CancellationToken cancellationToken)
+    {
+        return _context.Orders.AnyAsync(order =>
+            order.Id != orderId
+                && order.DistributionCenterId == centerId
+                && order.StopId == stopId
+                && order.DeliveryType == deliveryType
+                && order.Description == description
+                && order.EntryDate == entryDate,
+            cancellationToken);
+    }
+
     public void Add(Order order)
     {
         _context.Orders.Add(order);

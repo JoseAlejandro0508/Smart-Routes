@@ -14,7 +14,9 @@ public class FunctionalTestSetup
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
-        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        // SQL Server needs around 80 seconds to accept connections on a cold start (it upgrades
+        // msdb on first boot), so the original 60-second budget aborted before it was healthy.
+        var cts = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         var cancellationToken = cts.Token;
 
         var builder = await DistributedApplicationTestingBuilder

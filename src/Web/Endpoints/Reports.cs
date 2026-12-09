@@ -23,7 +23,7 @@ public class Reports : IEndpointGroup
     }
 
     [EndpointSummary("Get a report")]
-    [EndpointDescription("Returns a report as columns and rows: generated-routes (RI-01), managed-orders (RI-02), validated-routes (RI-03) or delivery-performance (RI-04). Coordinators only see the centers they are authorized in. Without pageSize, every row is returned.")]
+    [EndpointDescription("Returns a report as columns and rows: generated-routes (RI-01), managed-orders (RI-02), validated-routes (RI-03), delivery-performance (RI-04), center-comparison (RI-05) or priority-correlation (RI-06). Coordinators only see the centers they are authorized in. Without pageSize, every row is returned.")]
     public static async Task<Ok<ReportDto>> GetReport(ISender sender, [AsParameters] GetReportQuery query)
     {
         return TypedResults.Ok(await sender.Send(query));

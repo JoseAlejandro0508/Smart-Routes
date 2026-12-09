@@ -12,10 +12,10 @@
 
 ## Resumen
 
-- El backend expone **56 endpoints de producto**.
+- El backend expone **59 endpoints de producto**.
 - La autenticación usa **JWT Bearer**: access token de 15 minutos y refresh token de 7 días con rotación.
 - Los enums se serializan como texto; los errores usan `ProblemDetails`.
-- Faltan **tres capacidades** que el frontend ya consume o necesita: dashboard, reportes y clasificación de pedidos.
+- La clasificación de pedidos existe como `PATCH /api/Orders/{id}/classification`, limitada al coordinador que ingresó el pedido y a los pedidos en estado `Pending`.
 - Los mayores riesgos de integración son: permisos de centros/zonas, estado de revisión de rutas, forma de la lista de pedidos y el campo `balanceCritertiaId`.
 - Los detalles de implementación y las brechas se documentan en las secciones [16](#16-hallazgos-de-integración) y [17](#17-trazabilidad).
 
@@ -26,7 +26,7 @@
 | Módulo | Endpoints | Estado | Observación |
 |---|---:|---|---|
 | Auth | 10 | Implementado | Revisar refresh y 2FA |
-| Pedidos | 3 | Parcial | Lista y creación desalineadas |
+| Pedidos | 4 | Parcial | Clasificación añadida; lista y creación desalineadas |
 | Paradas | 4 | Parcial | Crear/editar devuelve `204` |
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
@@ -35,11 +35,10 @@
 | Zonas | 4 | Parcial | Solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
-| Dashboard | 1 | No existe | Debe mostrar “Pendiente de backend” |
-| Reportes | 1 | No existe | Solo existe el reporte por centro |
-| Clasificación | 1 | No existe | Eliminar o implementar |
+| Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
+| Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el front lo mantiene apagado en `capabilities.ts` |
 
-**Total implementado:** 56 endpoints de producto. **Total ausente:** 3 capacidades.
+**Total implementado:** 59 endpoints de producto. **Total ausente:** 0 capacidades.
 
 ### Método de verificación
 
@@ -207,6 +206,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ORD-01 | POST | `/api/Orders` | Coordinador | 201 |
 | ORD-02 | GET | `/api/Orders` | Coordinador | 200 |
 | ORD-03 | GET | `/api/Orders/{id}` | Coordinador | 200 |
+| ORD-04 | PATCH | `/api/Orders/{id}/classification` | Coordinador | 200 |
 | STOP-01 | GET | `/api/stops` | Bearer | 200 |
 | STOP-02 | POST | `/api/stops/create-stop` | Coordinador/Admin | 204 |
 | STOP-03 | PUT | `/api/stops/{stopId}` | Coordinador/Admin | 204 |
@@ -240,8 +240,7 @@ No hay otros endpoints paginados en el cuerpo.
 | CTR-09 | DELETE | `/api/admin/distribution-center/remove-logistics-coordinators` | Admin | 204 |
 | CTR-10 | POST | `/api/admin/distribution-center/add-delivery-persons` | Admin | 204 |
 | CTR-11 | DELETE | `/api/admin/distribution-center/remove-delivery-persons` | Admin | 204 |
-| CTR-12 | GET | `/api/distribution-center/get-by-filter` | Bearer | 200 |
-| ZONE-01 | GET | `/api/admin/zones/get-all` | Bearer | 200 |
+| ZONE-01 | GET | `/api/admin/zones/get-all` | Admin | 200 |
 | ZONE-02 | POST | `/api/admin/zones/create-zone` | Admin | 204 |
 | ZONE-03 | PUT | `/api/admin/zones/{zoneId}` | Admin | 204 |
 | ZONE-04 | DELETE | `/api/admin/zones/{zoneId}` | Admin | 204 |
@@ -339,6 +338,7 @@ No hay otros endpoints paginados en el cuerpo.
 | ORD-01 | POST | `/api/Orders` | Coordinador | 201 `OrderResponse` | 400, 401, 403, 404, 409 |
 | ORD-02 | GET | `/api/Orders` | Coordinador | 200 `OrderResponse[]` | 400, 401, 403 |
 | ORD-03 | GET | `/api/Orders/{id}` | Coordinador | 200 `OrderResponse` | 401, 403, 404 |
+| ORD-04 | PATCH | `/api/Orders/{id}/classification` | Coordinador | 200 `OrderResponse` | 400, 401, 403, 404, 409 |
 
 ### 6.2 `OrderResponse`
 
@@ -416,6 +416,34 @@ Alternativa con parada por dirección:
 - Solo devuelve pedidos de centros autorizados para el coordinador.
 
 > **Brecha:** el frontend espera `{ items, pageNumber, pageSize, totalCount }` y `create` devuelve `number`. Ver [R-04](#16-hallazgos-de-integración).
+
+### 6.5 Reclasificar pedido — ORD-04
+
+```json
+{
+  "priority": "Urgent",
+  "deliveryType": "Perishable",
+  "stopId": 12
+}
+```
+
+| Campo | Regla |
+|---|---|
+| `priority` | Enum `Low`, `Medium`, `Urgent`; opcional |
+| `deliveryType` | Enum `Parcel`, `Documents`, `Perishable`; opcional |
+| `stopId` | Parada existente; opcional y exclusivo con `stop` |
+| `stop` | `{ address, zoneId }`; opcional y exclusivo con `stopId` |
+
+- Debe enviarse al menos uno de los cuatro campos; si no, `400`.
+- La zona no se almacena en el pedido: se deriva de la parada de destino.
+- Alternativa con parada por dirección: `{ "stop": { "address": "Calle 23 #456", "zoneId": 1 } }`; si la parada no existe, se crea sin geocodificar.
+- Solo el coordinador que ingresó el pedido puede reclasificarlo; otro coordinador del mismo centro recibe `403`.
+- Solo se reclasifican pedidos en estado `Pending`; en cualquier otro estado se responde `409`, porque la clasificación ya quedó congelada en la ruta generada.
+- El centro debe cubrir la zona de la nueva parada; si no, `400`.
+- `409` si la nueva clasificación duplica otro pedido con el mismo centro, parada, tipo, descripción y fecha de entrada.
+- Respuesta: `200` con el `OrderResponse` actualizado.
+
+> **Brecha:** el frontend todavía no consume este endpoint; el issue `#35 [FE] 2.4` sigue abierto. Ver [§15.3](#153-clasificación--ord-04).
 
 ---
 
@@ -855,7 +883,7 @@ Con criterio nuevo:
 
 **Fuente:** `src/Web/Endpoints/AdminManagement/DistributionCenters.cs`.
 
-> Los endpoints de `/api/admin/distribution-center` requieren `Administrator`. Para leer centros desde cualquier rol está `CTR-12` (`src/Web/Endpoints/DistributionCenters.cs`), que devuelve solo los centros del usuario: todos para el administrador, los autorizados para el coordinador y los asignados para el repartidor. Las páginas de Pedidos y Rutas del coordinador usan ese endpoint (`centersApi.listMine`).
+> Todos los endpoints requieren `Administrator`. El coordinador necesita leer centros y zonas para operar; esa lectura no está habilitada. Ver [R-02](#16-hallazgos-de-integración).
 
 ### 11.1 Endpoints
 
@@ -872,7 +900,6 @@ Con criterio nuevo:
 | CTR-09 | DELETE | `/api/admin/distribution-center/remove-logistics-coordinators` | 204 | 400, 401, 403, 404 |
 | CTR-10 | POST | `/api/admin/distribution-center/add-delivery-persons` | 204 | 400, 401, 403, 404 |
 | CTR-11 | DELETE | `/api/admin/distribution-center/remove-delivery-persons` | 204 | 400, 401, 403, 404 |
-| CTR-12 | GET | `/api/distribution-center/get-by-filter` | 200 `DistributionCenterExtendedDto[]` | 400, 401 |
 
 ### 11.2 Modelos
 
@@ -966,7 +993,7 @@ Con criterio nuevo:
 
 | ID | Método | Ruta | Éxito | Errores |
 |---|---|---|---|---|
-| ZONE-01 | GET | `/api/admin/zones/get-all` | 200 `ZoneDto[]` | 401 |
+| ZONE-01 | GET | `/api/admin/zones/get-all` | 200 `ZoneDto[]` | 401, 403 |
 | ZONE-02 | POST | `/api/admin/zones/create-zone` | 204 | 400, 401, 403 |
 | ZONE-03 | PUT | `/api/admin/zones/{zoneId}` | 204 | 400, 401, 403, 404, 409 |
 | ZONE-04 | DELETE | `/api/admin/zones/{zoneId}` | 204 | 401, 403, 404, 409 |
@@ -1141,13 +1168,13 @@ Con criterio nuevo:
 
 ---
 
-## 15. Capacidades no implementadas
+## 15. Capacidades esperadas por el frontend
 
 | ID | Capacidad esperada | Estado | Forma esperada por el frontend |
 |---|---|---|---|
-| DASH-01 | `GET /api/dashboard/summary` | **No existe** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
-| REP-01 | `GET /api/reports/{reportId}` | Parcial: 2 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
-| ORD-04 | Clasificación/cambio de estado de pedido | **No existe** | Sin contrato definido |
+| DASH-01 | `GET /api/dashboard/summary` | **Implementado** | `{ totalOrders, activeRoutes, pendingDeliveries, completedDeliveries, generatedAt }` |
+| REP-01 | `GET /api/reports/{reportId}` | **Implementado**: 6 de 6 reportes | `{ id, title, description, columns[], rows[] }` |
+| ORD-04 | `PATCH /api/Orders/{id}/classification` | **Implementado** | `200 OrderResponse` |
 
 ### 15.1 Dashboard — DASH-01
 
@@ -1157,11 +1184,21 @@ Con criterio nuevo:
   "activeRoutes": 0,
   "pendingDeliveries": 0,
   "completedDeliveries": 0,
-  "generatedAt": "2026-11-25T15:30:00-05:00"
+  "generatedAt": "2026-11-25T15:30:00Z"
 }
 ```
 
-No debe mostrarse información inventada. Si el endpoint no existe, la UI debe indicar “Pendiente de backend” o calcular solo métricas derivables de endpoints reales.
+**Fuente:** `src/Web/Endpoints/Dashboard.cs` y `src/Application/Dashboard/Queries/GetDashboardSummary`. **Rol:** Admin, Supervisor, Coordinador y Repartidor.
+
+| Campo | Significado |
+|---|---|
+| `totalOrders` | Pedidos de los centros que ve el usuario: todos (Admin/Supervisor), los que tiene autorizados (Coordinador) o los que tiene asignados (Repartidor) |
+| `activeRoutes` | Rutas cuya última revisión aprobó, entre las visibles para el usuario (misma regla `RouteStatusRules` que el reporte por centro) |
+| `pendingDeliveries` | Pedidos de esas rutas sin `DeliveryRecord` |
+| `completedDeliveries` | Pedidos de esas rutas con `DeliveryRecord.Result == Successful` |
+| `generatedAt` | Instante del cálculo, en UTC |
+
+Un pedido que aparece en varias rutas se cuenta una vez por cada ruta, igual que en el reporte por centro. Un intento fallido no es pendiente ni completado. Ningún valor se inventa: todo se calcula sobre datos reales.
 
 ### 15.2 Reportes — REP-01
 
@@ -1173,22 +1210,27 @@ No debe mostrarse información inventada. Si el endpoint no existe, la UI debe i
 | `managed-orders` | RI-02 | Implementado |
 | `validated-routes` | RI-03 | Implementado |
 | `delivery-performance` | RI-04 | Implementado |
-| `center-comparison` | RI-05 | Pendiente (#23) |
-| `priority-correlation` | RI-06 | Pendiente (#24) |
+| `center-comparison` | RI-05 | Implementado |
+| `priority-correlation` | RI-06 | Implementado |
 
-Un identificador pendiente o desconocido devuelve `404`.
+Un identificador desconocido devuelve `404`.
 
 Parámetros de la URL, todos opcionales:
 
 | Parámetro | Tipo | Se aplica a | Notas |
 |---|---|---|---|
 | `distributionCenterId` | int | Todos | |
-| `from`, `to` | fecha `yyyy-MM-dd` | Todos | En UTC, ambos días incluidos. Fecha de creación de la ruta (RI-01) o de la revisión (RI-03); fecha programada de la ruta en RI-02 y RI-04 |
+| `from`, `to` | fecha `yyyy-MM-dd` | Todos | En UTC, ambos días incluidos. Fecha de creación de la ruta (RI-01 y RI-05) o de la revisión (RI-03); fecha programada de la ruta en RI-02, RI-04 y RI-06 |
 | `routeId` | int | `managed-orders`, `delivery-performance` | |
 | `supervisorId` | string (GUID) | `validated-routes` | |
 | `onlyApproved` | bool | `validated-routes` | |
 | `sortBy`, `sortDescending` | string, bool | Todos | Nombre de una columna; `400` si no existe |
 | `pageNumber`, `pageSize` | int | Todos | Sin `pageSize` se devuelven todas las filas; máximo 500 |
+
+Columnas de los dos reportes nuevos:
+
+- `center-comparison` (RI-05): `Centro`, `Zona`, `Prioridad`, `Pedidos`, `% de pedidos del centro`, `Rutas generadas`, `Parámetros cumplidos`, `Parámetros evaluados`, `% de cumplimiento`. Una fila por centro, zona y prioridad de los pedidos de sus rutas generadas (en cualquier estado, como RI-01). Las columnas de rutas y de parámetros son del centro y se repiten en cada fila. El reparto se hace por resto mayor: cada grupo se redondea a una décima y las décimas sobrantes van a los grupos con mayor resto, así que el porcentaje de pedidos suma exactamente 100 por centro aunque haya tres o más grupos. El de cumplimiento usa el mismo evaluador de parámetros que el generador de rutas.
+- `priority-correlation` (RI-06): `Centro`, `Análisis`, `Repartidor`, `Prioridad`, `Pedido`, `Coordinador`, `Intentos (A)`, `Incumplimientos (I)`, `Tasa I/A (%)`, `Tasa a tiempo (%)`, `Promedio de la flota (%)`, `Coeficiente de Spearman`, `Nota`. Apila tres análisis: los diez pedidos con mayor tasa de incumplimiento (I/A, desempate por más incumplimientos; solo entran pedidos con al menos un incumplimiento, porque uno que nunca se entregó no tiene tasa que ordenar), cada repartidor con reprogramaciones frente al promedio de su flota y la correlación de Spearman entre prioridad (Baja 1, Media 2, Urgente 3) y tasa a tiempo por centro. Cuando no hay varianza el coeficiente queda vacío con la nota correspondiente, en vez de devolver un error.
 
 ```json
 {
@@ -1219,7 +1261,7 @@ Parámetros de la URL, todos opcionales:
 
 ### 15.3 Clasificación — ORD-04
 
-El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint para cambiar `OrderStatus` ni para clasificar prioridad. Debe eliminarse o implementarse con contrato explícito.
+Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrato en [§6.5](#65-reclasificar-pedido--ord-04). Cambia prioridad, tipo de entrega y parada de destino (de la que se deriva la zona), solo para el coordinador que ingresó el pedido y solo mientras está `Pending`. El frontend todavía no lo consume: el issue `#35 [FE] 2.4` sigue abierto.
 
 ---
 
@@ -1235,8 +1277,8 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
-| R-01 | Alta | Dashboard, reportes y clasificación no existen | `src/Web/Endpoints` | Implementar backend o mostrar “Pendiente de backend” |
-| R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Backend en #73 (`CTR-12` y `ZONE-01` abierto a usuarios autenticados); el front usa `CTR-12` en Pedidos y Rutas |
+| R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
+| R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
@@ -1260,7 +1302,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
-5. ¿Se implementan dashboard, reportes y clasificación?
+5. ~~¿Se implementa la clasificación de pedidos?~~ Resuelto: implementada como `PATCH /api/Orders/{id}/classification`.
 6. ¿El refresh token pasará a cookie `httpOnly`?
 7. ¿Se implementarán `429` y bloqueo de cuenta?
 8. ¿Se habilitará 2FA para un usuario demo?
@@ -1272,7 +1314,7 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Grupo | Fuente backend | Cliente frontend | Estado |
 |---|---|---|---|
 | Auth | `src/Web/Endpoints/Auth.cs` | `src/api/auth.api.ts` | Implementado; revisar 2FA y refresh |
-| Pedidos | `src/Web/Endpoints/Orders.cs` | `src/api/orders.api.ts` | Parcial |
+| Pedidos | `src/Web/Endpoints/Orders.cs` | `src/api/orders.api.ts` | Parcial; clasificación implementada (R-04 sigue pendiente en el cliente) |
 | Paradas | `src/Web/Endpoints/Stops.cs` | `src/api/stops.api.ts` | Parcial |
 | Rutas | `src/Web/Endpoints/Routes.cs` | `src/api/routes.api.ts` | Parcial |
 | Criterios | `src/Web/Endpoints/BalanceCriteria.cs` | `src/api/balance-criteria.api.ts` | Implementado |
@@ -1281,8 +1323,8 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | Zonas | `src/Web/Endpoints/AdminManagement/ZonesManagement.cs` | `src/api/centers.api.ts` | Parcial; solo admin |
 | Entregas | `src/Web/Endpoints/Deliveries.cs` | `src/api/deliveries.api.ts` | Implementado; revisar reporte |
 | Reprogramaciones | `src/Web/Endpoints/Reschedulings.cs` | `src/api/reschedulings.api.ts` | Implementado |
-| Dashboard | No existe | `src/api/dashboard.api.ts` | No existe |
-| Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Parcial: 2 de 6 reportes |
+| Dashboard | `src/Web/Endpoints/Dashboard.cs` | `src/api/dashboard.api.ts` | Implementado; `capabilities.dashboardSummary` sigue en `false` |
+| Reportes | `src/Web/Endpoints/Reports.cs` | `src/api/reports.api.ts` | Implementado: 6 de 6 reportes; `capabilities.reports` sigue en `false` |
 
 ---
 
@@ -1295,32 +1337,20 @@ El frontend tiene un botón “Clasificar” deshabilitado. No existe endpoint p
 | `carlos@demo.dev` | `Password123!` | `Administrator` | Administrador total |
 | `ana@demo.dev` | `Password123!` | `LogisticsCoordinator` | Coordinadora del Centro Habana |
 | `sofia@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisora de Centro Habana |
-| `marco@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Centro, en Centro Habana |
-| `pedro@demo.dev` | `Password123!` | `LogisticsCoordinator` | Coordinador de Centro Este y Centro Sur |
-| `raul@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisor |
-| `laura@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidora de Flota Centro, en Centro Habana |
-| `diego@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Este, en Centro Este y Centro Sur |
-| `elena@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidora de Flota Este, en Centro Este y Centro Sur |
+| `marco@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Centro |
 | `administrator@localhost` | `Administrator1!` | `Administrator` | Usuario de plantilla |
 
 **No hay 2FA habilitado en los usuarios demo.** El flujo existe en el frontend, pero no se puede probar con el seed actual sin habilitarlo en Identity.
 
 ### 18.2 Datos demo
 
-| Dato | Cantidad |
-|---|---|
-| Centros | 3: `Centro Habana`, `Centro Este` y `Centro Sur` |
-| Zonas | 8; `Cerro` la cubren dos centros |
-| Paradas | 20, todas con coordenadas |
-| Pedidos | 68, con todas las combinaciones de tipo y prioridad |
-| Criterios | `Equilibrio base`, `Rutas cortas` y `Prioridad a perecederos` |
-| Rutas | 15, en los cuatro estados: 10 aprobadas, 2 pendientes, 2 rechazadas y 1 en modificación |
-| Entregas | A tiempo, tardías y fallidas |
-| Reprogramaciones | 7: pendiente, en proceso y resueltas con los tres resultados |
+- Zonas: `Centro`, `Vedado`, `Plaza`.
+- Centro: `Centro Habana`, cubre las tres zonas.
+- Paradas: `Calle 23 #456`, `Avenida 5ta #120`, `Calle 12 #78`.
+- Pedidos: 3, uno por parada.
+- Criterio: `Equilibrio base`.
 
-- Las fechas son relativas al día en que se crean los datos. Ese día hay una ruta para `marco` y otra para `elena`; la de `elena` no tiene ninguna entrega registrada.
-- El pedido `Teléfono móvil (CE-04)` pasó por tres rutas: falló en dos y se entregó en la tercera.
-- Los datos se crean al arrancar el backend en Development: los básicos en `ApplicationDbContextInitialiser.SeedDemoDataAsync` y el resto en `SampleDataSeeder`. Arrancar otra vez no los duplica, y una base que ya tenía los básicos recibe el resto.
+Los datos se crean al arrancar el backend en Development (`ApplicationDbContextInitialiser.SeedDemoDataAsync`).
 
 ---
 
