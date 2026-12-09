@@ -33,12 +33,26 @@ public static class SpearmanCorrelation
         var xRanks = AverageRanks(pairs.Select(pair => pair.X).ToList());
         var yRanks = AverageRanks(pairs.Select(pair => pair.Y).ToList());
 
-        var squaredDifferences = xRanks
-            .Zip(yRanks, (x, y) => (x - y) * (x - y))
-            .Sum();
+        // The shortcut 1 - 6·Σd²/(n(n² - 1)) only holds without ties. With average ranks the
+        // coefficient is exactly the Pearson correlation of the ranks, which is Spearman's ρ
+        // corrected for ties.
+        var meanX = xRanks.Average();
+        var meanY = yRanks.Average();
 
-        var n = pairs.Count;
-        var coefficient = 1m - (6m * squaredDifferences / (n * ((decimal)n * n - 1m)));
+        decimal covariance = 0;
+        decimal varianceX = 0;
+        decimal varianceY = 0;
+
+        for (var i = 0; i < xRanks.Length; i++)
+        {
+            var dx = xRanks[i] - meanX;
+            var dy = yRanks[i] - meanY;
+            covariance += dx * dy;
+            varianceX += dx * dx;
+            varianceY += dy * dy;
+        }
+
+        var coefficient = (decimal)((double)covariance / Math.Sqrt((double)(varianceX * varianceY)));
 
         return Math.Round(coefficient, 2);
     }
