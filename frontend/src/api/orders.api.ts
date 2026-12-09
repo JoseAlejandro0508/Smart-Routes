@@ -59,6 +59,17 @@ export interface CreateOrderPayload {
   }
 }
 
+/** Payload para reclasificar un pedido (al menos un campo requerido). */
+export interface ClassifyOrderPayload {
+  deliveryType?: DeliveryType
+  priority?: OrderPriority
+  stopId?: number
+  stop?: {
+    address: string
+    zoneId: number
+  }
+}
+
 /** Cliente de API para la gestión de pedidos. */
 export const ordersApi = {
   /** Lista pedidos aplicando filtros y paginación del backend. */
@@ -88,6 +99,12 @@ export const ordersApi = {
   /** Registra un pedido y devuelve el pedido creado. */
   async create(payload: CreateOrderPayload): Promise<Order> {
     const { data } = await http.post<Order>('/orders', payload)
+    return data
+  },
+
+  /** Reclasifica un pedido pendiente (prioridad, tipo de entrega o parada). */
+  async classify(id: number, payload: ClassifyOrderPayload): Promise<Order> {
+    const { data } = await http.patch<Order>(`/orders/${id}/classification`, payload)
     return data
   },
 }

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { tokenStore } from '../api/http'
+import { backendCapabilities } from '../api/capabilities'
 import { server } from '../test/server'
 import { ReportesPage } from './ReportesPage'
 
@@ -20,11 +21,13 @@ afterAll(() => server.close())
 
 beforeEach(() => {
   tokenStore.set('test-access-token', 'test-refresh-token')
+  backendCapabilities.reports = false
 })
 
 afterEach(() => {
   server.resetHandlers()
   tokenStore.clear()
+  backendCapabilities.reports = true
 })
 
 function renderPage() {

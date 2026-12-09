@@ -9,9 +9,9 @@ import { isAxiosError } from 'axios'
  */
 export const backendCapabilities = {
   /** `GET /api/dashboard/summary` */
-  dashboardSummary: false,
+  dashboardSummary: true,
   /** `GET /api/reports/{reportId}` */
-  reports: false,
+  reports: true,
 }
 
 /**

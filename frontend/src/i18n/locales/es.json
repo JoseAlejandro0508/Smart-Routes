@@ -350,12 +350,28 @@
       "type": "Tipo",
       "priority": "Prioridad",
       "status": "Estado",
-      "deadline": "Límite"
+      "deadline": "Límite",
+      "actions": "Acciones"
     },
     "summary": "{{count}} pedidos · página {{page}} de {{total}}",
     "previous": "Anterior",
     "next": "Siguiente",
-    "stopType": "Tipo de parada"
+    "stopType": "Tipo de parada",
+    "classify": "Clasificar",
+    "classifying": "Clasificando…",
+    "classified": "Pedido reclasificado correctamente.",
+    "classifyTitle": "Clasificar pedido #{{id}}",
+    "classifyError": "No se pudo reclasificar el pedido.",
+    "classifyForbidden": "Solo el coordinador que creó el pedido puede reclasificarlo.",
+    "classifyConflict": "El pedido ya no está pendiente o hay un pedido duplicado.",
+    "classifyNotFound": "Pedido o parada no encontrados.",
+    "cancel": "Cancelar",
+    "fields": {
+      "priorityKeep": "Mantener prioridad actual",
+      "deliveryTypeKeep": "Mantener tipo actual",
+      "stopSelect": "Seleccionar parada existente",
+      "stopSelectPlaceholder": "Selecciona una parada"
+    }
   },
   "stops": {
     "eyebrow": "Operación",

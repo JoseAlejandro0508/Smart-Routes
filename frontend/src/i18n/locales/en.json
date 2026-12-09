@@ -350,12 +350,28 @@
       "type": "Type",
       "priority": "Priority",
       "status": "Status",
-      "deadline": "Deadline"
+      "deadline": "Deadline",
+      "actions": "Actions"
     },
     "summary": "{{count}} orders · page {{page}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
-    "stopType": "Stop type"
+    "stopType": "Stop type",
+    "classify": "Classify",
+    "classifying": "Classifying…",
+    "classified": "Order reclassified successfully.",
+    "classifyTitle": "Classify order #{{id}}",
+    "classifyError": "Could not reclassify the order.",
+    "classifyForbidden": "Only the coordinator who created the order can reclassify it.",
+    "classifyConflict": "The order is no longer pending or there is a duplicate order.",
+    "classifyNotFound": "Order or stop not found.",
+    "cancel": "Cancel",
+    "fields": {
+      "priorityKeep": "Keep current priority",
+      "deliveryTypeKeep": "Keep current delivery type",
+      "stopSelect": "Select existing stop",
+      "stopSelectPlaceholder": "Select a stop"
+    }
   },
   "stops": {
     "eyebrow": "Operations",

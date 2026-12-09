@@ -61,7 +61,7 @@ export function ReportesPage() {
     if (zone) result = result.filter((r) => String(r['Zona'] ?? r['zona'] ?? '').toLowerCase().includes(zone))
     if (priority) result = result.filter((r) => String(r['Prioridad'] ?? r['prioridad'] ?? '').toLowerCase().includes(priority))
     if (center) result = result.filter((r) => String(r['Centro'] ?? r['centro'] ?? '').toLowerCase().includes(center))
-    if (reportId === 'priority-correlation') result = result.slice(0, 10)
+    // Todos los datos del backend se muestran; sin corte artificial en el frontend.
     return result
   }, [rows, filters, reportId])
 
