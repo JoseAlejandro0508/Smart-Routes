@@ -163,7 +163,7 @@ public class ExternalAuth : IEndpointGroup
             }
 
             var roles = await users.GetRolesAsync(user);
-            var pair = tokens.CreateTokens(user, roles);
+            var pair = await tokens.CreateTokensAsync(user, roles);
 
             return TypedResults.Redirect(QueryHelpers.AddQueryString(returnUrl, new Dictionary<string, string?>
             {

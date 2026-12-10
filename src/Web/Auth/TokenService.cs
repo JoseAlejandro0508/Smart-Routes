@@ -22,11 +22,17 @@ public sealed class TokenService
         _refreshTokens = refreshTokens;
     }
 
-    /// <summary>Emite un token de acceso y un token de refresco para el usuario.</summary>
-    public TokenPair CreateTokens(ApplicationUser user, IEnumerable<string> roles)
+    /// <summary>Emite un token de acceso y un token de refresco persistente para el usuario.</summary>
+    public async Task<TokenPair> CreateTokensAsync(
+        ApplicationUser user,
+        IEnumerable<string> roles,
+        CancellationToken cancellationToken = default)
     {
         var accessToken = CreateAccessToken(user, roles, TimeSpan.FromMinutes(_options.AccessTokenMinutes));
-        var refreshToken = _refreshTokens.Create(user.Id, TimeSpan.FromDays(_options.RefreshTokenDays));
+        var refreshToken = await _refreshTokens.CreateAsync(
+            user.Id,
+            TimeSpan.FromDays(_options.RefreshTokenDays),
+            cancellationToken);
         return new TokenPair(accessToken, refreshToken, (int)TimeSpan.FromMinutes(_options.AccessTokenMinutes).TotalSeconds);
     }
 

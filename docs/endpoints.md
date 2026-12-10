@@ -120,7 +120,7 @@ No se ejecutaron pruebas de integración contra una instancia viva. Los códigos
 | `403` | Autenticado sin rol o permiso |
 | `404` | Recurso inexistente |
 | `409` | Conflicto con el estado actual |
-| `429` | **No implementado** |
+| `429` | Límite de peticiones superado (endpoints de credenciales) |
 | `500` | Error no controlado |
 
 ### 2.2 Paginación
@@ -262,9 +262,9 @@ No hay otros endpoints paginados en el cuerpo.
 
 | ID | Método | Ruta | Auth | Éxito | Errores |
 |---|---|---|---|---|---|
-| AUTH-01 | POST | `/api/auth/login` | Público | 200 | 401 |
-| AUTH-02 | POST | `/api/auth/2fa/verify` | Público | 200 | 401 |
-| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 204 | — |
+| AUTH-01 | POST | `/api/auth/login` | Público | 200 | 401, 429 |
+| AUTH-02 | POST | `/api/auth/2fa/verify` | Público | 200 | 401, 429 |
+| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 204 | 429 |
 | AUTH-04 | POST | `/api/auth/refresh` | Público | 200 | 401 |
 | AUTH-05 | GET | `/api/auth/me` | Bearer | 200 | 401 |
 | AUTH-06 | POST | `/api/auth/logout` | Bearer | 204 | 401 |
@@ -307,7 +307,7 @@ No hay otros endpoints paginados en el cuerpo.
 | AUTH-01 | `{ "email": "string", "password": "string" }` |
 | AUTH-02 | `{ "challengeToken": "string", "code": "string" }` |
 | AUTH-03 | El backend no lee el body; puede omitirse |
-| AUTH-04 | `{ "refreshToken": "string" }` |
+| AUTH-04 | `{ "refreshToken": "string" }` opcional si se envía la cookie `refreshToken` |
 | AUTH-06 | `{ "refreshToken": "string" }` opcional |
 | AUTH-07 | `{ "currentPassword": "string", "newPassword": "string" }` |
 | AUTH-08 | `{ "name": "string", "email": "string", "password": "string" }` |
@@ -318,13 +318,14 @@ No hay otros endpoints paginados en el cuerpo.
 
 - `AUTH-01`: el usuario debe estar activo. Si tiene 2FA, responde `TwoFactorChallenge`; si no, responde `TokenPair`.
 - `AUTH-03`: no reenvía nada; el autenticador TOTP no lo necesita.
-- `AUTH-04`: el refresh es de un solo uso; el anterior queda revocado.
-- `AUTH-06`: con `refreshToken` revoca ese token; sin body, revoca todos los del usuario.
-- `AUTH-07`: revoca todos los refresh tokens. El access token actual sigue válido hasta expirar.
+- `AUTH-04`: el refresh es de un solo uso; el anterior queda revocado. Acepta el token del cuerpo o la cookie `refreshToken` (`httpOnly`, `Path=/api/auth`).
+- `AUTH-06`: con `refreshToken` (cuerpo o cookie) revoca ese token; sin token, revoca todos los del usuario. Borra la cookie.
+- `AUTH-07`: revoca todos los refresh tokens y borra la cookie. El access token actual sigue válido hasta expirar.
 - `AUTH-08`: asigna automáticamente `LogisticsCoordinator`; no envía correo de confirmación.
 - `AUTH-09`: responde `204` para correo inexistente y en producción. En Development devuelve `200` con `{ email, token }` si el usuario existe.
 - `AUTH-10`: el token de recuperación dura 15 minutos y es de un solo uso.
-- **Limitaciones:** no hay `429`, bloqueo por intentos fallidos ni cookie `httpOnly`. Los refresh tokens viven en memoria y se pierden al reiniciar el backend.
+- `AUTH-01`/`02`/`03`/`09`/`10`: limitados por IP (5 intentos de login y 20 de 2FA/recuperación por minuto); al superarse responden `429`.
+- Los refresh tokens se guardan (hasheados) en la tabla `RefreshTokens`: la sesión sobrevive a reinicios y se revoca de inmediato en logout o cambio de contraseña. Detalle en `docs/seguridad-auth.md`.
 
 ---
 
@@ -1293,7 +1294,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |
 | R-11 | Media | ~~Repartidores sin centros asignados en la lista~~ **Resuelto** | `ManageRoles.cs` | `DeliveryPersonDto` expone `distributionCenterIds` (2026-12-09) |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
-| R-13 | Media | Refresh en memoria, sin cookie `httpOnly`, sin `429` | `RefreshTokenStore.cs`, `DependencyInjection.cs` | Decidir estrategia de seguridad |
+| R-13 | Media | ~~Refresh en memoria, sin cookie `httpOnly`, sin `429`~~ **Resuelto** | `RefreshTokenStore.cs`, `Auth.cs`, `AuthRateLimiting.cs` | Refresh persistido y hasheado en SQL Server con rotación y detección de reutilización; cookie `httpOnly`; rate limiting `429`; 2FA demo (2026-12-10). Ver `docs/seguridad-auth.md` |
 | R-14 | Baja | CORS abierto a cualquier origen | `Program.cs` | Restringir en producción |
 | R-15 | Baja | Filtro de rutas visible para cualquier rol y sin paginación | `Routes.cs` | Revisar alcance |
 | R-16 | Baja | Erratas de contrato | `balanceCritertiaId`, `logisticProgram`, `cordinator`, `speciality`, `logisticCoordiantorId` | Documentar o corregir |
@@ -1307,9 +1308,9 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
 5. ~~¿Se implementa la clasificación de pedidos?~~ Resuelto: implementada como `PATCH /api/Orders/{id}/classification`.
-6. ¿El refresh token pasará a cookie `httpOnly`?
-7. ¿Se implementarán `429` y bloqueo de cuenta?
-8. ¿Se habilitará 2FA para un usuario demo?
+6. ~~¿El refresh token pasará a cookie `httpOnly`?~~ Resuelto: se emite también como cookie `httpOnly` (`Path=/api/auth`), manteniendo el cuerpo para clientes sin cookies.
+7. ~~¿Se implementarán `429` y bloqueo de cuenta?~~ `429` implementado por IP en los endpoints de credenciales; el bloqueo de cuenta sigue pendiente.
+8. ~~¿Se habilitará 2FA para un usuario demo?~~ Resuelto: `sofia@demo.dev` arranca con 2FA y una clave de autenticador documentada.
 
 ---
 
@@ -1340,11 +1341,11 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 |---|---|---|---|
 | `carlos@demo.dev` | `Password123!` | `Administrator` | Administrador total |
 | `ana@demo.dev` | `Password123!` | `LogisticsCoordinator` | Coordinadora del Centro Habana |
-| `sofia@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisora de Centro Habana |
+| `sofia@demo.dev` | `Password123!` | `OperationsSupervisor` | Supervisora de Centro Habana; **2FA habilitado** (clave `JBSWY3DPEHPK3PXP`) |
 | `marco@demo.dev` | `Password123!` | `DeliveryPerson` | Repartidor de Flota Centro |
 | `administrator@localhost` | `Administrator1!` | `Administrator` | Usuario de plantilla |
 
-**No hay 2FA habilitado en los usuarios demo.** El flujo existe en el frontend, pero no se puede probar con el seed actual sin habilitarlo en Identity.
+`sofia@demo.dev` tiene el segundo factor activado para probar el flujo 2FA: el login devuelve `requiresTwoFactor` + `challengeToken` y hay que enviar un código TOTP de 6 dígitos. La clave del autenticador es `JBSWY3DPEHPK3PXP` (se introduce a mano en cualquier app de autenticación, o se genera el código con `oathtool --totp -b JBSWY3DPEHPK3PXP`). El resto de usuarios demo entra sin segundo factor.
 
 ### 18.2 Datos demo
 

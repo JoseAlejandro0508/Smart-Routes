@@ -101,7 +101,7 @@ El backend crea usuarios de demostración al arrancar en Development. La lista c
 
 Contraseña común: `Password!`.
 
-> Limitaciones actuales: los usuarios demo no tienen FA habilitado por defecto. El bloqueo por fuerza bruta () y la cookie `httpOnly` para el refresh token no están implementados en el backend; el token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
+> Limitaciones actuales: `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor. El backend ya implementa el rate limiting (429) y la cookie `httpOnly` para el refresh token; el frontend sigue guardándolo en `localStorage` hasta adoptarla. El token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
 
   Arquitectura de autenticación
 
@@ -232,9 +232,9 @@ Los pendientes de backend y las decisiones abiertas están en [`Tasks_Folder/tas
 - Mensajería de red fiel: la ausencia de respuesta (sin conexión o servidor no disponible) se comunica con un mensaje específico, distinto de los errores xx.
 - Contención de fallos de render: un ErrorBoundary global captura errores de renderizado y presenta una pantalla de recuperación.
 
-> Riesgos pendientes: el refresh token se guarda en `localStorage` (no en cookie `httpOnly`), no hay rate limiting real () y CORS está abierto. Ver hallazgos R- y R- en [`docs/endpoints.md`](../docs/endpoints.md-hallazgos-de-integración).
+> Riesgos pendientes: el frontend sigue guardando el refresh token en `localStorage` (el backend ya soporta la cookie `httpOnly`) y no hay bloqueo de cuenta por fuerza bruta. CORS quedó restringido a los orígenes configurados. Ver hallazgos R-13 y R-14 en [`docs/endpoints.md`](../docs/endpoints.md#16-hallazgos-de-integración).
 
-  Decisión temporal de frontend: conservar el refresh token en `localStorage` hasta que el backend soporte cookie `httpOnly`; este almacenamiento mantiene un riesgo ante XSS y no se considera el estado final de seguridad.
+  Decisión temporal de frontend: el backend ya emite la cookie `httpOnly`; queda adoptarla con `withCredentials` y dejar de guardar el token en `localStorage`; mientras tanto se mantiene el riesgo ante XSS y no se considera el estado final de seguridad.
 
   Estado del proyecto
 

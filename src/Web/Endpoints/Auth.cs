@@ -13,20 +13,22 @@ public class Auth : IEndpointGroup
 
     public static void Map(RouteGroupBuilder groupBuilder)
     {
-        groupBuilder.MapPost(Login, "login");
-        groupBuilder.MapPost(VerifyTwoFactor, "2fa/verify");
-        groupBuilder.MapPost(ResendTwoFactor, "2fa/resend");
+        // Credential endpoints are rate limited (R-13): the limiter answers 429 when the limit is hit.
+        groupBuilder.MapPost(Login, "login").RequireRateLimiting(AuthRateLimiting.LoginPolicy);
+        groupBuilder.MapPost(VerifyTwoFactor, "2fa/verify").RequireRateLimiting(AuthRateLimiting.AuthPolicy);
+        groupBuilder.MapPost(ResendTwoFactor, "2fa/resend").RequireRateLimiting(AuthRateLimiting.AuthPolicy);
         groupBuilder.MapPost(Refresh, "refresh");
         groupBuilder.MapGet(Me, "me").RequireAuthorization();
         groupBuilder.MapPost(Logout, "logout").RequireAuthorization();
         groupBuilder.MapPost(ChangePassword, "change-password").RequireAuthorization();
         groupBuilder.MapPost(Register, "register");
-        groupBuilder.MapPost(ForgotPassword, "forgot");
-        groupBuilder.MapPost(ResetPassword, "reset");
+        groupBuilder.MapPost(ForgotPassword, "forgot").RequireRateLimiting(AuthRateLimiting.AuthPolicy);
+        groupBuilder.MapPost(ResetPassword, "reset").RequireRateLimiting(AuthRateLimiting.AuthPolicy);
     }
 
     /// <summary>Valida credenciales y emite tokens, o un desafío de segundo factor.</summary>
     public static async Task<IResult> Login(
+        HttpContext httpContext,
         UserManager<ApplicationUser> users,
         TokenService tokens,
         LoginRequest request)
@@ -46,11 +48,12 @@ public class Auth : IEndpointGroup
             });
         }
 
-        return TypedResults.Ok(await IssueTokens(users, tokens, user));
+        return TypedResults.Ok(await IssueTokens(httpContext, users, tokens, user));
     }
 
     /// <summary>Completa el segundo factor con un código del autenticador.</summary>
     public static async Task<IResult> VerifyTwoFactor(
+        HttpContext httpContext,
         UserManager<ApplicationUser> users,
         TokenService tokens,
         VerifyTwoFactorRequest request)
@@ -70,22 +73,32 @@ public class Auth : IEndpointGroup
 
         var valid = await users.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider, request.Code);
         return valid
-            ? TypedResults.Ok(await IssueTokens(users, tokens, user))
+            ? TypedResults.Ok(await IssueTokens(httpContext, users, tokens, user))
             : TypedResults.Problem(title: "Código de verificación inválido", statusCode: StatusCodes.Status401Unauthorized);
     }
 
     /// <summary>El segundo factor por autenticador no necesita reenvío; se conserva el contrato.</summary>
     public static IResult ResendTwoFactor() => TypedResults.NoContent();
 
-    /// <summary>Canjea un token de refresco y rota ambos tokens.</summary>
+    /// <summary>Canjea un token de refresco (cuerpo o cookie httpOnly) y rota ambos tokens.</summary>
     public static async Task<IResult> Refresh(
+        HttpContext httpContext,
         UserManager<ApplicationUser> users,
         RefreshTokenStore refreshTokens,
         TokenService tokens,
-        RefreshRequest request)
+        RefreshRequest? request)
     {
-        if (!refreshTokens.TryRedeem(request.RefreshToken, out var userId))
+        // The browser sends the httpOnly cookie; non-browser clients can still send the body.
+        var token = request?.RefreshToken ?? RefreshCookie.Read(httpContext);
+        if (string.IsNullOrWhiteSpace(token))
         {
+            return TypedResults.Unauthorized();
+        }
+
+        var userId = await refreshTokens.RedeemAsync(token);
+        if (userId is null)
+        {
+            RefreshCookie.Clear(httpContext);
             return TypedResults.Unauthorized();
         }
 
@@ -95,7 +108,7 @@ public class Auth : IEndpointGroup
             return TypedResults.Unauthorized();
         }
 
-        return TypedResults.Ok(await IssueTokens(users, tokens, user));
+        return TypedResults.Ok(await IssueTokens(httpContext, users, tokens, user));
     }
 
     /// <summary>Devuelve el usuario autenticado y su rol principal.</summary>
@@ -123,24 +136,27 @@ public class Auth : IEndpointGroup
             roles.FirstOrDefault() ?? string.Empty));
     }
 
-    /// <summary>Revoca el token de refresco indicado, o todos los del usuario.</summary>
+    /// <summary>Revoca el token de refresco indicado (cuerpo o cookie), o todos los del usuario.</summary>
     public static async Task<IResult> Logout(
         HttpContext httpContext,
         RefreshTokenStore refreshTokens,
         LogoutRequest? request)
     {
-        if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
+        var token = request?.RefreshToken ?? RefreshCookie.Read(httpContext);
+        if (!string.IsNullOrWhiteSpace(token))
         {
-            refreshTokens.Revoke(request.RefreshToken);
-            return TypedResults.NoContent();
+            await refreshTokens.RevokeAsync(token);
+        }
+        else
+        {
+            var userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is not null)
+            {
+                await refreshTokens.RevokeAllAsync(userId);
+            }
         }
 
-        var userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is not null)
-        {
-            refreshTokens.RevokeAll(userId);
-        }
-
+        RefreshCookie.Clear(httpContext);
         return TypedResults.NoContent();
     }
 
@@ -167,7 +183,8 @@ public class Auth : IEndpointGroup
                 statusCode: StatusCodes.Status400BadRequest);
         }
 
-        refreshTokens.RevokeAll(user.Id);
+        await refreshTokens.RevokeAllAsync(user.Id);
+        RefreshCookie.Clear(httpContext);
         return TypedResults.NoContent();
     }
 
@@ -254,12 +271,19 @@ public class Auth : IEndpointGroup
     }
 
     private static async Task<object> IssueTokens(
+        HttpContext httpContext,
         UserManager<ApplicationUser> users,
         TokenService tokens,
         ApplicationUser user)
     {
         var roles = await users.GetRolesAsync(user);
-        var pair = tokens.CreateTokens(user, roles);
+        var pair = await tokens.CreateTokensAsync(user, roles);
+
+        // The refresh token also travels in an httpOnly cookie (R-13); the body keeps it for
+        // clients that cannot use cookies (the current frontend can switch to the cookie).
+        var jwt = httpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<JwtOptions>>().Value;
+        RefreshCookie.Append(httpContext, pair.RefreshToken, jwt);
+
         return new
         {
             accessToken = pair.AccessToken,

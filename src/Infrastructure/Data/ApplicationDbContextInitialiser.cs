@@ -30,14 +30,16 @@ public class ApplicationDbContextInitialiser
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly IUserStore<ApplicationUser> _userStore;
     private readonly TimeProvider _timeProvider;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, TimeProvider timeProvider)
+    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IUserStore<ApplicationUser> userStore, TimeProvider timeProvider)
     {
         _logger = logger;
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _userStore = userStore;
         _timeProvider = timeProvider;
     }
 
@@ -133,6 +135,10 @@ public class ApplicationDbContextInitialiser
         var carlos = await EnsureUserAsync("Carlos", "Demo", "carlos@demo.dev", "Password123!", Roles.Administrator);
         var sofia = await EnsureUserAsync("Sofía", "Demo", "sofia@demo.dev", "Password123!", Roles.OperationsSupervisor);
         var marco = await EnsureUserAsync("Marco", "Demo", "marco@demo.dev", "Password123!", Roles.DeliveryPerson);
+
+        // 2FA demo (R-13): Sofía has an authenticator with a fixed, documented key, so a demo can
+        // generate its TOTP code with any authenticator app (see the README).
+        await EnableTwoFactorAsync(sofia);
 
         if (!_context.Administrators.Any(profile => profile.Id == carlos.Id))
         {
@@ -319,6 +325,30 @@ public class ApplicationDbContextInitialiser
 
         var users = new SampleUsers(ana.Id, pedro.Id, sofia.Id, raul.Id, marco.Id, laura.Id, diego.Id, elena.Id);
         await new SampleDataSeeder(_context, users, _timeProvider.GetUtcNow()).SeedAsync();
+    }
+
+    /// <summary>Authenticator key of the 2FA demo user; it is documented in the README.</summary>
+    public const string DemoAuthenticatorKey = "JBSWY3DPEHPK3PXP";
+
+    /// <summary>
+    /// Turns on the second factor of a demo user with a fixed key, so the TOTP code can be
+    /// generated in a demo without scanning a QR code.
+    /// </summary>
+    private async Task EnableTwoFactorAsync(ApplicationUser user)
+    {
+        if (await _userManager.GetTwoFactorEnabledAsync(user))
+        {
+            return;
+        }
+
+        // The store API is the one the authenticator provider reads, so the key is stored where
+        // UserManager.GetAuthenticatorKeyAsync looks for it.
+        if (_userStore is IUserAuthenticatorKeyStore<ApplicationUser> authenticatorKeys)
+        {
+            await authenticatorKeys.SetAuthenticatorKeyAsync(user, DemoAuthenticatorKey, CancellationToken.None);
+        }
+
+        await _userManager.SetTwoFactorEnabledAsync(user, true);
     }
 
     private async Task<ApplicationUser> EnsureUserAsync(string firstName, string lastName, string email, string password, string role)

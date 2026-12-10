@@ -44,10 +44,13 @@ public static class DependencyInjection
 
         builder.Services.AddCors();
 
+        // R-13: rate limiting of the credential endpoints (429) and refresh tokens in the database.
+        builder.Services.AddAuthRateLimiting(builder.Configuration);
+
         // JWT: el frontend guarda access/refresh tokens y los envía como Bearer.
         builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
         builder.Services.Configure<OAuthOptions>(builder.Configuration.GetSection(OAuthOptions.SectionName));
-        builder.Services.AddSingleton<RefreshTokenStore>();
+        builder.Services.AddScoped<RefreshTokenStore>();
         builder.Services.AddSingleton<PasswordResetTokenStore>();
         builder.Services.AddSingleton<OAuthStateStore>();
         builder.Services.AddHttpClient();

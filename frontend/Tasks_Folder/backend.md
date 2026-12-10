@@ -31,7 +31,7 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 | R-09 | Reporte por centro sin alcance por coordinador; `totalStops` cuenta pedidos | Media | 5 |
 | R-10 | `resolverCoordinatorName` es placeholder `"Coordinador"`; `InProgress` no se asigna | Media | 18 |
 | R-11 | ~~Repartidores sin `distributionCenterIds` en la lista~~ **Resuelto (2026-12-09)** | Media | — |
-| R-13 | Refresh en memoria, sin cookie `httpOnly`, sin `429` | Media | 25 |
+| R-13 | ~~Refresh en memoria, sin cookie `httpOnly`, sin `429`~~ **Resuelto (2026-12-10)** | Media | 25 |
 | R-18 | Navegación muestra acciones que terminan en `403` | Baja | 12 |
 
 ---
@@ -178,14 +178,22 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 **Solución:** el DTO expone `DistributionCenterIds` (los IDs de los centros asignados). Los nombres de centros siguen sin incluirse.  
 **Tareas frontend afectadas:** ninguna crítica, pero limita la UI de administración.
 
-### 3.9 R-13 — Seguridad: refresh, cookie `httpOnly`, `429`
+### 3.9 R-13 — Seguridad: refresh, cookie `httpOnly`, `429` ✅ RESUELTO (2026-12-10)
 
 **Problemas:**
-1. Los refresh tokens viven en memoria (`RefreshTokenStore` en memoria) y se pierden al reiniciar el backend.
-2. No hay cookie `httpOnly` para el refresh token; viaja en `localStorage` desde el frontend.
-3. No hay rate limiting (`429`) ni bloqueo por intentos fallidos de login.  
+1. Los refresh tokens vivían en memoria (`RefreshTokenStore` en memoria) y se perdían al reiniciar el backend.
+2. No había cookie `httpOnly` para el refresh token; viaja en `localStorage` desde el frontend.
+3. No había rate limiting (`429`) ni bloqueo por intentos fallidos de login.  
+
 **Tareas frontend afectadas:** 25 (almacenamiento del refresh token).  
-**Acción:** decidir estrategia: cookie `httpOnly` + `withCredentials` en el frontend, o documentar el riesgo de `localStorage`. Implementar `429` y bloqueo de cuenta si está en alcance de seguridad.
+
+**Solución aplicada (backend):**
+- Refresh tokens persistidos en SQL Server (tabla `RefreshTokens`, solo el hash SHA-256), con rotación, detección de reutilización, revocación por logout/cambio de contraseña y limpieza de caducados.
+- Cookie `refreshToken` `httpOnly` (`Path=/api/auth`) emitida en login, 2FA y refresh; `AUTH-04` y `AUTH-06` la aceptan como alternativa al cuerpo. CORS con credenciales limitado a orígenes configurados.
+- Rate limiting por IP: 5 intentos/minuto de login y 20/minuto en 2FA y recuperación, con `429` en `ProblemDetails`.
+- 2FA habilitado para `sofia@demo.dev` con clave de autenticador documentada.
+
+**Pendiente en frontend:** adoptar la cookie con `withCredentials` y dejar de guardar el refresh token en `localStorage` (tarea 25). El bloqueo de cuenta por intentos fallidos queda fuera de alcance. Ver `docs/seguridad-auth.md`.
 
 ---
 
