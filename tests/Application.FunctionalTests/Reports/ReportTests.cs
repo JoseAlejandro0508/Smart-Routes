@@ -87,6 +87,8 @@ public class ReportTests : TestBase
 
         var center = new DistributionCenter { Name = "Centro Reportes", LogisticsProgram = "Urbano" };
         center.CoveredZones.Add(new CenterZone { ZoneId = zone.Id });
+        // An approval assigns the delivery person for the day, so they must work in the center.
+        center.AssignedDeliveryPersons.Add(new DeliveryPersonCenter { DeliveryPersonId = profiles.DriverId });
         await TestApp.AddAsync(center);
 
         var stop = new Stop { Address = "Calle 23 #456", ZoneId = zone.Id };

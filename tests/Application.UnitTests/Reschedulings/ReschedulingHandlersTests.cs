@@ -9,6 +9,7 @@ using Smart_Routes.Application.Reschedulings;
 using Smart_Routes.Application.Reschedulings.Commands.CreateRescheduling;
 using Smart_Routes.Application.Reschedulings.Commands.ResolveRescheduling;
 using Smart_Routes.Application.Reschedulings.Queries.GetReschedulings;
+using Smart_Routes.Application.UnitTests.Common;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
@@ -183,11 +184,11 @@ public class ReschedulingHandlersTests
         new() { RouteId = MarcoRoute, OrderId = FirstOrder, Reason = "Calle cerrada", ResolverCoordinatorId = Ana };
 
     private Task<ReschedulingDto> Create(CreateReschedulingCommand command, ApplicationDbContext? context = null) =>
-        new CreateReschedulingCommandHandler(context ?? _context, UserWith(Marco, Roles.DeliveryPerson), _identity, _clock)
+        new CreateReschedulingCommandHandler(context ?? _context, UserWith(Marco, Roles.DeliveryPerson), _identity, new ImmediateTransactionRunner(), new NoOpRowLock(), _clock)
             .Handle(command, CancellationToken.None);
 
     private Task<ReschedulingDto> Resolve(int id, ManualResolution result, string coordinatorId = Ana) =>
-        new ResolveReschedulingCommandHandler(_context, UserWith(coordinatorId, Roles.LogisticsCoordinator), _identity, _clock)
+        new ResolveReschedulingCommandHandler(_context, UserWith(coordinatorId, Roles.LogisticsCoordinator), _identity, new ImmediateTransactionRunner(), new NoOpRowLock(), _clock)
             .Handle(new ResolveReschedulingCommand { Id = id, ManualResult = result }, CancellationToken.None);
 
     private Task<OrderStatus> OrderStatus() =>

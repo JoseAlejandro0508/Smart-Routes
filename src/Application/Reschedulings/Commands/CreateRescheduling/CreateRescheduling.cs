@@ -34,6 +34,8 @@ public class CreateReschedulingCommandHandler : IRequestHandler<CreateRescheduli
     private readonly IApplicationDbContext _context;
     private readonly IUser _user;
     private readonly IIdentityService _identityService;
+    private readonly ITransactionRunner _transactions;
+    private readonly IRowLock _rowLock;
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Creates the handler.</summary>
@@ -41,88 +43,108 @@ public class CreateReschedulingCommandHandler : IRequestHandler<CreateRescheduli
         IApplicationDbContext context,
         IUser user,
         IIdentityService identityService,
+        ITransactionRunner transactions,
+        IRowLock rowLock,
         TimeProvider timeProvider)
     {
         _context = context;
         _user = user;
         _identityService = identityService;
+        _transactions = transactions;
+        _rowLock = rowLock;
         _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
     public async Task<ReschedulingDto> Handle(CreateReschedulingCommand request, CancellationToken cancellationToken)
     {
-        var route = await _context.Routes
-            .AsNoTracking()
-            .Include(r => r.Reviews)
-            .FirstOrDefaultAsync(r => r.Id == request.RouteId, cancellationToken)
-            ?? throw new NotFoundException(request.RouteId.ToString(), nameof(Route));
-
-        if (route.DeliveryPersonId != _user.Id)
+        return await _transactions.ExecuteAsync(async ct =>
         {
-            throw new ForbiddenAccessException();
-        }
+            // Lock targets first; every decision is taken with the rows locked. Documented order:
+            // route, then order.
+            var exists = await _context.RouteOrders.AsNoTracking().AnyAsync(
+                ro => ro.RouteId == request.RouteId && ro.OrderId == request.OrderId,
+                ct);
+            if (!exists)
+            {
+                throw new NotFoundException(request.OrderId.ToString(), nameof(Order));
+            }
 
-        var routeOrder = await _context.RouteOrders
-            .AsNoTracking()
-            .Include(ro => ro.Order)
-            .Include(ro => ro.DeliveryRecord)
-            .Include(ro => ro.Rescheduling)
-            .FirstOrDefaultAsync(ro => ro.RouteId == request.RouteId && ro.OrderId == request.OrderId, cancellationToken)
-            ?? throw new NotFoundException(request.OrderId.ToString(), nameof(Order));
+            await _rowLock.LockRoutesAsync([request.RouteId], ct);
+            await _rowLock.LockOrdersAsync([request.OrderId], ct);
 
-        if (routeOrder.Rescheduling is not null)
-        {
-            throw AlreadyRequested();
-        }
+            var route = await _context.Routes
+                .AsNoTracking()
+                .Include(r => r.Reviews)
+                .FirstOrDefaultAsync(r => r.Id == request.RouteId, ct)
+                ?? throw new NotFoundException(request.RouteId.ToString(), nameof(Route));
 
-        if (RouteStatusRules.From(route.Reviews) != RouteStatus.Approved)
-        {
-            throw Invalid(nameof(request.RouteId), "Solo se pueden reprogramar pedidos de rutas aprobadas.");
-        }
+            if (route.DeliveryPersonId != _user.Id)
+            {
+                throw new ForbiddenAccessException();
+            }
 
-        if (routeOrder.DeliveryRecord?.Result == DeliveryResult.Successful)
-        {
-            throw Invalid(nameof(request.OrderId), "El pedido ya fue entregado.");
-        }
+            var routeOrder = await _context.RouteOrders
+                .AsNoTracking()
+                .Include(ro => ro.Order)
+                .Include(ro => ro.DeliveryRecord)
+                .Include(ro => ro.Rescheduling)
+                .FirstOrDefaultAsync(ro => ro.RouteId == request.RouteId && ro.OrderId == request.OrderId, ct)
+                ?? throw new NotFoundException(request.OrderId.ToString(), nameof(Order));
 
-        var authorized = await _context.CoordinatorCenters.AnyAsync(
-            cc => cc.CoordinatorId == request.ResolverCoordinatorId && cc.DistributionCenterId == route.DistributionCenterId,
-            cancellationToken);
-        if (!authorized)
-        {
-            throw Invalid(nameof(request.ResolverCoordinatorId), "El coordinador no está autorizado en el centro de la ruta.");
-        }
-
-        var rescheduling = new Rescheduling
-        {
-            RouteId = request.RouteId,
-            OrderId = request.OrderId,
-            Reason = request.Reason.Trim(),
-            RequestDate = _timeProvider.GetUtcNow(),
-            Status = ReschedulingStatus.Pending,
-            ResolverCoordinatorId = request.ResolverCoordinatorId
-        };
-        _context.Reschedulings.Add(rescheduling);
-
-        try
-        {
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            // Two requests at the same time: the unique index rejects the second one.
-            if (await _context.Reschedulings.AsNoTracking().AnyAsync(
-                    r => r.RouteId == request.RouteId && r.OrderId == request.OrderId, cancellationToken))
+            if (routeOrder.Rescheduling is not null)
             {
                 throw AlreadyRequested();
             }
 
-            throw;
-        }
+            if (RouteStatusRules.From(route.Reviews) != RouteStatus.Approved)
+            {
+                throw Invalid(nameof(request.RouteId), "Solo se pueden reprogramar pedidos de rutas aprobadas.");
+            }
 
-        var names = await _identityService.GetFullNamesAsync([rescheduling.ResolverCoordinatorId], cancellationToken);
-        return ReschedulingDto.From(rescheduling, routeOrder.Order, names);
+            if (routeOrder.DeliveryRecord?.Result == DeliveryResult.Successful)
+            {
+                throw Invalid(nameof(request.OrderId), "El pedido ya fue entregado.");
+            }
+
+            var authorized = await _context.CoordinatorCenters.AnyAsync(
+                cc => cc.CoordinatorId == request.ResolverCoordinatorId && cc.DistributionCenterId == route.DistributionCenterId,
+                ct);
+            if (!authorized)
+            {
+                throw Invalid(nameof(request.ResolverCoordinatorId), "El coordinador no está autorizado en el centro de la ruta.");
+            }
+
+            var rescheduling = new Rescheduling
+            {
+                RouteId = request.RouteId,
+                OrderId = request.OrderId,
+                Reason = request.Reason.Trim(),
+                RequestDate = _timeProvider.GetUtcNow(),
+                Status = ReschedulingStatus.Pending,
+                ResolverCoordinatorId = request.ResolverCoordinatorId
+            };
+            _context.Reschedulings.Add(rescheduling);
+
+            try
+            {
+                await _context.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException)
+            {
+                // Belt and braces: a direct SQL insert can still race with the unique index.
+                if (await _context.Reschedulings.AsNoTracking().AnyAsync(
+                        r => r.RouteId == request.RouteId && r.OrderId == request.OrderId, ct))
+                {
+                    throw AlreadyRequested();
+                }
+
+                throw;
+            }
+
+            var names = await _identityService.GetFullNamesAsync([rescheduling.ResolverCoordinatorId], ct);
+            return ReschedulingDto.From(rescheduling, routeOrder.Order, names);
+        }, cancellationToken);
     }
 
     private static ConflictException AlreadyRequested() =>

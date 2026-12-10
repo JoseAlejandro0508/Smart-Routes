@@ -39,6 +39,11 @@ public static class DependencyInjection
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
         builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
+        // Concurrency control for the multi-table rules (issues #9, #11, #14-#18): one transaction
+        // per use case and row locks taken in ascending primary-key order.
+        builder.Services.AddScoped<ITransactionRunner, TransactionRunner>();
+        builder.Services.AddScoped<IRowLock, PessimisticRowLock>();
+
         // Transient operational state (issue #19): Redis behind the port when a connection string
         // is configured (Aspire provides it), in-memory otherwise so the app runs without Redis.
         var operationalStateOptions = builder.Configuration

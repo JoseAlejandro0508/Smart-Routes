@@ -34,6 +34,8 @@ public class ResolveReschedulingCommandHandler : IRequestHandler<ResolveReschedu
     private readonly IApplicationDbContext _context;
     private readonly IUser _user;
     private readonly IIdentityService _identityService;
+    private readonly ITransactionRunner _transactions;
+    private readonly IRowLock _rowLock;
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Creates the handler.</summary>
@@ -41,51 +43,71 @@ public class ResolveReschedulingCommandHandler : IRequestHandler<ResolveReschedu
         IApplicationDbContext context,
         IUser user,
         IIdentityService identityService,
+        ITransactionRunner transactions,
+        IRowLock rowLock,
         TimeProvider timeProvider)
     {
         _context = context;
         _user = user;
         _identityService = identityService;
+        _transactions = transactions;
+        _rowLock = rowLock;
         _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
     public async Task<ReschedulingDto> Handle(ResolveReschedulingCommand request, CancellationToken cancellationToken)
     {
-        var rescheduling = await _context.Reschedulings
-            .Include(r => r.RouteOrder).ThenInclude(ro => ro.Order)
-            .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken)
-            ?? throw new NotFoundException(request.Id.ToString(), nameof(Rescheduling));
-
-        if (rescheduling.ResolverCoordinatorId != _user.Id)
+        return await _transactions.ExecuteAsync(async ct =>
         {
-            throw new ForbiddenAccessException();
-        }
+            // Lock targets are read first, then every decision is taken with the rows locked.
+            var target = await _context.Reschedulings
+                .AsNoTracking()
+                .Where(r => r.Id == request.Id)
+                .Select(r => new { r.RouteId, r.OrderId })
+                .FirstOrDefaultAsync(ct)
+                ?? throw new NotFoundException(request.Id.ToString(), nameof(Rescheduling));
 
-        if (rescheduling.Status == ReschedulingStatus.Resolved)
-        {
-            throw new ConflictException("La solicitud ya fue resuelta.");
-        }
+            // Documented lock order: route, order, rescheduling.
+            await _rowLock.LockRoutesAsync([target.RouteId], ct);
+            await _rowLock.LockOrdersAsync([target.OrderId], ct);
+            await _rowLock.LockReschedulingsAsync([request.Id], ct);
 
-        rescheduling.Status = ReschedulingStatus.Resolved;
-        rescheduling.ManualResult = request.ManualResult;
-        rescheduling.ResolutionDate = _timeProvider.GetUtcNow();
+            var rescheduling = await _context.Reschedulings
+                .Include(r => r.RouteOrder).ThenInclude(ro => ro.Order)
+                .FirstOrDefaultAsync(r => r.Id == request.Id, ct)
+                ?? throw new NotFoundException(request.Id.ToString(), nameof(Rescheduling));
 
-        // The order keeps its place in the old route, so its history is not lost. Once pending again,
-        // the route generator can include it in another route.
-        var order = rescheduling.RouteOrder.Order;
+            if (rescheduling.ResolverCoordinatorId != _user.Id)
+            {
+                throw new ForbiddenAccessException();
+            }
 
-        // If the approval of the route was revoked and it was rebuilt, the order may already be in the new one.
-        var alreadyInLaterRoute = await _context.RouteOrders.AnyAsync(
-            ro => ro.OrderId == rescheduling.OrderId && ro.RouteId > rescheduling.RouteId, cancellationToken);
-        if (!alreadyInLaterRoute)
-        {
-            order.Status = request.ManualResult == ManualResolution.ReturnedToWarehouse ? OrderStatus.Returned : OrderStatus.Pending;
-        }
+            if (rescheduling.Status == ReschedulingStatus.Resolved)
+            {
+                throw new ConflictException("La solicitud ya fue resuelta.");
+            }
 
-        await _context.SaveChangesAsync(cancellationToken);
+            rescheduling.Status = ReschedulingStatus.Resolved;
+            rescheduling.ManualResult = request.ManualResult;
+            rescheduling.ResolutionDate = _timeProvider.GetUtcNow();
 
-        var names = await _identityService.GetFullNamesAsync([rescheduling.ResolverCoordinatorId], cancellationToken);
-        return ReschedulingDto.From(rescheduling, order, names);
+            // The order keeps its place in the old route, so its history is not lost. Once pending again,
+            // the route generator can include it in another route.
+            var order = rescheduling.RouteOrder.Order;
+
+            // If the approval of the route was revoked and it was rebuilt, the order may already be in the new one.
+            var alreadyInLaterRoute = await _context.RouteOrders.AnyAsync(
+                ro => ro.OrderId == rescheduling.OrderId && ro.RouteId > rescheduling.RouteId, ct);
+            if (!alreadyInLaterRoute)
+            {
+                order.Status = request.ManualResult == ManualResolution.ReturnedToWarehouse ? OrderStatus.Returned : OrderStatus.Pending;
+            }
+
+            await _context.SaveChangesAsync(ct);
+
+            var names = await _identityService.GetFullNamesAsync([rescheduling.ResolverCoordinatorId], ct);
+            return ReschedulingDto.From(rescheduling, order, names);
+        }, cancellationToken);
     }
 }
