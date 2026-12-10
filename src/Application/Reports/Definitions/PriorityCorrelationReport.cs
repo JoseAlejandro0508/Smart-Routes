@@ -45,7 +45,7 @@ public class PriorityCorrelationReport : IReport
 
     /// <inheritdoc />
     public string Description =>
-        "Correlación de Spearman entre prioridad y entregas a tiempo por centro, los diez pedidos con mayor tasa de incumplimiento y cada repartidor con reprogramaciones frente al promedio de su flota.";
+        "Correlación de Spearman y τb de Kendall entre prioridad y entregas a tiempo por centro, los diez pedidos con mayor tasa de incumplimiento y cada repartidor con reprogramaciones frente al promedio de su flota. La correlación no implica causalidad.";
 
     /// <inheritdoc />
     public IReadOnlyList<string> Columns { get; } =
@@ -62,6 +62,7 @@ public class PriorityCorrelationReport : IReport
         "Tasa a tiempo (%)",
         "Promedio de la flota (%)",
         "Coeficiente de Spearman",
+        "Kendall τb",
         "Nota"
     ];
 
@@ -143,6 +144,7 @@ public class PriorityCorrelationReport : IReport
             "",
             "",
             "",
+            "",
             ""
         ]));
 
@@ -184,6 +186,7 @@ public class PriorityCorrelationReport : IReport
                 Math.Round(100m * person.Count(assignment => assignment.OnTime) / person.Count(), 1),
                 fleetRate,
                 "",
+                "",
                 ""
             ]));
         }
@@ -199,11 +202,7 @@ public class PriorityCorrelationReport : IReport
                 .ToList();
 
             var coefficient = SpearmanCorrelation.Calculate(points);
-            var note = coefficient is not null
-                ? ""
-                : points.Count < 2
-                    ? "Sin datos suficientes para correlacionar"
-                    : "Sin correlación (sin varianza)";
+            var tau = KendallCorrelation.Calculate(points);
 
             rows.Add([
                 center.Key,
@@ -218,11 +217,36 @@ public class PriorityCorrelationReport : IReport
                 "",
                 "",
                 coefficient.HasValue ? coefficient.Value : "",
-                note
+                tau.HasValue ? tau.Value : "",
+                SampleNote(points.Count, coefficient)
             ]);
         }
 
         return rows;
+    }
+
+    /// <summary>
+    /// Explains why a coefficient is missing or how much the sample can be trusted: with fewer than
+    /// five pairs the coefficient has no practical validity, and below thirty it is unstable.
+    /// Correlation never proves causation, so the report always says it.
+    /// </summary>
+    private static string SampleNote(int count, decimal? coefficient)
+    {
+        const string causality = "La correlación no implica causalidad";
+
+        if (coefficient is null)
+        {
+            return count < 2
+                ? "Sin datos suficientes para correlacionar"
+                : "Sin correlación (sin varianza)";
+        }
+
+        return count switch
+        {
+            < 5 => $"Muestra insuficiente (n<5): sin validez práctica; {causality}",
+            < 30 => $"Muestra pequeña (n<30): estimación inestable; {causality}",
+            _ => causality
+        };
     }
 
     /// <summary>Baja = 1, Media = 2, Urgente = 3, so the priority can be correlated as a number.</summary>

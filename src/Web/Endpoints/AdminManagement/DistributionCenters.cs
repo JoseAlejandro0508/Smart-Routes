@@ -26,26 +26,30 @@ public class DistributionCenterManagement : IEndpointGroup
 
     public static void Map(RouteGroupBuilder groupBuilder)
     {
-        groupBuilder.RequireAuthorization(new AuthorizeAttribute
+        var adminOnly = new AuthorizeAttribute { Roles = Roles.Administrator };
+
+        // The catalog is read-only for coordinators and supervisors: they need it to
+        // generate routes and filter orders. Mutations stay restricted to administrators.
+        var catalogReaders = new AuthorizeAttribute
         {
-            Roles = $"{Roles.Administrator}"
-        });
+            Roles = $"{Roles.Administrator},{Roles.LogisticsCoordinator},{Roles.OperationsSupervisor}"
+        };
 
-        groupBuilder.MapGet(GetAll, "get-all");
-        groupBuilder.MapGet(GetById, "{id:int}");
+        groupBuilder.MapGet(GetAll, "get-all").RequireAuthorization(catalogReaders);
+        groupBuilder.MapGet(GetById, "{id:int}").RequireAuthorization(catalogReaders);
 
-        groupBuilder.MapPost(CreateDistributionCenter, "create-distribution-center");
-        groupBuilder.MapPut(UpdateDistributionCenter, "{id:int}");
-        groupBuilder.MapDelete(DeleteDistributionCenter, "{id:int}");
+        groupBuilder.MapPost(CreateDistributionCenter, "create-distribution-center").RequireAuthorization(adminOnly);
+        groupBuilder.MapPut(UpdateDistributionCenter, "{id:int}").RequireAuthorization(adminOnly);
+        groupBuilder.MapDelete(DeleteDistributionCenter, "{id:int}").RequireAuthorization(adminOnly);
 
-        groupBuilder.MapPost(AddCoveredZone, "add-covered-zone");
-        groupBuilder.MapDelete(RemoveCoveredZones, "remove-covered-zones");
+        groupBuilder.MapPost(AddCoveredZone, "add-covered-zone").RequireAuthorization(adminOnly);
+        groupBuilder.MapDelete(RemoveCoveredZones, "remove-covered-zones").RequireAuthorization(adminOnly);
 
-        groupBuilder.MapPost(AddLogisticsCoordinators, "add-logistics-coordinators");
-        groupBuilder.MapDelete(RemoveLogisticsCoordinators, "remove-logistics-coordinators");
+        groupBuilder.MapPost(AddLogisticsCoordinators, "add-logistics-coordinators").RequireAuthorization(adminOnly);
+        groupBuilder.MapDelete(RemoveLogisticsCoordinators, "remove-logistics-coordinators").RequireAuthorization(adminOnly);
 
-        groupBuilder.MapPost(AddDeliveryPersons, "add-delivery-persons");
-        groupBuilder.MapDelete(RemoveDeliveryPersons, "remove-delivery-persons");
+        groupBuilder.MapPost(AddDeliveryPersons, "add-delivery-persons").RequireAuthorization(adminOnly);
+        groupBuilder.MapDelete(RemoveDeliveryPersons, "remove-delivery-persons").RequireAuthorization(adminOnly);
     }
 
     [EndpointSummary("Get all distribution centers")]

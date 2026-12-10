@@ -27,11 +27,11 @@ public class SpearmanCorrelationTests
     public void TiesUseAverageRanks()
     {
         // Hand calculation: x = 1, 1, 2, 3 has ranks 1.5, 1.5, 3, 4; y = 0, 50, 50, 100 has ranks
-        // 1, 2.5, 2.5, 4. The squared differences add up to 1.5, so the coefficient is
-        // 1 - (6 * 1.5) / (4 * 15) = 0.85.
+        // 1, 2.5, 2.5, 4. The shortcut formula would give 0.85, but it is only valid without ties:
+        // the Pearson correlation of the ranks is 3.75 / 4.5 = 0.83.
         var coefficient = SpearmanCorrelation.Calculate([(1m, 0m), (1m, 50m), (2m, 50m), (3m, 100m)]);
 
-        coefficient.ShouldBe(0.85m);
+        coefficient.ShouldBe(0.83m);
     }
 
     [Test]

@@ -29,7 +29,7 @@
 - CI de frontend con lint, test y build.
 - 137 pruebas pasando en 32 archivos.
 - MSW de runtime eliminado; la app arranca directo contra el backend real.
-- Dashboard y reportes sin endpoint de backend.
+- Dashboard y reportes conectados al backend real.
 - Contratos de pedidos alineados (array + cabeceras X-Total-Count).
 - Paradas responden 204 (tipos ajustados a `Promise<void>`).
 - Rutas: campo de revisión frontend alineado; estado de revisión depende del backend. Centros/zonas mantienen permisos/contrato pendientes.
@@ -41,10 +41,10 @@
 ## Decisiones registradas y pendientes
 
 - [x] MSW se conserva solo en tests.
-- [x] Dashboard/reportes muestran “Pendiente de backend” hasta que existan endpoints.
+- [x] Dashboard/reportes muestran “Pendiente de backend” hasta que existan endpoints. *(Superada: ambos endpoints ya están implementados.)*
 - [x] Pedidos solo para coordinador según la matriz de permisos documentada.
 - [x] Generación de rutas solo para coordinador según la matriz documentada.
-- [x] Clasificación queda fuera del alcance mientras no exista endpoint.
+- [x] Clasificación queda fuera del alcance mientras no exista endpoint. *(Superada: el endpoint ya existe en backend.)*
 - [x] Decisión temporal frontend: mantener refresh token en `localStorage` hasta soporte de cookie `httpOnly`; riesgo XSS documentado en README.
 - [ ] Cookie `httpOnly`, rate limiting y habilitación 2FA del usuario demo: requieren backend/seed.
 
@@ -55,11 +55,11 @@
 | `reviewState` o `latestReview` en `RouteDto` y filtro por última revisión | Estado real de rutas | Pendiente |
 | Lectura de centros/zonas para coordinador, o endpoints de catálogo | Generar rutas y filtrar pedidos | Pendiente |
 | Crear centro devolviendo ID o aceptando `coveredZoneIds` | Alta de centros con zonas | Pendiente |
-| `GET /dashboard/summary` | KPIs del inicio | No existe |
-| `GET /reports/{reportId}` | Seis reportes | No existe |
+| `GET /dashboard/summary` | KPIs del inicio | Implementado |
+| `GET /reports/{reportId}` | Seis reportes | Implementado |
 | Renombrar `BalanceCritertiaId` (opcional) | Errata de contrato; frontend ya envía el nombre real | Backend cleanup opcional |
 | Nombre real del coordinador en reprogramaciones | Detalle de solicitud | Pendiente |
-| Endpoint de clasificación/cambio de estado de pedido | Botón “Clasificar” | No existe |
+| Endpoint de clasificación/cambio de estado de pedido | Botón “Clasificar” | Implementado (`PATCH /api/Orders/{id}/classification`) |
 | Rate limiting real (429) y cookie `httpOnly` para refresh | Seguridad | Pendiente |
 | Usuario demo con 2FA habilitado | Guion de demo | Pendiente |
 
@@ -107,7 +107,7 @@
 
 ## 5. Resolver dashboard y reportes sin mocks 
 
-- [x] **Completada:** 25/11/2026 (verificada 01/12/2026). Dashboard/reportes muestran “Pendiente de backend” sin llamar endpoints inexistentes; flags en `src/api/capabilities.ts`. Reporte real de entregas por centro se mantiene. Verificada: ninguna pantalla llama a un endpoint inexistente sin manejarlo.
+- [x] **Completada:** 25/11/2026 (verificada 01/12/2026). Dashboard/reportes muestran “Pendiente de backend” sin llamar endpoints inexistentes; flags en `src/api/capabilities.ts`. Reporte real de entregas por centro se mantiene. Verificada: ninguna pantalla llama a un endpoint inexistente sin manejarlo. *(09/12/2026: ambos endpoints existen en el backend y los flags ya están activos.)*
 - Si backend implementa `GET /dashboard/summary` y `GET /reports/{reportId}`, conectarlos.
 - Si no existen: mostrar un estado claro de “Pendiente de backend” y ocultar/deshabilitar selectores que no tengan datos.
 - Mantener el reporte real de “Entregas por centro” (`/delivery/reports/by-center`).

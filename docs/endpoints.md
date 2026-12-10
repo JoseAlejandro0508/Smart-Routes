@@ -30,8 +30,8 @@
 | Paradas | 4 | Parcial | Crear/editar devuelve `204` |
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
-| Admin roles | 11 | Implementado | Faltan centros en repartidores |
-| Centros | 12 | Parcial | Lectura para todos vía `CTR-12`; alta incompleta |
+| Admin roles | 11 | Implementado | ROLE-08 incluye los centros asignados |
+| Centros | 12 | Parcial | Lectura para admin/coordinador/supervisor (CTR-01/02) y para todos vía `CTR-12`; alta incompleta |
 | Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
@@ -229,8 +229,8 @@ No hay otros endpoints paginados en el cuerpo.
 | ROLE-09 | GET | `/api/admin/manage-roles/coordinators` | Bearer | 200 |
 | ROLE-10 | GET | `/api/admin/manage-roles/supervisors` | Admin | 200 |
 | ROLE-11 | PUT | `/api/admin/manage-roles/users/{userId}/role` | Admin | 204 |
-| CTR-01 | GET | `/api/admin/distribution-center/get-all` | Admin | 200 |
-| CTR-02 | GET | `/api/admin/distribution-center/{id}` | Admin | 200 |
+| CTR-01 | GET | `/api/admin/distribution-center/get-all` | Admin, coordinador, supervisor | 200 |
+| CTR-02 | GET | `/api/admin/distribution-center/{id}` | Admin, coordinador, supervisor | 200 |
 | CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | Admin | 204 |
 | CTR-04 | PUT | `/api/admin/distribution-center/{id}` | Admin | 204 |
 | CTR-05 | DELETE | `/api/admin/distribution-center/{id}` | Admin | 204 |
@@ -635,14 +635,14 @@ Con criterio nuevo:
 | `balanceCriterionId` | int? | > 0 |
 | `deliveryPersonId` | string? | GUID |
 | `logisticCoordiantorId` | string? | GUID del generador (typo real) |
-| `supervisorId` | string? | **Ignorado por bug** |
+| `supervisorId` | string? | Rutas con alguna revisión de ese supervisor |
 | `withStops` | bool? | `true` por defecto |
 | `withBalanceCriterion` | bool? | `true` por defecto |
 | `state` | enum? | `Pending`, `Approved`, `Rejected` |
 
 - `state=Pending` devuelve rutas **sin ninguna revisión**.
 - `state=Approved`/`Rejected` devuelve rutas con **alguna** revisión de esa decisión, no la última.
-- `supervisorId` no funciona: falta reasignar `query`.
+- `supervisorId` filtra por las revisiones del supervisor indicado.
 - No hay paginación.
 - Cualquier autenticado ve todas las rutas.
 
@@ -884,7 +884,7 @@ Con criterio nuevo:
 
 **Fuente:** `src/Web/Endpoints/AdminManagement/DistributionCenters.cs` y `src/Web/Endpoints/DistributionCenters.cs` (`CTR-12`).
 
-> Los endpoints de `/api/admin/distribution-center` requieren `Administrator`. Para leer centros desde cualquier rol está `CTR-12` (`GET /api/distribution-center/get-by-filter`), que devuelve solo los centros del usuario: todos para el administrador, los autorizados para el coordinador y los asignados para el repartidor. Las páginas de Pedidos y Rutas del coordinador usan ese endpoint (`centersApi.listMine`).
+> La lectura (`CTR-01`, `CTR-02`) está disponible para `Administrator`, `LogisticsCoordinator` y `OperationsSupervisor`; el resto de operaciones de `/api/admin/distribution-center` requiere `Administrator`. Además, `CTR-12` (`GET /api/distribution-center/get-by-filter`) permite leer centros a cualquier autenticado con alcance a los suyos: todos para el administrador, los autorizados para el coordinador y los asignados para el repartidor; las páginas de Pedidos y Rutas del coordinador usan ese endpoint (`centersApi.listMine`). Ver [R-02](#16-hallazgos-de-integración).
 
 ### 11.1 Endpoints
 
@@ -1282,16 +1282,16 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
 | R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
-| R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Backend en #73 (`CTR-12` y `ZONE-01` abiertos a usuarios autenticados); el frontend usa `CTR-12` en Pedidos y Rutas |
+| R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Lectura de `CTR-01`/`CTR-02` ampliada a coordinador y supervisor; `CTR-12` y `ZONE-01` abiertos a usuarios autenticados (2026-12-09); el frontend usa `CTR-12` en Pedidos y Rutas |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
-| R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |
+| R-08 | Media | ~~Filtro `supervisorId` no tiene efecto~~ **Resuelto** | `GetRouteByFilter.cs` | El filtro ya reasigna `query`; cubierto con test de regresión (2026-12-09) |
 | R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
 | R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |
-| R-11 | Media | Repartidores sin centros asignados en la lista | `ManageRoles.cs` | Incluir `distributionCenterIds` |
+| R-11 | Media | ~~Repartidores sin centros asignados en la lista~~ **Resuelto** | `ManageRoles.cs` | `DeliveryPersonDto` expone `distributionCenterIds` (2026-12-09) |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
 | R-13 | Media | Refresh en memoria, sin cookie `httpOnly`, sin `429` | `RefreshTokenStore.cs`, `DependencyInjection.cs` | Decidir estrategia de seguridad |
 | R-14 | Baja | CORS abierto a cualquier origen | `Program.cs` | Restringir en producción |
@@ -1302,7 +1302,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 
 ### 16.1 Decisiones pendientes
 
-1. ¿El coordinador podrá leer centros y zonas?
+1. ~~¿El coordinador podrá leer centros y zonas?~~ Resuelto: lectura de centros habilitada a coordinador y supervisor (`CTR-01`/`CTR-02`); zonas ya era legible por autenticados.
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?
