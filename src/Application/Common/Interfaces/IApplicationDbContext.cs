@@ -52,5 +52,7 @@ public interface IApplicationDbContext
 
     DbSet<Rescheduling> Reschedulings { get; }
 
+    DbSet<OutboxMessage> OutboxMessages { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

@@ -1,14 +1,18 @@
 using Ardalis.GuardClauses;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using NUnit.Framework;
 using Shouldly;
 using Smart_Routes.Application.Common.Exceptions;
+using Smart_Routes.Application.Common.Outbox;
 using Smart_Routes.Application.Deliveries;
 using Smart_Routes.Application.Deliveries.Commands.RecordDelivery;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Enums;
+using Smart_Routes.Domain.Operations;
 using Smart_Routes.Infrastructure.Data;
+using Smart_Routes.Infrastructure.Outbox;
 using static Smart_Routes.Application.UnitTests.Deliveries.DeliveryTestData;
 
 namespace Smart_Routes.Application.UnitTests.Deliveries;
@@ -33,6 +37,26 @@ public class RecordDeliveryCommandHandlerTests
         result.OnTime.ShouldBe(true);
         (await OrderStatusOf(FirstOrder)).ShouldBe(OrderStatus.Delivered);
         (await _context.DeliveryRecords.CountAsync()).ShouldBe(1);
+    }
+
+    [Test]
+    public async Task DeliveryQueuesTheStopStateInTheOutbox()
+    {
+        await Send(Command());
+
+        var message = await _context.OutboxMessages.AsNoTracking().SingleAsync();
+        message.Type.ShouldBe(OutboxMessageTypes.StopState);
+        message.ProcessedOn.ShouldBeNull();
+
+        var stop = JsonSerializer.Deserialize<StopOperationalState>(
+            message.Content,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+        stop.ShouldNotBeNull();
+        stop.StopId.ShouldBe(1);
+        stop.RouteId.ShouldBe(MarcoRoute);
+        stop.OrderIds.ShouldBe([FirstOrder]);
+        stop.Status.ShouldBe(StopStatus.Completed);
     }
 
     [Test]
@@ -137,7 +161,7 @@ public class RecordDeliveryCommandHandlerTests
         var clock = new Mock<TimeProvider>();
         clock.Setup(c => c.GetUtcNow()).Returns(now ?? Now);
 
-        return new RecordDeliveryCommandHandler(_context, UserWith(Marco, Roles.DeliveryPerson), clock.Object)
+        return new RecordDeliveryCommandHandler(_context, UserWith(Marco, Roles.DeliveryPerson), new OutboxWriter(_context, clock.Object), clock.Object)
             .Handle(command, CancellationToken.None);
     }
 

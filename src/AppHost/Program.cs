@@ -10,9 +10,14 @@ var databaseServer = builder
         container.WithLifetime(ContainerLifetime.Persistent))
     .AddDatabase(Services.Database);
 
+// Operational state (issue #19): delivery availability and stop status live here, not in SQL.
+var redis = builder.AddRedis(Services.Redis);
+
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
     .WithReference(databaseServer)
     .WaitFor(databaseServer)
+    .WithReference(redis)
+    .WaitFor(redis)
     .WithExternalHttpEndpoints()
     .WithAspNetCoreEnvironment()
     .WithUrlForEndpoint("http", url =>

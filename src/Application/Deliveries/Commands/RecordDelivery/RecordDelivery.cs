@@ -5,6 +5,7 @@ using Smart_Routes.Application.Common.Security;
 using Smart_Routes.Domain.Constants;
 using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
+using Smart_Routes.Domain.Operations;
 using Smart_Routes.Domain.Routing;
 using AppValidationException = Smart_Routes.Application.Common.Exceptions.ValidationException;
 using RouteStatus = Smart_Routes.Domain.Enums.RouteStatus;
@@ -39,13 +40,19 @@ public class RecordDeliveryCommandHandler : IRequestHandler<RecordDeliveryComman
 
     private readonly IApplicationDbContext _context;
     private readonly IUser _user;
+    private readonly IOutboxWriter _outbox;
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Creates the handler.</summary>
-    public RecordDeliveryCommandHandler(IApplicationDbContext context, IUser user, TimeProvider timeProvider)
+    public RecordDeliveryCommandHandler(
+        IApplicationDbContext context,
+        IUser user,
+        IOutboxWriter outbox,
+        TimeProvider timeProvider)
     {
         _context = context;
         _user = user;
+        _outbox = outbox;
         _timeProvider = timeProvider;
     }
 
@@ -120,6 +127,40 @@ public class RecordDeliveryCommandHandler : IRequestHandler<RecordDeliveryComman
 
         // After a failed attempt the order stays in route until a coordinator resolves its rescheduling (RF-15).
         routeOrder.Order.Status = request.Result == DeliveryResult.Successful ? OrderStatus.Delivered : OrderStatus.InRoute;
+
+        // Operational state (issue #19): the stop status is derived from every order consolidated
+        // there in this route. It travels through the outbox in the same transaction as the record.
+        var stopOrders = await _context.RouteOrders
+            .Where(ro => ro.RouteId == request.RouteId && ro.Order.StopId == routeOrder.Order.StopId)
+            .Select(ro => new
+            {
+                ro.OrderId,
+                Recorded = ro.DeliveryRecord != null,
+                Successful = ro.DeliveryRecord != null && ro.DeliveryRecord.Result == DeliveryResult.Successful
+            })
+            .ToListAsync(cancellationToken);
+
+        var ordersAtStop = stopOrders
+            .Select(order => order.OrderId == request.OrderId
+                ? new { order.OrderId, Recorded = true, Successful = request.Result == DeliveryResult.Successful }
+                : order)
+            .ToList();
+
+        var allRecorded = ordersAtStop.All(order => order.Recorded);
+        var anyFailed = ordersAtStop.Any(order => order.Recorded && !order.Successful);
+        var stopStatus = !allRecorded
+            ? StopStatus.InProgress
+            : anyFailed
+                ? StopStatus.Failed
+                : StopStatus.Completed;
+
+        _outbox.EnqueueStopState(new StopOperationalState(
+            routeOrder.Order.StopId,
+            request.RouteId,
+            stopStatus,
+            ordersAtStop.Select(order => order.OrderId).OrderBy(id => id).ToList(),
+            GeoPoint.From(routeOrder.Order.Stop.X, routeOrder.Order.Stop.Y),
+            now));
 
         try
         {
