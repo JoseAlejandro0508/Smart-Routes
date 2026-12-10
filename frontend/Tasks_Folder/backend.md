@@ -24,15 +24,15 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 | ID | Brecha | Severidad | Tareas frontend afectadas |
 |----|--------|-----------|---------------------------|
 | R-02 | ~~Coordinador no puede leer centros/zonas~~ **Resuelto (2026-12-09)** | Alta | 11, 12 |
-| R-03 | `RouteDto` no incluye estado de revisión (`reviewState`/`latestReview`) | Alta | 9 |
+| R-03 | ~~`RouteDto` no incluye estado de revisión~~ **Resuelto**: expone `status` (`RouteStatus` derivado de la última revisión) | Alta | 9 |
 | R-05 | Revisión usa `balanceCritertiaId` (errata); frontend envía `newBalanceCriterionId` | Alta | 10 |
-| R-07 | Crear centro no acepta `coveredZoneIds` ni devuelve ID | Media | 17 |
+| R-07 | **Parcial**: el alta ya devuelve el ID; no acepta `coveredZoneIds` (se acordó la vía en dos pasos con `add-covered-zone`) | Media | 17 |
 | R-08 | ~~Filtro `supervisorId` ignorado por bug~~ **Resuelto (2026-12-09)** | Media | — |
-| R-09 | Reporte por centro sin alcance por coordinador; `totalStops` cuenta pedidos | Media | 5 |
-| R-10 | `resolverCoordinatorName` es placeholder `"Coordinador"`; `InProgress` no se asigna | Media | 18 |
+| R-09 | **Parcial**: alcance por coordinador resuelto (`VisibleTo`); `totalStops` sigue contando pedidos | Media | 5 |
+| R-10 | **Parcial**: nombre real del coordinador resuelto; `InProgress` no se asigna | Media | 18 |
 | R-11 | ~~Repartidores sin `distributionCenterIds` en la lista~~ **Resuelto (2026-12-09)** | Media | — |
 | R-13 | ~~Refresh en memoria, sin cookie `httpOnly`, sin `429`~~ **Resuelto (2026-12-10)** | Media | 25 |
-| R-18 | Navegación muestra acciones que terminan en `403` | Baja | 12 |
+| R-18 | Navegación muestra acciones que terminan en `403` (trabajo de UI) | Baja | 12 |
 
 ---
 
@@ -231,7 +231,7 @@ Extraído de `docs/endpoints.md` §4 (mapa de endpoints). El detalle actualizado
 | Admin roles (11) | 6× crear, 5× consultar/asignar rol |
 | Centros (11) | get-all, get-by-id, create, update, delete, add/remove covered-zone, add/remove logistics-coordinators, add/remove delivery-persons |
 | Zonas (4) | get-all, create, update, delete |
-| Entregas (3) | GET `/api/delivery/routes`, POST `/api/delivery/routes/{routeId}/stops/{orderId}`, GET `/api/delivery/reports/by-center` |
+| Entregas (4) | GET `/api/delivery/routes`, POST `/api/delivery/routes/{routeId}/stops/{orderId}`, POST `/api/delivery/availability`, GET `/api/delivery/reports/by-center` |
 | Reprogramaciones (3) | GET `/api/reschedulings`, POST `/api/reschedulings`, POST `/api/reschedulings/{id}/resolve` |
 | Dashboard (1) | GET `/api/dashboard/summary` |
 | Reportes (1) | GET `/api/reports/{reportId}` (6 reportes) |
@@ -249,7 +249,7 @@ Extraído de `docs/endpoints.md` §4 (mapa de endpoints). El detalle actualizado
 | `marco@demo.dev` | `Password123!` | DeliveryPerson |
 | `administrator@localhost` | `Administrator1!` | Administrator (plantilla) |
 
-**Nota:** no hay 2FA habilitado en los usuarios demo. El flujo de 2FA existe en el frontend y backend, pero no se puede probar con el seed actual sin habilitarlo en Identity.
+**Nota:** `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor.
 
 Datos demo: zonas `Centro`, `Vedado`, `Plaza`; centro `Centro Habana` (cubre las tres zonas); 3 paradas; 3 pedidos; criterio `Equilibrio base`. Se crean al arrancar en Development (`ApplicationDbContextInitialiser.SeedDemoDataAsync`).
 
@@ -261,17 +261,17 @@ DASH-01, REP-01 y ORD-04 ya están resueltos y no requieren más trabajo de back
 
 1. **Alta prioridad (bloquean frontend):**
    - ~~Ampliar lectura de centros/zonas al coordinador (`R-02`).~~ Resuelto 2026-12-09.
-   - Añadir `reviewState`/`latestReview` a `RouteDto` (`R-03`).
+   - ~~Añadir `reviewState`/`latestReview` a `RouteDto` (`R-03`).~~ Resuelto: `RouteDto.status`.
    - Acordar el campo `balanceCritertiaId` / `newBalanceCriterionId` (`R-05`).
 
 2. **Media prioridad:**
-   - Permitir que `create-distribution-center` acepte zonas y devuelva ID (`R-07`).
+   - Aceptar zonas en el alta del centro o consolidar la vía en dos pasos (`R-07`).
    - ~~Corregir `supervisorId` en filtro de rutas (`R-08`).~~ Resuelto 2026-12-09.
-   - Filtrar reporte por centro y corregir `totalStops` (`R-09`).
-   - Resolver nombre real del coordinador y transición `InProgress` (`R-10`).
+   - Corregir la etiqueta o la semántica de `totalStops` (`R-09`).
+   - Decidir si la transición `InProgress` de reprogramación se usa (`R-10`).
 
 3. **Baja prioridad (seguridad y pulido):**
-   - Cookie `httpOnly` para refresh token y/o `429` (`R-13`).
+   - ~~Cookie `httpOnly` para refresh token y/o `429` (`R-13`).~~ Resuelto 2026-12-10.
    - ~~Incluir `distributionCenterIds` en `DeliveryPersonDto` (`R-11`).~~ Resuelto 2026-12-09.
    - Corregir erratas de contrato (`balanceCritertiaId`, `logisticProgram`, `cordinator`, etc.) (`R-16`).
 

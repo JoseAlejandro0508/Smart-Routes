@@ -52,13 +52,13 @@
 
 | Necesidad | Uso | Estado |
 |---|---|---|
-| `reviewState` o `latestReview` en `RouteDto` y filtro por última revisión | Estado real de rutas | Pendiente |
-| Lectura de centros/zonas para coordinador, o endpoints de catálogo | Generar rutas y filtrar pedidos | Pendiente |
-| Crear centro devolviendo ID o aceptando `coveredZoneIds` | Alta de centros con zonas | Pendiente |
+| `reviewState` o `latestReview` en `RouteDto` y filtro por última revisión | Estado real de rutas | Resuelto: `RouteDto.status` (`RouteStatus` derivado de la última revisión) |
+| Lectura de centros/zonas para coordinador, o endpoints de catálogo | Generar rutas y filtrar pedidos | Resuelto (2026-12-09) |
+| Crear centro devolviendo ID o aceptando `coveredZoneIds` | Alta de centros con zonas | ID resuelto; zonas por la vía en dos pasos (`add-covered-zone`) |
 | `GET /dashboard/summary` | KPIs del inicio | Implementado |
 | `GET /reports/{reportId}` | Seis reportes | Implementado |
 | Renombrar `BalanceCritertiaId` (opcional) | Errata de contrato; frontend ya envía el nombre real | Backend cleanup opcional |
-| Nombre real del coordinador en reprogramaciones | Detalle de solicitud | Pendiente |
+| Nombre real del coordinador en reprogramaciones | Detalle de solicitud | Resuelto |
 | Endpoint de clasificación/cambio de estado de pedido | Botón “Clasificar” | Implementado (`PATCH /api/Orders/{id}/classification`) |
 | Rate limiting real (429) y cookie `httpOnly` para refresh | Seguridad | Implementado en backend (2026-12-10); el frontend debe adoptar la cookie |
 | Usuario demo con 2FA habilitado | Guion de demo | Implementado (`sofia@demo.dev`, clave `JBSWY3DPEHPK3PXP`) |
@@ -146,7 +146,7 @@
 
 ## 9. Mostrar el estado real de las rutas 
 
-- [x] **Completada:** 02/12/2026. La UI usa `Route.reviewState` solo cuando lo entrega la API; en su ausencia muestra `—` y oculta el panel de revisión. Pruebas para estado ausente y `Pending` explícito. El backend sigue pendiente de exponer el campo.
+- [x] **Completada:** 02/12/2026. La UI usa `Route.reviewState` solo cuando lo entrega la API; en su ausencia muestra `—` y oculta el panel de revisión. Pruebas para estado ausente y `Pending` explícito. *(2026-12-10: el backend expone `RouteDto.status`, que la UI ya consume; campo confirmado.)*
 - Añadir `reviewState` o `latestReview` al tipo `Route` cuando backend lo exponga.
 - Mostrar el badge por fila; no usar el estado del filtro como estado de la ruta.
 - Panel de revisión solo para rutas pendientes.
@@ -165,7 +165,7 @@
 
 ## 11. Catálogo de centros y zonas para el coordinador 
 
-- [ ] **Parcial (bloqueado por backend):** los formularios usan selectores y no inventan IDs; errores 403 se muestran y deshabilitan el envío. El contrato actual permite leer centros/zonas solo al administrador, por lo que un coordinador no puede completar estos flujos hasta ampliar permisos o crear endpoints de catálogo.
+- [x] **Completada:** los formularios usan selects con el catálogo real: `centersApi.listMine` (centros del coordinador) en Pedidos y Rutas, y `centersApi.listZones` en Pedidos, Rutas y Paradas (sin lista `ZONES` hardcodeada). Manejan carga, error y deshabilitado.
 - Centralizar el catálogo en una query reutilizable.
 - Sustituir el input numérico de centro por un `select` en pedidos y rutas.
 - Usar las zonas reales en `ParadasPage`; eliminar la lista `ZONES` hardcodeada.
@@ -220,9 +220,9 @@
 
 ## 17. Guardar zonas al crear un centro 
 
-- [ ] **Bloqueada por contrato backend:** create sigue respondiendo `204`, no acepta zonas y no devuelve el ID. La UI conserva la selección, pero no puede persistirla de forma fiable.
-- `CreateDistributionCenter` devuelve `204`, no acepta `coveredZoneIds` y no devuelve el ID.
-- Opción A: crear, buscar por nombre y actualizar/asociar zonas.
+- [x] **Completada (2026-12-10):** el alta ya devuelve el ID, así que la UI crea el centro y asocia las zonas elegidas con `add-covered-zone` (CTR-06) en la misma operación. Se corrigió además el campo longitud, que enviaba `NaN` con el valor vacío y bloqueaba el alta.
+- `CreateDistributionCenter` devuelve `204`, no acepta `coveredZoneIds` y no devuelve el ID. *(Superado: devuelve 200 con el ID.)*
+- Opción A: crear, buscar por nombre y actualizar/asociar zonas. *(Implementada: crear y asociar con CTR-06.)*
 - Opción B: pedir a backend que acepte zonas y devuelva el ID.
 - **Archivos:** `frontend/src/api/centers.api.ts`, `frontend/src/pages/CentrosPage.tsx`.
 - **Hecho cuando:** las zonas elegidas quedan guardadas al crear el centro.
@@ -282,7 +282,7 @@
 
 ## 25. Decidir el almacenamiento del refresh token 
 
-- [x] **Decisión temporal documentada:** mientras backend no ofrezca cookie `httpOnly`, frontend conserva `localStorage` y documenta el riesgo XSS en README.
+- [x] **Completada (2026-12-10):** el backend emite el refresh token en cookie `httpOnly` (R-13), así que el frontend la adopta: `withCredentials` en la instancia Axios y en la llamada de renovación, y el token deja de guardarse en `localStorage` (solo se conserva el access token). Logout ya no envía el token en el cuerpo.
 - Si backend implementa cookie `httpOnly`: usar `withCredentials` y quitar el token de `localStorage`.
 - Si no: documentar el riesgo y la decisión.
 - **Archivo:** `frontend/src/api/http.ts`.

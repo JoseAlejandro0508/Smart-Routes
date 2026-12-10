@@ -12,7 +12,7 @@
 
 ## Resumen
 
-- El backend expone **60 endpoints de producto**.
+- El backend expone **61 endpoints de producto**.
 - La autenticación usa **JWT Bearer**: access token de 15 minutos y refresh token de 7 días con rotación.
 - Los enums se serializan como texto; los errores usan `ProblemDetails`.
 - La clasificación de pedidos existe como `PATCH /api/Orders/{id}/classification`, limitada al coordinador que ingresó el pedido y a los pedidos en estado `Pending`.
@@ -33,12 +33,12 @@
 | Admin roles | 11 | Implementado | ROLE-08 incluye los centros asignados |
 | Centros | 12 | Parcial | Lectura para admin/coordinador/supervisor (CTR-01/02) y para todos vía `CTR-12`; alta incompleta |
 | Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
-| Entregas | 3 | Implementado | Reporte sin alcance por centro |
+| Entregas | 4 | Implementado | Reporte con alcance por rol; disponibilidad del repartidor |
 | Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | Implementado | El frontend ya lo consume (`dashboardSummary: true`) |
 | Reportes | 1 | Implementado | Los seis reportes de `reports.api.ts`; el frontend ya lo consume (`reports: true`) |
 
-**Total implementado:** 60 endpoints de producto. **Total ausente:** 0 capacidades.
+**Total implementado:** 61 endpoints de producto. **Total ausente:** 0 capacidades.
 
 ### Método de verificación
 
@@ -544,8 +544,9 @@ Alternativa con parada por dirección:
 | `ordersOrdered` | `RouteOrderDto[]` | Vacío si `withStops=false` |
 | `balanceCriterion` | object? | `null` si `withBalanceCriterion=false` |
 | `created` | datetime |  |
+| `status` | enum | `PendingApproval`/`Approved`/`Rejected`, derivado de la última revisión (RF-12) |
 
-> **Brecha crítica:** `RouteDto` no incluye `reviewState` ni `latestReview`. El frontend no puede mostrar el estado real por fila. Ver [R-03](#16-hallazgos-de-integración).
+> El `status` derivado de la última revisión cubre la necesidad de R-03 (`reviewState`/`latestReview`); el frontend aún debe consumirlo.
 
 **`GeneratedRoute`**
 
@@ -948,8 +949,8 @@ Con criterio nuevo:
 ```
 
 - Campo real: `logisticProgram` (**singular**).
-- No acepta `coveredZoneIds`.
-- No devuelve el ID.
+- No acepta `coveredZoneIds`: las zonas se añaden después con CTR-06 (`add-covered-zone`).
+- Devuelve `200` con el ID del centro creado (`Ok<int>`).
 - `latitude` y `longitude` van juntas o ninguna.
 
 ### 11.4 Actualizar — CTR-04
@@ -1287,14 +1288,14 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 |---|---|---|---|---|
 | R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
 | R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Lectura de `CTR-01`/`CTR-02` ampliada a coordinador y supervisor; `CTR-12` y `ZONE-01` abiertos a usuarios autenticados (2026-12-09); el frontend usa `CTR-12` en Pedidos y Rutas |
-| R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
+| R-03 | Alta | ~~`RouteDto` no incluye estado de revisión~~ **Resuelto** | `RouteDto.cs` | Expone `status` (`RouteStatus` derivado de la última revisión) |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
 | R-08 | Media | ~~Filtro `supervisorId` no tiene efecto~~ **Resuelto** | `GetRouteByFilter.cs` | El filtro ya reasigna `query`; cubierto con test de regresión (2026-12-09) |
-| R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
-| R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |
+| R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | El alcance por coordinador ya está resuelto; queda corregir etiqueta o semántica de `totalStops` |
+| R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | El nombre real del coordinador ya se resuelve; acordar si `InProgress` se necesita |
 | R-11 | Media | ~~Repartidores sin centros asignados en la lista~~ **Resuelto** | `ManageRoles.cs` | `DeliveryPersonDto` expone `distributionCenterIds` (2026-12-09) |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
 | R-13 | Media | ~~Refresh en memoria, sin cookie `httpOnly`, sin `429`~~ **Resuelto** | `RefreshTokenStore.cs`, `Auth.cs`, `AuthRateLimiting.cs` | Refresh persistido y hasheado en SQL Server con rotación y detección de reutilización; cookie `httpOnly`; rate limiting `429`; 2FA demo (2026-12-10). Ver `docs/seguridad-auth.md` |
