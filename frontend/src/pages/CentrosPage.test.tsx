@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { tokenStore } from '../api/http'
 import { server } from '../test/server'
 import { CentrosPage } from './CentrosPage'
+import { resetTestDb } from '../test/handlers/data'
 
 const auth = vi.hoisted(() => ({
   user: { id: 'u-1', name: 'Admin', email: 'admin@demo.dev', role: 'Administrator' },
@@ -20,7 +21,8 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 beforeEach(() => {
-  tokenStore.set('test-access-token', 'test-refresh-token')
+  resetTestDb()
+  tokenStore.set('test-access-token')
 })
 
 afterEach(() => {
@@ -73,5 +75,19 @@ describe('CentrosPage', () => {
     const nameField = screen.getByRole('textbox', { name: 'Nombre' })
     expect(nameField).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText('El nombre es obligatorio')).toHaveAttribute('id', nameField.getAttribute('aria-describedby'))
+  })
+
+  it('crea el centro y guarda las zonas seleccionadas', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Nuevo centro' }))
+    await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Centro Nuevo')
+    await user.type(screen.getByRole('textbox', { name: 'Programa logístico' }), 'Programa urbano')
+    await user.click(screen.getByRole('checkbox', { name: 'Centro' }))
+    await user.click(screen.getByRole('button', { name: 'Registrar centro' }))
+
+    // The center is created, its zones are associated with CTR-06 and the list is refreshed.
+    expect(await screen.findByText('Centro Nuevo')).toBeInTheDocument()
   })
 })

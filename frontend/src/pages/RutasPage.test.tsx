@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { http, HttpResponse } from 'msw'
 import { tokenStore } from '../api/http'
 import { resetTestDb, testDb } from '../test/handlers/data'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 import { RutasPage } from './RutasPage'
 
@@ -28,7 +28,7 @@ afterAll(() => server.close())
 
 beforeEach(() => {
   resetTestDb()
-  tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+  tokenStore.set(TEST_ACCESS_TOKEN)
 })
 
 afterEach(() => {

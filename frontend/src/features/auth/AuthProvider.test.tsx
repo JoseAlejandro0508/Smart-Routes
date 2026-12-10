@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { tokenStore } from '../../api/http'
 import { server } from '../../test/server'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../../test/handlers/shared'
 import { AuthProvider, useAuth } from './AuthProvider'
 
 const navigate = vi.fn()
@@ -75,7 +75,7 @@ describe('AuthProvider', () => {
   })
 
   it('restaura la sesión al recargar si hay token', async () => {
-    tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+    tokenStore.set(TEST_ACCESS_TOKEN)
     renderWithAuth()
 
     await waitFor(() => expect(screen.getByText('Usuario: Ana Demo')).toBeInTheDocument())
@@ -88,11 +88,10 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(screen.getByText('Usuario: Ana Demo')).toBeInTheDocument())
     expect(tokenStore.access).toBe(TEST_ACCESS_TOKEN)
-    expect(tokenStore.refresh).toBe(TEST_REFRESH_TOKEN)
   })
 
   it('hace logout, limpia tokens y redirige a login', async () => {
-    tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+    tokenStore.set(TEST_ACCESS_TOKEN)
     renderWithAuth()
 
     await waitFor(() => expect(screen.getByText('Usuario: Ana Demo')).toBeInTheDocument())
@@ -100,13 +99,12 @@ describe('AuthProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
 
     expect(tokenStore.access).toBeNull()
-    expect(tokenStore.refresh).toBeNull()
     await waitFor(() => expect(screen.getByText('Sin sesión')).toBeInTheDocument())
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })
 
   it('cierra sesión ante el evento auth:session-expired', async () => {
-    tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+    tokenStore.set(TEST_ACCESS_TOKEN)
     renderWithAuth()
 
     await waitFor(() => expect(screen.getByText('Usuario: Ana Demo')).toBeInTheDocument(), { timeout: 5000 })
@@ -114,7 +112,6 @@ describe('AuthProvider', () => {
     window.dispatchEvent(new CustomEvent('auth:session-expired'))
 
     expect(tokenStore.access).toBeNull()
-    expect(tokenStore.refresh).toBeNull()
     await waitFor(() => expect(screen.getByText('Sin sesión')).toBeInTheDocument())
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })

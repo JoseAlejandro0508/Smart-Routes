@@ -20,7 +20,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 beforeEach(() => {
-  tokenStore.set('test-access-token', 'test-refresh-token')
+  tokenStore.set('test-access-token')
   backendCapabilities.reports = false
 })
 

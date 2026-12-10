@@ -11,6 +11,7 @@ export type OAuthProviderStatus = Record<OAuthProvider, boolean>
 
 const API_BASE = import.meta.env.VITE_API_URL ?? '/api'
 
+/** Cliente de API para el inicio de sesión con proveedores externos. */
 export const oauthApi = {
   /** Devuelve qué proveedores tienen credenciales configuradas en el backend. */
   async providers(): Promise<OAuthProviderStatus> {

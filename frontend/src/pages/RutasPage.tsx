@@ -136,9 +136,10 @@ function RoutePlanningPage() {
     onError: (error) => setReviewError(getApiErrorMessage(error, t('routes.reviewError'))),
   })
 
+  const balanceCriterionId = form.watch('balanceCriterionId')
   const selectedCriterion = useMemo(
-    () => (criteria.data ?? []).find((criterion) => criterion.id === form.watch('balanceCriterionId')),
-    [criteria.data, form.watch('balanceCriterionId')],
+    () => (criteria.data ?? []).find((criterion) => criterion.id === balanceCriterionId),
+    [criteria.data, balanceCriterionId],
   )
 
   function submitGeneration(values: GenerateRouteValues) {

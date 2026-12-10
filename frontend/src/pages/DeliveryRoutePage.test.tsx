@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { tokenStore } from '../api/http'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 import { DeliveryRoutePage } from './DeliveryRoutePage'
 
@@ -12,7 +12,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 beforeEach(() => {
-  tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+  tokenStore.set(TEST_ACCESS_TOKEN)
   server.use(
     http.get('/api/delivery/routes', () => HttpResponse.json([{
       routeId: 7,
@@ -62,5 +62,23 @@ describe('DeliveryRoutePage', () => {
 
     expect(dialog).not.toBeInTheDocument()
     expect(trigger).toHaveFocus()
+  })
+
+  it('reporta la disponibilidad del repartidor al almacén operativo', async () => {
+    const user = userEvent.setup()
+    const reported: unknown[] = []
+    server.use(
+      http.post('/api/delivery/availability', async ({ request }) => {
+        reported.push(await request.json())
+        return new HttpResponse(null, { status: 200 })
+      }),
+    )
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Disponible' }))
+
+    // The button flips only after the backend accepted the change.
+    expect(await screen.findByRole('button', { name: 'No disponible' })).toBeInTheDocument()
+    expect(reported).toEqual([{ isAvailable: false }])
   })
 })

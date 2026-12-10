@@ -14,11 +14,11 @@ export function OAuthCallbackPage() {
 
   useEffect(() => {
     const accessToken = searchParams.get('accessToken')
-    const refreshToken = searchParams.get('refreshToken')
     const error = searchParams.get('error')
 
-    if (accessToken && refreshToken) {
-      tokenStore.set(accessToken, refreshToken)
+    // El refresh token ya no llega al JavaScript: el backend lo deja en una cookie httpOnly.
+    if (accessToken) {
+      tokenStore.set(accessToken)
       // Recarga completa: la query de sesión nació deshabilitada sin token y
       // no observa localStorage. Al recargar, AuthProvider consulta /auth/me.
       window.location.replace('/')

@@ -2,13 +2,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { http, HttpResponse } from 'msw'
 import { centersApi } from './centers.api'
 import { tokenStore } from './http'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
-beforeEach(() => tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN))
+beforeEach(() => tokenStore.set(TEST_ACCESS_TOKEN))
 
 afterEach(() => {
   server.resetHandlers()
@@ -45,6 +45,11 @@ describe('centersApi', () => {
     server.use(
       http.post('/api/admin/distribution-center/create-distribution-center', () => {
         calls.push('POST /create-distribution-center')
+        return HttpResponse.json(9)
+      }),
+      http.post('/api/admin/distribution-center/add-covered-zone', async ({ request }) => {
+        const body = (await request.json()) as { distributionCenterId: number; zoneIds: number[] }
+        calls.push(`POST /add-covered-zone ${body.distributionCenterId} [${body.zoneIds}]`)
         return new HttpResponse(null, { status: 204 })
       }),
       http.put('/api/admin/distribution-center/:id', ({ params }) => {
@@ -58,12 +63,15 @@ describe('centersApi', () => {
     )
     const payload = { name: 'Centro Norte', logisticsProgram: 'Urbano', coveredZoneIds: [] }
 
-    await centersApi.create(payload)
+    const createdId = await centersApi.create(payload)
+    await centersApi.addCoveredZones(createdId, [1, 2])
     await centersApi.update(4, payload)
     await centersApi.remove(4)
 
+    expect(createdId).toBe(9)
     expect(calls).toEqual([
       'POST /create-distribution-center',
+      'POST /add-covered-zone 9 [1,2]',
       'PUT /distribution-center/4',
       'DELETE /distribution-center/4',
     ])

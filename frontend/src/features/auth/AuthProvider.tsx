@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function login(email: string, password: string): Promise<LoginResponse> {
     const res = await authApi.login(email, password)
     if (!res.requiresTwoFactor) {
-      tokenStore.set(res.accessToken, res.refreshToken)
+      tokenStore.set(res.accessToken)
       // Sembramos el cache con el usuario real. ¿Por qué setQueryData y
       // no invalidateQueries? Porque esta query nació DESHABILITADA (no
       // había token al montar) y localStorage no dispara re-renders:
@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function verify2FA(challengeToken: string, code: string): Promise<void> {
     const res = await authApi.verify2FA(challengeToken, code)
-    tokenStore.set(res.accessToken, res.refreshToken)
+    tokenStore.set(res.accessToken)
     queryClient.setQueryData(SESSION_KEY, await fetchMe())
   }
 
@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Revocamos el refresh token en el servidor antes de olvidar la sesión.
     // Si la red falla, el cliente se cierra igual: la seguridad local manda.
     try {
-      await authApi.logout(tokenStore.refresh)
+      await authApi.logout()
     } catch {
       // La sesión local se limpia de todos modos.
     }

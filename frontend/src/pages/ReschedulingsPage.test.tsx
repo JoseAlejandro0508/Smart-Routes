@@ -22,7 +22,7 @@ afterAll(() => server.close())
 
 beforeEach(() => {
   Object.assign(auth.user, { id: 'u-1', role: 'DeliveryPerson' })
-  tokenStore.set('test-access-token', 'test-refresh-token')
+  tokenStore.set('test-access-token')
 })
 
 afterEach(() => {

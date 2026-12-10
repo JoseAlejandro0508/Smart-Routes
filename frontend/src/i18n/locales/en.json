@@ -290,27 +290,10 @@
     "createError": "The order could not be registered.",
     "duplicate": "An equivalent order already exists in the same center. Review the information without losing what you wrote.",
     "fields": {
-      "description": "Description",
-      "descriptionPlaceholder": "e.g. Spare parts package",
-      "deliveryType": "Delivery type",
-      "priority": "Priority",
-      "weight": "Weight (kg)",
-      "entryDate": "Entry date",
-      "deadline": "Deadline",
-      "center": "Distribution center",
-      "centerLoading": "Loading centers…",
-      "centerUnavailable": "Centers not available for this role",
-      "centerSelect": "Select a center",
-      "centerForbidden": "The backend does not allow this role to query centers.",
-      "stop": "Stop",
-      "existingStop": "Existing stop",
-      "newAddress": "New address",
-      "address": "Address",
-      "zone": "Zone",
-      "zoneLoading": "Loading zones…",
-      "zoneUnavailable": "Zones not available",
-      "zoneSelect": "Select a zone",
-      "zonesForbidden": "The backend does not allow this role to query zones."
+      "priorityKeep": "Keep current priority",
+      "deliveryTypeKeep": "Keep current delivery type",
+      "stopSelect": "Select existing stop",
+      "stopSelectPlaceholder": "Select a stop"
     },
     "types": {
       "Parcel": "Parcel",
@@ -365,13 +348,7 @@
     "classifyForbidden": "Only the coordinator who created the order can reclassify it.",
     "classifyConflict": "The order is no longer pending or there is a duplicate order.",
     "classifyNotFound": "Order or stop not found.",
-    "cancel": "Cancel",
-    "fields": {
-      "priorityKeep": "Keep current priority",
-      "deliveryTypeKeep": "Keep current delivery type",
-      "stopSelect": "Select existing stop",
-      "stopSelectPlaceholder": "Select a stop"
-    }
+    "cancel": "Cancel"
   },
   "stops": {
     "eyebrow": "Operations",
@@ -713,7 +690,12 @@
     "chart": "Chart",
     "visualSummary": "Visual summary",
     "chartLoading": "Loading chart…",
-    "topTenNote": "View limited to the top 10 records when applicable (frontend).",
+    "priority": {
+      "title": "How to read the priority correlation",
+      "spearman": "ρ is Spearman's coefficient (from −1 to 1): a positive value means higher priority tends to go with a higher on-time rate; a negative one means the opposite.",
+      "sample": "With n < 5 the sample has no practical validity and with n < 30 the estimate is unstable; the Note column says it row by row.",
+      "causality": "Correlation does not imply causation: it does not prove the priority causes the delay."
+    },
     "rows": "{{count}} rows",
     "filters": {
       "center": "Filter by center",
@@ -820,6 +802,11 @@
       "Low": "Low",
       "Medium": "Medium",
       "Urgent": "Urgent"
-    }
+    },
+    "availabilityTitle": "My availability",
+    "availabilityHint": "Whether you can take a new stop; it is reflected at once in the operational state.",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "availabilityError": "The availability could not be updated."
   }
 }

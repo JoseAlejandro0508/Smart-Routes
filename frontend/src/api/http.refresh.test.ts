@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('interceptor de renovación', () => {
   it('renueva el token ante un 401 y reintenta la petición original', async () => {
-    tokenStore.set('access-viejo', 'refresh-viejo')
+    tokenStore.set('access-viejo')
 
     const refresh = vi
       .spyOn(axios, 'post')
@@ -46,15 +46,14 @@ describe('interceptor de renovación', () => {
 
     const response = await http.get('/recurso-protegido')
 
-    expect(refresh).toHaveBeenCalledWith('/api/auth/refresh', { refreshToken: 'refresh-viejo' })
+    expect(refresh).toHaveBeenCalledWith('/api/auth/refresh', {}, { withCredentials: true })
     expect(response.data.authorization).toBe('Bearer access-nuevo')
     expect(calls).toBe(2)
     expect(tokenStore.access).toBe('access-nuevo')
-    expect(tokenStore.refresh).toBe('refresh-nuevo')
   })
 
   it('limpia la sesión y avisa cuando la renovación falla', async () => {
-    tokenStore.set('access-viejo', 'refresh-viejo')
+    tokenStore.set('access-viejo')
 
     vi.spyOn(axios, 'post').mockRejectedValue(new Error('refresh inválido'))
     http.defaults.adapter = async (config) => {
@@ -69,12 +68,11 @@ describe('interceptor de renovación', () => {
     })
 
     expect(tokenStore.access).toBeNull()
-    expect(tokenStore.refresh).toBeNull()
     expect(expired).toHaveBeenCalledTimes(1)
   })
 
   it('usa URL absoluta de refresh cuando VITE_API_URL es absoluta', async () => {
-    tokenStore.set('access-viejo', 'refresh-viejo')
+    tokenStore.set('access-viejo')
 
     const originalApiUrl = import.meta.env.VITE_API_URL
     // @ts-ignore import.meta.env se puede reasignar en pruebas
@@ -101,7 +99,8 @@ describe('interceptor de renovación', () => {
 
     expect(refresh).toHaveBeenCalledWith(
       'https://api.example.com/api/auth/refresh',
-      { refreshToken: 'refresh-viejo' },
+      {},
+      { withCredentials: true },
     )
     expect(response.data.authorization).toBe('Bearer access-nuevo')
     expect(calls).toBe(2)

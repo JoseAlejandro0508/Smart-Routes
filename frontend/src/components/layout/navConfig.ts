@@ -50,6 +50,7 @@ const TODOS: User['role'][] = [
 ]
 const SOLO_ADMIN: User['role'][] = ['Administrator']
 
+/** Secciones del menú con los roles que pueden abrirlas. */
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'nav.home', icon: Home, roles: TODOS },
   { to: '/pedidos', labelKey: 'nav.orders', icon: Package, roles: ['LogisticsCoordinator'] },

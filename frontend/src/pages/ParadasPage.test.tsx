@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { tokenStore } from '../api/http'
 import { resetTestDb, testDb } from '../test/handlers/data'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 import { ParadasPage } from './ParadasPage'
 
@@ -13,7 +13,7 @@ afterAll(() => server.close())
 
 beforeEach(() => {
   resetTestDb()
-  tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+  tokenStore.set(TEST_ACCESS_TOKEN)
 })
 
 afterEach(() => {

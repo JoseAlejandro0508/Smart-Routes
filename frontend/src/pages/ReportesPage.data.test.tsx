@@ -28,7 +28,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 beforeEach(() => {
-  tokenStore.set('test-access-token', 'test-refresh-token')
+  tokenStore.set('test-access-token')
   exportPdf.mockClear()
   server.use(
     http.get('/api/reports/generated-routes', () => HttpResponse.json({
@@ -42,6 +42,15 @@ beforeEach(() => {
       ],
     })),
     http.get('/api/delivery/reports/by-center', () => HttpResponse.json([])),
+    http.get('/api/reports/priority-correlation', () => HttpResponse.json({
+      id: 'priority-correlation',
+      title: 'Correlación prioridad-rendimiento',
+      description: 'Spearman y Kendall por centro',
+      columns: ['Centro', 'Análisis', 'Coeficiente de Spearman', 'Kendall τb', 'Nota'],
+      rows: [
+        { Centro: 'Centro Habana', 'Análisis': 'Correlación de prioridad', 'Coeficiente de Spearman': 0.83, 'Kendall τb': 0.8, Nota: 'Muestra pequeña (n<30): estimación inestable' },
+      ],
+    })),
   )
 })
 
@@ -90,8 +99,7 @@ describe('ReportesPage con endpoint habilitado', () => {
     expect(screen.queryByText('Centro Norte')).not.toBeInTheDocument()
   })
 
-  it('cambia a gráfico y exporta el contenido actual a PDF', async () => {
-    const user = userEvent.setup()
+  it('cambia a gráfico y exporta el contenido actual a PDF', async () => {    const user = userEvent.setup()
     renderPage()
 
     await screen.findByText('Centro Habana')
@@ -104,5 +112,20 @@ describe('ReportesPage con endpoint habilitado', () => {
       title: 'Rutas generadas por centro',
       filename: 'reporte-generated-routes',
     })))
+  })
+
+  it('explica el coeficiente de Spearman, la muestra y la causalidad en priority-correlation', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await screen.findByText('Centro Habana')
+    await user.selectOptions(screen.getByLabelText('Reporte a consultar'), 'priority-correlation')
+
+    expect(await screen.findByText('Cómo leer la correlación de prioridad')).toBeInTheDocument()
+    expect(screen.getByText(/ρ es el coeficiente de Spearman/)).toBeInTheDocument()
+    expect(screen.getByText(/n < 5/)).toBeInTheDocument()
+    expect(screen.getByText(/no implica causalidad/)).toBeInTheDocument()
+    // The sample warning of the row travels from the backend.
+    expect(screen.getByText(/Muestra pequeña \(n<30\)/)).toBeInTheDocument()
   })
 })
