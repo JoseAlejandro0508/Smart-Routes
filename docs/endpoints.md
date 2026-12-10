@@ -1033,6 +1033,9 @@ Con criterio nuevo:
 | DEL-01 | GET | `/api/delivery/routes` | Repartidor | 200 `AssignedRoute[]` | 401, 403 |
 | DEL-02 | POST | `/api/delivery/routes/{routeId}/stops/{orderId}` | Repartidor | 200 `AssignedStop` | 400, 401, 403, 404, 409 |
 | DEL-03 | GET | `/api/delivery/reports/by-center` | Admin/Coord/Sup/Repartidor | 200 `DeliveryCenterReport[]` | 401, 403 |
+| DEL-04 | POST | `/api/delivery/availability` | Repartidor | 200 | 400, 401, 403 |
+
+**`DEL-04`** guarda la disponibilidad del repartidor (y opcionalmente el estado de la parada que atiende) como estado operativo transitorio: el cambio viaja por el outbox y se aplica de forma atómica e idempotente al almacén (issue #19, ver `docs/estado-operativo-redis-outbox.md`). Body: `{ "isAvailable": true, "longitude": -82.36, "latitude": 23.13, "stopId": 7, "routeId": 2, "stopStatus": "InProgress" }`; `routeId` y `stopStatus` son obligatorios si se envía `stopId`.
 
 ### 13.2 Modelos
 

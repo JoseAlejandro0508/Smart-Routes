@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Smart_Routes.Application.Deliveries;
 using Smart_Routes.Application.Deliveries.Commands.RecordDelivery;
+using Smart_Routes.Application.Deliveries.Commands.UpdateDeliveryPersonAvailability;
 using Smart_Routes.Application.Deliveries.Queries.GetAssignedRoutes;
 using Smart_Routes.Application.Deliveries.Queries.GetDeliveryReportsByCenter;
 using Smart_Routes.Domain.Constants;
@@ -25,6 +26,10 @@ public class Deliveries : IEndpointGroup
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+        groupBuilder.MapPost(UpdateDeliveryPersonAvailability, "availability").RequireAuthorization(deliveryPerson)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
         groupBuilder.MapGet(GetDeliveryReportsByCenter, "reports/by-center");
     }
 
@@ -40,6 +45,14 @@ public class Deliveries : IEndpointGroup
     public static async Task<Ok<AssignedStopDto>> RecordDelivery(ISender sender, int routeId, int orderId, RecordDeliveryCommand request)
     {
         return TypedResults.Ok(await sender.Send(request with { RouteId = routeId, OrderId = orderId }));
+    }
+
+    [EndpointSummary("Update delivery person availability")]
+    [EndpointDescription("Reports the delivery person's availability and last known location, and optionally the status of the stop they are serving. The change travels through the outbox and is applied to the operational store atomically.")]
+    public static async Task<Results<Ok, BadRequest>> UpdateDeliveryPersonAvailability(ISender sender, UpdateDeliveryPersonAvailabilityCommand request)
+    {
+        await sender.Send(request);
+        return TypedResults.Ok();
     }
 
     [EndpointSummary("Delivery reports by center")]

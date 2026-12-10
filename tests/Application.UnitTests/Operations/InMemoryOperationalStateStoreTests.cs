@@ -134,6 +134,20 @@ public class InMemoryOperationalStateStoreTests
         availability.IsAvailable.ShouldBe(stop.RouteId % 2 == 0);
     }
 
+    [Test]
+    public async Task ApplyWithoutStopOnlyChangesTheAvailability()
+    {
+        var update = new OperationalUpdate(
+            "op-1",
+            new DeliveryAvailability("marco", false, Center, Now),
+            Stop: null);
+
+        (await _store.ApplyAsync(update)).ShouldBeTrue();
+
+        (await _store.GetAvailabilityAsync("marco"))!.IsAvailable.ShouldBeFalse();
+        (await _store.GetStopStateAsync(0)).ShouldBeNull();
+    }
+
     private static OperationalUpdate Update(string operationId, bool available, StopStatus status) =>
         new(
             operationId,

@@ -11,7 +11,7 @@ solo conservan los datos permanentes.
 - disponibilidad por repartidor y búsqueda de repartidores disponibles en un radio;
 - estado de una parada;
 - distancia entre un repartidor y una parada;
-- `ApplyAsync`, que aplica disponibilidad y parada juntas de forma atómica e idempotente.
+- `ApplyAsync`, que aplica disponibilidad y parada juntas de forma atómica e idempotente. La parada es opcional: `POST /api/delivery/availability` puede cambiar solo la disponibilidad.
 
 Hay dos adaptadores en `src/Infrastructure/Operations`:
 
