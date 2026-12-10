@@ -31,8 +31,8 @@
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
 | Admin roles | 11 | Implementado | ROLE-08 incluye los centros asignados |
-| Centros | 11 | Parcial | Solo admin; alta incompleta |
-| Zonas | 4 | Parcial | Solo admin |
+| Centros | 11 | Parcial | Lectura de catálogo para admin, coordinador y supervisor (CTR-01/02); alta incompleta |
+| Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
 | Reprogramaciones | 3 | Implementado | |
 | Dashboard | 1 | Implementado | El frontend lo mantiene apagado en `capabilities.ts` |
@@ -229,8 +229,8 @@ No hay otros endpoints paginados en el cuerpo.
 | ROLE-09 | GET | `/api/admin/manage-roles/coordinators` | Bearer | 200 |
 | ROLE-10 | GET | `/api/admin/manage-roles/supervisors` | Admin | 200 |
 | ROLE-11 | PUT | `/api/admin/manage-roles/users/{userId}/role` | Admin | 204 |
-| CTR-01 | GET | `/api/admin/distribution-center/get-all` | Admin | 200 |
-| CTR-02 | GET | `/api/admin/distribution-center/{id}` | Admin | 200 |
+| CTR-01 | GET | `/api/admin/distribution-center/get-all` | Admin, coordinador, supervisor | 200 |
+| CTR-02 | GET | `/api/admin/distribution-center/{id}` | Admin, coordinador, supervisor | 200 |
 | CTR-03 | POST | `/api/admin/distribution-center/create-distribution-center` | Admin | 204 |
 | CTR-04 | PUT | `/api/admin/distribution-center/{id}` | Admin | 204 |
 | CTR-05 | DELETE | `/api/admin/distribution-center/{id}` | Admin | 204 |
@@ -883,7 +883,7 @@ Con criterio nuevo:
 
 **Fuente:** `src/Web/Endpoints/AdminManagement/DistributionCenters.cs`.
 
-> Todos los endpoints requieren `Administrator`. El coordinador necesita leer centros y zonas para operar; esa lectura no está habilitada. Ver [R-02](#16-hallazgos-de-integración).
+> La lectura (`CTR-01`, `CTR-02`) está disponible para `Administrator`, `LogisticsCoordinator` y `OperationsSupervisor`; el resto de operaciones requiere `Administrator`. El coordinador además dispone de `GET /api/distribution-center/get-by-filter` con alcance a sus centros. Ver [R-02](#16-hallazgos-de-integración).
 
 ### 11.1 Endpoints
 
@@ -1278,7 +1278,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | ID | Severidad | Hallazgo | Evidencia | Acción |
 |---|---|---|---|---|
 | R-01 | Alta | Clasificación de pedidos no existía (dashboard y reportes implementados) | `src/Web/Endpoints` | **Resuelto (2026-12-07):** `PATCH /api/Orders/{id}/classification` |
-| R-02 | Alta | Coordinador no puede leer centros/zonas | `DistributionCenters.cs`, `ZonesManagement.cs` | Ampliar permisos o crear endpoints de catálogo |
+| R-02 | Alta | ~~Coordinador no puede leer centros/zonas~~ **Resuelto** | `DistributionCenters.cs`, `ZonesManagement.cs` | Lectura de `CTR-01`/`CTR-02` ampliada a coordinador y supervisor; zonas ya era legible por autenticados (2026-12-09) |
 | R-03 | Alta | `RouteDto` no incluye estado de revisión | `RouteDto.cs` | Añadir `reviewState`/`latestReview` |
 | R-04 | Alta | Lista de pedidos y creación no coinciden | `Orders.cs` vs `orders.api.ts` | Adaptar el cliente a array + cabeceras y a `OrderResponse` |
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
@@ -1298,7 +1298,7 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 
 ### 16.1 Decisiones pendientes
 
-1. ¿El coordinador podrá leer centros y zonas?
+1. ~~¿El coordinador podrá leer centros y zonas?~~ Resuelto: lectura de centros habilitada a coordinador y supervisor (`CTR-01`/`CTR-02`); zonas ya era legible por autenticados.
 2. ¿Se añadirá `reviewState`/`latestReview` a `RouteDto`?
 3. ¿Se corrige `balanceCritertiaId` o se acepta `newBalanceCriterionId`?
 4. ¿Quién puede listar pedidos y generar rutas?

@@ -1,8 +1,9 @@
 # Backend pendiente — Smart Routes
 
 **Proyecto:** Smart Routes  
-**Ubicación:** `backend.md` (raíz del repositorio)  
+**Ubicación:** `frontend/Tasks_Folder/backend.md`  
 **Fecha:** 02/12/2026  
+**Última revisión:** 09/12/2026  
 **Objetivo:** documentar qué capacidades faltan en el backend para que el frontend pueda terminar sus tareas pendientes.  
 **Documento relacionado:** `docs/endpoints.md` (contrato verificado), `frontend/Tasks_Folder/tasklist.md`, `frontend/Tasks_Folder/PLAN_TERMINACION.md`.
 
@@ -10,19 +11,19 @@
 
 ## 1. Resumen ejecutivo
 
-El backend expone **56 endpoints de producto** implementados. Faltan **tres capacidades completas** que el frontend ya consume o necesita, además de varias brechas de contrato y permisos que bloquean tareas del frontend:
+El backend expone los endpoints de producto documentados en `docs/endpoints.md`. Las **tres capacidades** que este documento señalaba como faltantes ya están implementadas; siguen abiertas varias brechas de contrato y permisos que bloquean tareas del frontend:
 
 | ID | Capacidad | Estado | Bloquea tareas frontend |
 |----|-----------|--------|-------------------------|
-| DASH-01 | `GET /api/dashboard/summary` | **No existe** | Tarea 5 (dashboard/reportes) |
-| REP-01 | `GET /api/reports/{reportId}` | **No existe** | Tarea 5 (reportes), E2E (tarea 28) |
-| ORD-04 | Clasificación / cambio de estado de pedido | **No existe** | Tarea 21 (botón "Clasificar") |
+| DASH-01 | `GET /api/dashboard/summary` | **Implementado** | Desbloqueada |
+| REP-01 | `GET /api/reports/{reportId}` | **Implementado** (6 de 6 reportes) | Desbloqueada |
+| ORD-04 | Clasificación / cambio de estado de pedido | **Implementado**: `PATCH /api/Orders/{id}/classification` | Desbloqueada; la UI aún no expone la acción |
 
 Además, existen brechas de contrato y permisos que impiden completar varias tareas del frontend sin cambios en el backend:
 
 | ID | Brecha | Severidad | Tareas frontend afectadas |
 |----|--------|-----------|---------------------------|
-| R-02 | Coordinador no puede leer centros/zonas | Alta | 11, 12 |
+| R-02 | ~~Coordinador no puede leer centros/zonas~~ **Resuelto (2026-12-09)** | Alta | 11, 12 |
 | R-03 | `RouteDto` no incluye estado de revisión (`reviewState`/`latestReview`) | Alta | 9 |
 | R-05 | Revisión usa `balanceCritertiaId` (errata); frontend envía `newBalanceCriterionId` | Alta | 10 |
 | R-07 | Crear centro no acepta `coveredZoneIds` ni devuelve ID | Media | 17 |
@@ -35,12 +36,12 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 
 ---
 
-## 2. Capacidades no implementadas (detalle)
+## 2. Capacidades del backend: estado actual
 
 ### 2.1 Dashboard — DASH-01
 
 **Endpoint esperado:** `GET /api/dashboard/summary`  
-**Rol:** todos los autenticados (o al menos coordinador/admin)  
+**Rol:** administrador, supervisor, coordinador y repartidor  
 **Forma esperada por el frontend** (`frontend/src/api/dashboard.api.ts`):
 
 ```json
@@ -53,9 +54,9 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 }
 ```
 
-**Estado:** no existe en `src/Web/Endpoints`.  
-**Impacto:** la tarea 5 del frontend muestra "Pendiente de backend" mediante flags en `src/api/capabilities.ts` (`dashboardSummary: false`).  
-**Acción:** implementar el endpoint o mantener el estado "Pendiente de backend" sin inventar datos.
+**Estado:** implementado en `src/Web/Endpoints/Dashboard.cs` (grupo `/api/dashboard`), con la consulta en `src/Application/Dashboard/Queries/GetDashboardSummary`.  
+**Impacto:** resuelto. El flag `dashboardSummary` de `src/api/capabilities.ts` está activo y la página del dashboard consume datos reales.  
+**Acción:** ninguna; mantener el contrato sincronizado si cambia el DTO.
 
 ### 2.2 Reportes — REP-01
 
@@ -82,32 +83,33 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 }
 ```
 
-**Estado:** no existe. El único reporte real es `DEL-03` (`GET /api/delivery/reports/by-center`), que no cubre los seis reportes del frontend.  
-**Impacto:** tarea 5 (reportes) y E2E de reportes (tarea 28).  
-**Acción:** implementar `GET /api/reports/{reportId}` con los seis reportes, o documentar que no están en alcance y eliminar el botón/interfaz correspondiente.
+**Estado:** implementado con los seis reportes; el contrato está en `docs/endpoints.md` §15.2.  
+**Impacto:** resuelto para los reportes analíticos; el reporte de entregas por centro (`DEL-03`) sigue disponible.  
+**Acción:** ninguna pendiente en backend.
 
 ### 2.3 Clasificación de pedidos — ORD-04
 
 **Endpoint esperado:** cambio de `OrderStatus` / clasificación de prioridad de un pedido.  
 **Rol:** coordinador  
-**Forma esperada:** sin contrato definido aún.  
-**Estado:** no existe. El frontend tiene un botón "Clasificar" deshabilitado en `PedidosPage`.  
-**Impacto:** tarea 21 ("Decidir qué hacer con 'Clasificar'").  
-**Acción:** decidir si está en alcance. Si sí, implementar con contrato explícito. Si no, eliminar el botón del frontend.
+**Forma esperada:** ver `docs/endpoints.md` §6.5.  
+**Estado:** implementado como `PATCH /api/Orders/{id}/classification` (ver `docs/endpoints.md` §6.5).  
+**Impacto:** resuelto en backend; la tarea 21 se cerró eliminando el botón "Clasificar" del frontend.  
+**Acción:** decidir si la UI vuelve a exponer la clasificación de pedidos pendientes.
 
 ---
 
 ## 3. Brechas de contrato (detalle)
 
-### 3.1 R-02 — Coordinador no puede leer centros/zonas
+### 3.1 R-02 — Coordinador no puede leer centros/zonas ✅ RESUELTO (2026-12-09)
 
 **Endpoints afectados:**
-- `GET /api/admin/distribution-center/get-all` (solo `Administrator`)
-- `GET /api/admin/zones/get-all` (solo `Administrator`)
+- `GET /api/admin/distribution-center/get-all` (CTR-01)
+- `GET /api/admin/distribution-center/{id}` (CTR-02)
+- `GET /api/admin/zones/get-all` (ZONE-01)
 
-**Problema:** el coordinador necesita leer centros y zonas para generar rutas y filtrar pedidos, pero esos endpoints están restringidos a `Administrator`.  
-**Tareas frontend afectadas:** 11 (catálogo de centros y zonas), 12 (permisos y navegación).  
-**Acción:** ampliar los permisos de lectura a `LogisticsCoordinator` (y `OperationsSupervisor` si corresponde), o crear endpoints de catálogo de lectura para el coordinador.
+**Problema:** el coordinador necesita leer centros y zonas para generar rutas y filtrar pedidos, pero los endpoints de centros estaban restringidos a `Administrator`.  
+**Solución aplicada:** en `src/Web/Endpoints/AdminManagement/DistributionCenters.cs` la lectura de CTR-01/CTR-02 ahora permite `Administrator`, `LogisticsCoordinator` y `OperationsSupervisor`; las mutaciones siguen siendo solo de administrador. Zonas ya era legible por cualquier autenticado (ZONE-01).  
+**Tareas frontend afectadas:** 11 (catálogo de centros y zonas), 12 (permisos y navegación) — desbloqueadas en el backend.
 
 ### 3.2 R-03 — `RouteDto` no incluye estado de revisión
 
@@ -193,15 +195,15 @@ La siguiente tabla relaciona cada tarea del frontend (`tasklist.md` y `ui-ux-tas
 
 | Tarea | Nombre | Bloqueada por | Qué se necesita del backend |
 |-------|--------|---------------|------------------------------|
-| 5 | Dashboard y reportes sin mocks | DASH-01, REP-01 | `GET /api/dashboard/summary` y `GET /api/reports/{reportId}`, o confirmar que no están en alcance |
+| 5 | Dashboard y reportes sin mocks | Ninguna: DASH-01 y REP-01 implementados | Ya no requiere backend; conectar la UI a los endpoints existentes |
 | 6 | Smoke test con backend real por rol | Varias (R-02, R-03, etc.) | Que los endpoints existan y respondan correctamente para los 4 roles |
 | 9 | Mostrar el estado real de las rutas | R-03 | `reviewState` / `latestReview` en `RouteDto` |
 | 10 | Enviar bien el criterio de reconfección | R-05 | Aceptar `newBalanceCriterionId` (o corregir `balanceCritertiaId`) |
-| 11 | Catálogo de centros y zonas para el coordinador | R-02 | Lectura de centros/zonas para `LogisticsCoordinator` |
-| 12 | Alinear navegación, botones y permisos | R-02, R-18 | Permisos reales alineados con la UI |
+| 11 | Catálogo de centros y zonas para el coordinador | ~~R-02~~ | Lectura habilitada en el backend; queda el trabajo de UI |
+| 12 | Alinear navegación, botones y permisos | R-18 | Permisos reales alineados con la UI |
 | 17 | Guardar zonas al crear un centro | R-07 | `create-distribution-center` que acepte zonas y devuelva ID (o usar dos pasos) |
 | 18 | Mejorar reprogramaciones | R-10 | Nombre real del coordinador y transición `InProgress` |
-| 21 | Decidir qué hacer con "Clasificar" | ORD-04 | Endpoint de clasificación o confirmar eliminación del botón |
+| 21 | Decidir qué hacer con "Clasificar" | Ninguna: ORD-04 implementado | La UI puede reintroducir la acción si el equipo lo decide |
 | 25 | Decidir almacenamiento del refresh token | R-13 | Cookie `httpOnly` para refresh, o documento de riesgo |
 | 28 | E2E con Playwright | DASH-01, REP-01, ORD-04, R-02, R-03 | Todos los endpoints de los flujos E2E implementados |
 
@@ -209,7 +211,7 @@ La siguiente tabla relaciona cada tarea del frontend (`tasklist.md` y `ui-ux-tas
 
 ## 5. Endpoints existentes (para referencia rápida)
 
-Extraído de `docs/endpoints.md` §4 (mapa de endpoints). Los que faltan están marcados como "No existe" en la sección 2 de este documento.
+Extraído de `docs/endpoints.md` §4 (mapa de endpoints). El detalle actualizado de cada capacidad está en la sección 2 de este documento.
 
 | Grupo | Endpoints implementados |
 |-------|-------------------------|
@@ -223,7 +225,9 @@ Extraído de `docs/endpoints.md` §4 (mapa de endpoints). Los que faltan están 
 | Zonas (4) | get-all, create, update, delete |
 | Entregas (3) | GET `/api/delivery/routes`, POST `/api/delivery/routes/{routeId}/stops/{orderId}`, GET `/api/delivery/reports/by-center` |
 | Reprogramaciones (3) | GET `/api/reschedulings`, POST `/api/reschedulings`, POST `/api/reschedulings/{id}/resolve` |
-| **No existen** | `GET /api/dashboard/summary`, `GET /api/reports/{reportId}`, clasificación de pedidos |
+| Dashboard (1) | GET `/api/dashboard/summary` |
+| Reportes (1) | GET `/api/reports/{reportId}` (6 reportes) |
+| Clasificación (1) | PATCH `/api/Orders/{id}/classification` |
 
 ---
 
@@ -245,11 +249,10 @@ Datos demo: zonas `Centro`, `Vedado`, `Plaza`; centro `Centro Habana` (cubre las
 
 ## 7. Próximos pasos sugeridos (backend)
 
+DASH-01, REP-01 y ORD-04 ya están resueltos y no requieren más trabajo de backend.
+
 1. **Alta prioridad (bloquean frontend):**
-   - Implementar `GET /api/dashboard/summary` o confirmar "Pendiente de backend" definitivo.
-   - Implementar `GET /api/reports/{reportId}` para los seis reportes, o quitar la interfaz del frontend.
-   - Definir si se implementa clasificación de pedidos (`ORD-04`) o eliminar el botón "Clasificar".
-   - Ampliar lectura de centros/zonas al coordinador (`R-02`).
+   - ~~Ampliar lectura de centros/zonas al coordinador (`R-02`).~~ Resuelto 2026-12-09.
    - Añadir `reviewState`/`latestReview` a `RouteDto` (`R-03`).
    - Acordar el campo `balanceCritertiaId` / `newBalanceCriterionId` (`R-05`).
 
@@ -270,4 +273,4 @@ Datos demo: zonas `Centro`, `Vedado`, `Plaza`; centro `Centro Habana` (cubre las
 
 - Cualquier cambio en un endpoint debe reflejarse en `docs/endpoints.md` en el mismo cambio (regla de trabajo del frontend).
 - Los pendientes de backend deben documentarse con responsable en `frontend/Tasks_Folder/tasklist.md` y `docs/endpoints.md`.
-- El frontend mantiene flags en `frontend/src/api/capabilities.ts` (`dashboardSummary`, `reports`) que se activan cuando el backend implementa el endpoint.
+- El frontend mantiene flags en `frontend/src/api/capabilities.ts` (`dashboardSummary`, `reports`), ambos activos porque los endpoints ya existen.
