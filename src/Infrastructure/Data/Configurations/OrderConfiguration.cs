@@ -83,8 +83,15 @@ public class DeliveryRecordConfiguration : IEntityTypeConfiguration<DeliveryReco
             .HasForeignKey<DeliveryRecord>(d => new { d.RouteId, d.OrderId })
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.ToTable(t => t.HasCheckConstraint(
-            "CK_DeliveryRecords_Result", DomainCheckConstraints.InEnum<DeliveryResult>("Result")));
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint(
+                "CK_DeliveryRecords_Result", DomainCheckConstraints.InEnum<DeliveryResult>("Result"));
+
+            // Multi-table rule (3.3): a delivery cannot be earlier than the approval of its route
+            // nor later than the rescheduling request of its order (#17).
+            t.HasTrigger("TR_DeliveryRecords_TemporalCoherence");
+        });
     }
 }
 
@@ -126,6 +133,10 @@ public class ReschedulingConfiguration : IEntityTypeConfiguration<Rescheduling>
                 "CK_Reschedulings_Status", DomainCheckConstraints.InEnum<ReschedulingStatus>("Status"));
             t.HasCheckConstraint(
                 "CK_Reschedulings_ManualResult", DomainCheckConstraints.InEnum<ManualResolution>("ManualResult", nullable: true));
+
+            // Multi-table rule (3.3): the request cannot be earlier than the route approval or
+            // the delivery attempt of the order (#18).
+            t.HasTrigger("TR_Reschedulings_TemporalCoherence");
         });
     }
 }

@@ -407,8 +407,12 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                     b.ToTable("DeliveryRecords", t =>
                         {
+                            t.HasTrigger("TR_DeliveryRecords_TemporalCoherence");
+
                             t.HasCheckConstraint("CK_DeliveryRecords_Result", "[Result] IN (0, 1)");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Smart_Routes.Domain.Entities.DistributionCenter", b =>
@@ -682,6 +686,8 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                     b.ToTable("Reschedulings", t =>
                         {
+                            t.HasTrigger("TR_Reschedulings_TemporalCoherence");
+
                             t.HasCheckConstraint("CK_Reschedulings_ManualResult", "[ManualResult] IS NULL OR [ManualResult] IN (0, 1, 2)");
 
                             t.HasCheckConstraint("CK_Reschedulings_Resolution", "([Status] = 2 AND [ManualResult] IS NOT NULL AND [ResolutionDate] IS NOT NULL) OR ([Status] <> 2 AND [ManualResult] IS NULL AND [ResolutionDate] IS NULL)");
@@ -690,6 +696,8 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                             t.HasCheckConstraint("CK_Reschedulings_Status", "[Status] IN (0, 1, 2)");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Smart_Routes.Domain.Entities.Review", b =>
@@ -740,10 +748,16 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                     b.ToTable("Reviews", t =>
                         {
+                            t.HasTrigger("TR_Reviews_DeliveryPersonDay");
+
+                            t.HasTrigger("TR_Reviews_TemporalCoherence");
+
                             t.HasCheckConstraint("CK_Reviews_Decision", "[Decision] IN (0, 1, 2)");
 
                             t.HasCheckConstraint("CK_Reviews_Observations", "[Decision] <> 1 OR [Observations] IS NOT NULL");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Smart_Routes.Domain.Entities.ReviewParameter", b =>
@@ -822,8 +836,12 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                     b.ToTable("Routes", t =>
                         {
+                            t.HasTrigger("TR_Routes_ReconfiguredFromReview");
+
                             t.HasCheckConstraint("CK_Routes_ScheduledDate", "CAST([ScheduledDate] AS date) >= CAST([Created] AS date)");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Smart_Routes.Domain.Entities.RouteOrder", b =>

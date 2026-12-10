@@ -6,6 +6,7 @@ using Shouldly;
 using Smart_Routes.Application.Common.Exceptions;
 using Smart_Routes.Application.Common.Interfaces;
 using Smart_Routes.Application.Routes.Services;
+using Smart_Routes.Application.UnitTests.Common;
 using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
 using Smart_Routes.Domain.Routing;
@@ -83,7 +84,7 @@ public class RouteGeneratorReschedulingTests
 
         // The stops have no coordinates and are not found, so the road network is not used.
         return new RouteGenerator(
-            _context, selector, Mock.Of<IRoadNetworkService>(), Mock.Of<IGeocodingService>(), NullLogger<RouteGenerator>.Instance)
+            _context, selector, Mock.Of<IRoadNetworkService>(), Mock.Of<IGeocodingService>(), new NoOpRowLock(), NullLogger<RouteGenerator>.Instance)
             .GenerateAsync(NewRoute, CancellationToken.None);
     }
 }

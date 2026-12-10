@@ -65,19 +65,24 @@ Implementadas las de una sola tabla: fecha programada no anterior a la creación
 ### 3.4 Integridad referencial
 Las FK, los nulos permitidos, el borrado restringido y el borrado en cascada de las rutas sin revisar coinciden con el informe.
 
-## Pendiente: reglas que necesitan disparadores
+## Reglas multi-tabla: disparadores y bloqueo pesimista
 
-Cruzan varias tablas, así que no se pueden expresar con claves ni `CHECK`. Quedan en los issues donde se implementa la lógica:
+Las reglas que cruzan varias tablas no se pueden expresar con claves ni `CHECK`. Están implementadas en dos capas complementarias (migración `MultiTableIntegrityTriggers`):
 
-| Regla del informe | Issue |
-|---|---|
-| Pedido vigente único en rutas pendientes o aprobadas | #9 |
-| Coherencia ruta–parada | #11 |
-| Ruta reconfeccionada del mismo centro que la revisada y con el criterio indicado | #15 |
-| Un repartidor sin dos rutas aprobadas el mismo día; repartidor asignado al centro | #16 |
-| Fechas entre tablas: revisión posterior a la creación de la ruta, entrega posterior a la aprobación, etc. | #14, #17, #18 |
+1. **Disparadores de SQL Server** (`TR_*`), que protegen la base ante cualquier vía de escritura, incluido SQL directo. Los errores de disparador (números 50100-50112) se traducen en la API a **409 Conflict** con el mensaje de la regla; las violaciones de índices únicos también dan 409.
+2. **Validación en los comandos con bloqueo pesimista** (`IRowLock` → `UPDLOCK, HOLDLOCK, NOWAIT` dentro de `ITransactionRunner`): las asignaciones concurrentes se serializan y la que pierde recibe un 409 inmediato en vez de un duplicado o un interbloqueo. Las claves se bloquean siempre en orden ascendente de PK (repartidor → ruta → pedido → reprogramación).
 
-La generación automática (PR #54) ya respeta en la aplicación la coherencia ruta–parada, el centro de la ruta y el pedido vigente único (solo toma pedidos pendientes), pero eso no sustituye a los disparadores.
+| Regla del informe | Issue | Disparador | Validación en el comando |
+|---|---|---|---|
+| Pedido vigente único en rutas pendientes o aprobadas | #9 | `TR_RouteOrders_ActiveOrderUnique` | `RouteGenerator` bloquea los pedidos y revalida tras el bloqueo |
+| Coherencia ruta–parada | #11 | `TR_RouteStops_RouteCoherence` | La generación valida centro y zonas cubiertas |
+| Revisión tras la ruta y distinta de las anteriores | #14 | `TR_Reviews_TemporalCoherence` | `AddReview` bloquea la ruta e impide revisar rutas con entregas o reconfeccionadas |
+| Ruta reconfeccionada del mismo centro y con el criterio indicado | #15 | `TR_Routes_ReconfiguredFromReview` | `AddReview` valida el criterio y `RegenerateAsync` copia centro y criterio |
+| Repartidor sin dos rutas aprobadas el mismo día y asignado al centro | #16 | `TR_Reviews_DeliveryPersonDay` | `Generate` valida la asignación; `AddReview` bloquea al repartidor y valida ambas reglas al aprobar |
+| Entrega posterior a la aprobación y anterior a la reprogramación | #17 | `TR_DeliveryRecords_TemporalCoherence` | `RecordDelivery` valida las fechas del §3.3 |
+| Reprogramación posterior a la aprobación y a la entrega | #18 | `TR_Reschedulings_TemporalCoherence` | `CreateRescheduling`/`ResolveRescheduling` bloquean ruta, pedido y solicitud |
+
+Los datos de demostración guardan cada ruta completa antes de la siguiente (`SampleDataSeeder`), porque los disparadores exigen que una ruta esté terminada antes de reutilizar sus pedidos. Las pruebas funcionales `MultiTableTriggerTests` insertan por SQL directo cada violación y comprueban que el disparador la rechaza.
 
 ## Otros hallazgos fuera de alcance
 

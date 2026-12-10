@@ -1,6 +1,8 @@
 using Smart_Routes.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Smart_Routes.Web.Infrastructure;
 
@@ -10,6 +12,11 @@ namespace Smart_Routes.Web.Infrastructure;
 /// <see cref="UnauthorizedAccessException"/> → 401, and <see cref="ForbiddenAccessException"/> → 403.
 /// Unrecognised exceptions are not handled and fall through to the default middleware.
 /// </summary>
+/// <remarks>
+/// Database errors raised by the integrity triggers or by the unique indexes become a 409 Conflict
+/// with the message of the trigger, so a rule enforced in SQL Server is reported like any other
+/// conflict instead of a 500.
+/// </remarks>
 public class ProblemDetailsExceptionHandler : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -42,6 +49,24 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
                 Title = "Conflict",
                 Detail = ce.Message
             }),
+            // Integrity trigger (report 3.1-3.3): THROW with a number from 50000 up.
+            DbUpdateException { InnerException: SqlException sql } when sql.Number >= 50000 =>
+                (StatusCodes.Status409Conflict, new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                    Title = "Conflict",
+                    Detail = sql.Message.Trim()
+                }),
+            // Unique index (duplicate prevention of orders, one record per order-in-route, ...).
+            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } } =>
+                (StatusCodes.Status409Conflict, new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                    Title = "Conflict",
+                    Detail = "Ya existe un registro con los mismos datos (restricción de unicidad)."
+                }),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, new ProblemDetails
             {
                 Status = StatusCodes.Status401Unauthorized,

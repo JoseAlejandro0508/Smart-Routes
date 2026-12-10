@@ -1,5 +1,6 @@
 using FluentValidation.Results;
 using Microsoft.Extensions.Logging;
+using Smart_Routes.Application.Common.Exceptions;
 using Smart_Routes.Application.Common.Interfaces;
 using Smart_Routes.Domain.Entities;
 using Smart_Routes.Domain.Enums;
@@ -28,6 +29,7 @@ public sealed class RouteGenerator : IRouteGenerator
     private readonly RouteOrderSelector _selector;
     private readonly IRoadNetworkService _roadNetwork;
     private readonly IGeocodingService _geocoding;
+    private readonly IRowLock _rowLock;
     private readonly ILogger<RouteGenerator> _logger;
 
     /// <summary>Creates the generator.</summary>
@@ -36,12 +38,14 @@ public sealed class RouteGenerator : IRouteGenerator
         RouteOrderSelector selector,
         IRoadNetworkService roadNetwork,
         IGeocodingService geocoding,
+        IRowLock rowLock,
         ILogger<RouteGenerator> logger)
     {
         _context = context;
         _selector = selector;
         _roadNetwork = roadNetwork;
         _geocoding = geocoding;
+        _rowLock = rowLock;
         _logger = logger;
     }
 
@@ -75,6 +79,27 @@ public sealed class RouteGenerator : IRouteGenerator
                     "Orders",
                     "No hay pedidos pendientes en el centro que cumplan el criterio de equilibrio para esa fecha.")
             });
+        }
+
+        // Two generations can select the same orders before either saves. They are locked in
+        // ascending id order and checked again afterwards: the second one gets a 409, not a duplicate.
+        var selectedOrderIds = selection.Selected.Select(c => c.OrderId).Order().ToList();
+        await _rowLock.LockOrdersAsync(selectedOrderIds, cancellationToken);
+
+        var taken = await _context.RouteOrders
+            .Where(ro =>
+                selectedOrderIds.Contains(ro.OrderId) &&
+                ro.RouteId != route.Id &&
+                ro.DeliveryRecord == null &&
+                (ro.Rescheduling == null || ro.Rescheduling.Status != ReschedulingStatus.Resolved) &&
+                (!ro.Route.Reviews.Any() ||
+                 ro.Route.Reviews.OrderByDescending(r => r.Created).First().Decision != ReviewDecision.Rejected))
+            .Select(ro => new { ro.OrderId, ro.RouteId })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (taken is not null)
+        {
+            throw new ConflictException($"El pedido {taken.OrderId} ya está asignado a la ruta {taken.RouteId}.");
         }
 
         var stopIds = selection.Selected.Select(c => c.StopId).Distinct().ToList();

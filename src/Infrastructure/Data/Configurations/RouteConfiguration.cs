@@ -50,6 +50,11 @@ public class RouteConfiguration : IEntityTypeConfiguration<Route>
 
             // CreationDate was replaced by the audit column Created, so the check compares with it (3.3).
             t.HasCheckConstraint("CK_Routes_ScheduledDate", "CAST([ScheduledDate] AS date) >= CAST([Created] AS date)");
+
+            // Multi-table rules (3.1-3.3) enforced by SQL Server triggers: a reconfigured route must
+            // be of the same center as the reviewed one and apply the criterion of its review (#15).
+            // EF must know the trigger to use OUTPUT INTO when it reads back the identity.
+            t.HasTrigger("TR_Routes_ReconfiguredFromReview");
         });
     }
 }
@@ -157,6 +162,12 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
                 $"[Decision] <> {(int)ReviewDecision.Rejected} OR [Observations] IS NOT NULL");
             t.HasCheckConstraint(
                 "CK_Reviews_Decision", DomainCheckConstraints.InEnum<ReviewDecision>("Decision"));
+
+            // Multi-table rules (3.1-3.3): one approved route per delivery person and day, the
+            // delivery person assigned to the center (#16), and reviews after the route and after
+            // the previous reviews (#14).
+            t.HasTrigger("TR_Reviews_DeliveryPersonDay");
+            t.HasTrigger("TR_Reviews_TemporalCoherence");
         });
     }
 }

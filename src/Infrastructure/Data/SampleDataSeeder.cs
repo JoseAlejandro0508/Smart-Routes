@@ -154,78 +154,95 @@ public class SampleDataSeeder
             },
             new BalanceParameter { Name = "Mínimo de pedidos", Metric = BalanceMetric.OrderCount, Operator = ComparisonOperator.GreaterThanOrEqual, AppliedValue = 4 });
 
-        AddHabanaRoutes(habana, AddOrders(habana, _users.Ana, "CH", 21, habanaStops), shortRoutes, perishables);
-        AddEsteRoutes(este, AddOrders(este, _users.Pedro, "CE", 22, esteStops), shortRoutes, perishables);
-        AddSurRoutes(sur, AddOrders(sur, _users.Pedro, "CS", 22, surStops), shortRoutes, perishables);
-
-        // A single save, so a failure does not leave half of the data.
-        await _context.SaveChangesAsync(cancellationToken);
+        // Each route is saved as it is added (see the route methods): the database triggers of the
+        // multi-table rules must see every route complete before the next one reuses its orders.
+        await AddHabanaRoutesAsync(habana, AddOrders(habana, _users.Ana, "CH", 21, habanaStops), shortRoutes, perishables, cancellationToken);
+        await AddEsteRoutesAsync(este, AddOrders(este, _users.Pedro, "CE", 22, esteStops), shortRoutes, perishables, cancellationToken);
+        await AddSurRoutesAsync(sur, AddOrders(sur, _users.Pedro, "CS", 22, surStops), shortRoutes, perishables, cancellationToken);
     }
 
     // In each center the routes are added in chronological order, because each one changes the status of
     // its orders. The last orders are not in any route, so the generator has something to work with.
 
-    private void AddHabanaRoutes(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables)
+    private async Task AddHabanaRoutesAsync(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables, CancellationToken cancellationToken)
     {
         var first = AddRoute(center, _users.Ana, _users.Marco, shortRoutes, -10, orders[0..6]);
         Approve(first, _users.Sofia);
         Deliver(first, Outcome.OnTime, Outcome.OnTime, Outcome.Late, Outcome.OnTime, Outcome.FailedAndRescheduled, Outcome.OnTime);
+        // Saved before the next route reuses one of its orders: the triggers must see this route
+        // complete (delivery records and resolved reschedulings included).
+        await _context.SaveChangesAsync(cancellationToken);
 
         var second = AddRoute(center, _users.Ana, _users.Laura, perishables, -8, [orders[4], .. orders[6..10]]);
         Approve(second, _users.Sofia);
         Deliver(second, Outcome.Late, Outcome.OnTime, Outcome.OnTime, Outcome.FailedAndReturned, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         // Rejected, and its orders went out in a route generated the next day.
         var rejected = AddRoute(center, _users.Ana, _users.Marco, shortRoutes, -4, orders[10..14], createdDaysBefore: 2);
         Reject(rejected, _users.Raul, "El peso supera lo que admite el vehículo.");
+        await _context.SaveChangesAsync(cancellationToken);
+
         var replacement = AddRoute(center, _users.Ana, _users.Marco, perishables, -4, orders[10..14]);
         Approve(replacement, _users.Raul);
         Deliver(replacement, Outcome.OnTime, Outcome.Late, Outcome.OnTime, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         // In modification: the supervisor asked to rebuild it with another criterion. The new route waits for its review.
         var toModify = AddRoute(center, _users.Ana, _users.Laura, shortRoutes, 2, orders[14..17], createdDaysBefore: 3);
         var review = Reject(toModify, _users.Sofia, "Incluir más perecederos.", perishables);
+        await _context.SaveChangesAsync(cancellationToken);
+
         var reconfigured = AddRoute(center, _users.Ana, _users.Laura, perishables, 2, orders[14..17], createdDaysBefore: 3);
         reconfigured.Created = review.Created.AddMinutes(1);
         reconfigured.OriginReview = review;
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    private void AddEsteRoutes(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables)
+    private async Task AddEsteRoutesAsync(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables, CancellationToken cancellationToken)
     {
         var first = AddRoute(center, _users.Pedro, _users.Diego, perishables, -9, orders[0..6]);
         Approve(first, _users.Raul);
         Deliver(first, Outcome.OnTime, Outcome.OnTime, Outcome.OnTime, Outcome.FailedAndRescheduled, Outcome.Late, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         // The fourth order fails again here and is delivered in its third route.
         var second = AddRoute(center, _users.Pedro, _users.Elena, shortRoutes, -7, [orders[3], .. orders[6..10]]);
         Approve(second, _users.Raul);
         Deliver(second, Outcome.FailedAndRescheduled, Outcome.OnTime, Outcome.OnTime, Outcome.OnTime, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         var third = AddRoute(center, _users.Pedro, _users.Diego, perishables, -3, [orders[3], .. orders[10..13]]);
         Approve(third, _users.Sofia);
         Deliver(third, Outcome.Late, Outcome.OnTime, Outcome.Failed, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         // Today's route, still without deliveries.
         var current = AddRoute(center, _users.Pedro, _users.Elena, shortRoutes, 0, orders[13..16]);
         Approve(current, _users.Raul);
         Deliver(current, Outcome.NotAttempted, Outcome.PendingRequest, Outcome.NotAttempted);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    private void AddSurRoutes(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables)
+    private async Task AddSurRoutesAsync(DistributionCenter center, Order[] orders, BalanceCriterion shortRoutes, BalanceCriterion perishables, CancellationToken cancellationToken)
     {
         var first = AddRoute(center, _users.Pedro, _users.Diego, shortRoutes, -6, orders[0..5]);
         Approve(first, _users.Sofia);
         Deliver(first, Outcome.OnTime, Outcome.FailedAndReassigned, Outcome.OnTime, Outcome.Late, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         var second = AddRoute(center, _users.Pedro, _users.Elena, perishables, -2, [orders[1], .. orders[5..9]]);
         Approve(second, _users.Raul);
         Deliver(second, Outcome.Late, Outcome.OnTime, Outcome.OnTime, Outcome.FailedWithRequestInProgress, Outcome.OnTime);
+        await _context.SaveChangesAsync(cancellationToken);
 
         // Pending approval.
         AddRoute(center, _users.Pedro, _users.Diego, perishables, 1, orders[9..13]);
+        await _context.SaveChangesAsync(cancellationToken);
 
         var rejected = AddRoute(center, _users.Pedro, _users.Elena, shortRoutes, 1, orders[13..16]);
         Reject(rejected, _users.Sofia, "Hay demasiada distancia entre las paradas.");
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     private void AddProfiles()
