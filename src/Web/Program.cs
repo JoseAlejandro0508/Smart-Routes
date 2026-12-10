@@ -26,11 +26,19 @@ else
 }
 
 
-app.UseCors(static builder => 
+// The refresh cookie (R-13) travels with credentials, so the frontend origins are listed explicitly.
+var allowedOrigins = app.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:5173", "http://127.0.0.1:5173"];
+
+app.UseCors(builder =>
     builder.AllowAnyMethod()
         .AllowAnyHeader()
         .WithExposedHeaders("X-Total-Count", "X-Page-Number", "X-Page-Size")
-        .AllowAnyOrigin());
+        .AllowCredentials()
+        .WithOrigins(allowedOrigins));
+
+// R-13: applies the rate limiting policies declared by the auth endpoints.
+app.UseRateLimiter();
 
 app.UseFileServer();
 

@@ -46,7 +46,7 @@
 - [x] Generación de rutas solo para coordinador según la matriz documentada.
 - [x] Clasificación queda fuera del alcance mientras no exista endpoint. *(Superada: el endpoint ya existe en backend.)*
 - [x] Decisión temporal frontend: mantener refresh token en `localStorage` hasta soporte de cookie `httpOnly`; riesgo XSS documentado en README.
-- [ ] Cookie `httpOnly`, rate limiting y habilitación 2FA del usuario demo: requieren backend/seed.
+- [x] Cookie `httpOnly`, rate limiting y habilitación 2FA del usuario demo: implementados en backend (2026-12-10); el frontend debe adoptar la cookie.
 
 ## Dependencias de backend
 
@@ -60,8 +60,8 @@
 | Renombrar `BalanceCritertiaId` (opcional) | Errata de contrato; frontend ya envía el nombre real | Backend cleanup opcional |
 | Nombre real del coordinador en reprogramaciones | Detalle de solicitud | Pendiente |
 | Endpoint de clasificación/cambio de estado de pedido | Botón “Clasificar” | Implementado (`PATCH /api/Orders/{id}/classification`) |
-| Rate limiting real (429) y cookie `httpOnly` para refresh | Seguridad | Pendiente |
-| Usuario demo con 2FA habilitado | Guion de demo | Pendiente |
+| Rate limiting real (429) y cookie `httpOnly` para refresh | Seguridad | Implementado en backend (2026-12-10); el frontend debe adoptar la cookie |
+| Usuario demo con 2FA habilitado | Guion de demo | Implementado (`sofia@demo.dev`, clave `JBSWY3DPEHPK3PXP`) |
 
 ---
 

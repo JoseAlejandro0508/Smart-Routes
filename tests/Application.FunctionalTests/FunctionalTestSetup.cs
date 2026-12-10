@@ -7,6 +7,7 @@ public class FunctionalTestSetup
 {
     internal static IServiceScopeFactory ScopeFactory { get; private set; } = null!;
     internal static DatabaseResetter? DbResetter { get; private set; }
+    internal static string ConnectionString { get; private set; } = null!;
 
     private static WebApiFactory? _factory;
     private static DistributedApplication? _app;
@@ -41,6 +42,7 @@ public class FunctionalTestSetup
             Services.Database, cancellationToken);
 
         var connectionString = (await _app.GetConnectionStringAsync(Services.Database))!;
+        ConnectionString = connectionString;
 
         _factory = new WebApiFactory(connectionString);
         ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
