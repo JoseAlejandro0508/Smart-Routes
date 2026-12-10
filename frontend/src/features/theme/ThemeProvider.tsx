@@ -16,15 +16,11 @@ const ThemeContext = createContext<ThemeContextType | null>(null)
 /** Proveedor de tema. Lee la preferencia guardada al montar y la
   refleja en la clase `dark` de <html> y en localStorage. */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light')
-
-  useEffect(() => {
-    const saved = localStorage.getItem('smart-routes.theme') as Theme | null
-    if (saved === 'light' || saved === 'dark') {
-      setTheme(saved)
-    }
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [])
+  // The saved preference is read once, when the state is created: no effect is needed for it.
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('smart-routes.theme')
+    return saved === 'dark' ? 'dark' : 'light'
+  })
 
   useEffect(() => {
     localStorage.setItem('smart-routes.theme', theme)

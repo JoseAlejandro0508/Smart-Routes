@@ -70,7 +70,7 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 - [x] Lazy loading de páginas (`React.lazy` + `Suspense`)
 - [x] Recharts y jsPDF/html2canvas se cargan dinámicamente; Leaflet queda bajo la carga diferida de rutas
 - [x] Revisar tamaño de chunks: ninguno supera 500 kB (máximo ≈433 kB)
-- [ ] Ejecutar Lighthouse (después de lazy loading e imports dinámicos)
+- [ ] Ejecutar Lighthouse (después de lazy loading e imports dinámicos). *(2026-12-10: no ejecutable en este entorno: sin Chrome/Chromium instalado y sin acceso al registry npm para descargarlo.)*
 
 ---
 
@@ -88,7 +88,7 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 
 - [x] Modo claro/oscuro funcional y persistente
 - [x] a11y: formularios principales navegables solo con teclado (código implementado; verificación con sesión real pendiente)
-- [ ] Responsive verificado en móvil, tablet y escritorio para vistas autenticadas (vistas públicas verificadas; falta sesión real)
+- [ ] Responsive verificado en móvil, tablet y escritorio para vistas autenticadas. *(2026-12-10: verificado a nivel de código - AppShell con menú móvil, tablas con overflow-x-auto y rejillas sm/md/xl en todas las páginas; la verificación visual sigue pendiente por falta de navegador en el entorno.)*
 - [x] Todas las páginas tienen estados de carga, vacío y error
 - [x] Build pasa; Lighthouse pendiente (herramienta no instalada y registry npm no accesible en esta sesión)
 - [x] Sin colores hardcodeados que rompan el modo oscuro (Tailwind clases semánticas + CSS de modo oscuro en index.css)

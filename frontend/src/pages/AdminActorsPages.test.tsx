@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { tokenStore } from '../api/http'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 import { CoordinadoresPage } from './CoordinadoresPage'
 import { RepartidoresPage } from './RepartidoresPage'
@@ -13,7 +13,7 @@ import { SupervisoresPage } from './SupervisoresPage'
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
-beforeEach(() => tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN))
+beforeEach(() => tokenStore.set(TEST_ACCESS_TOKEN))
 
 afterEach(() => {
   server.resetHandlers()

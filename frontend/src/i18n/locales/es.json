@@ -290,27 +290,10 @@
     "createError": "No se pudo registrar el pedido.",
     "duplicate": "Ya existe un pedido con datos equivalentes en el mismo centro. Revisa la información sin perder lo escrito.",
     "fields": {
-      "description": "Descripción",
-      "descriptionPlaceholder": "Ej. Paquete de repuestos",
-      "deliveryType": "Tipo de entrega",
-      "priority": "Prioridad",
-      "weight": "Peso (kg)",
-      "entryDate": "Fecha de ingreso",
-      "deadline": "Fecha límite",
-      "center": "Centro de distribución",
-      "centerLoading": "Cargando centros…",
-      "centerUnavailable": "Centros no disponibles para este rol",
-      "centerSelect": "Selecciona un centro",
-      "centerForbidden": "El backend no permite consultar centros a este rol.",
-      "stop": "Parada",
-      "existingStop": "Parada existente",
-      "newAddress": "Nueva dirección",
-      "address": "Dirección",
-      "zone": "Zona",
-      "zoneLoading": "Cargando zonas…",
-      "zoneUnavailable": "Zonas no disponibles",
-      "zoneSelect": "Selecciona una zona",
-      "zonesForbidden": "El backend no permite consultar zonas a este rol."
+      "priorityKeep": "Mantener prioridad actual",
+      "deliveryTypeKeep": "Mantener tipo actual",
+      "stopSelect": "Seleccionar parada existente",
+      "stopSelectPlaceholder": "Selecciona una parada"
     },
     "types": {
       "Parcel": "Paquetería",
@@ -365,13 +348,7 @@
     "classifyForbidden": "Solo el coordinador que creó el pedido puede reclasificarlo.",
     "classifyConflict": "El pedido ya no está pendiente o hay un pedido duplicado.",
     "classifyNotFound": "Pedido o parada no encontrados.",
-    "cancel": "Cancelar",
-    "fields": {
-      "priorityKeep": "Mantener prioridad actual",
-      "deliveryTypeKeep": "Mantener tipo actual",
-      "stopSelect": "Seleccionar parada existente",
-      "stopSelectPlaceholder": "Selecciona una parada"
-    }
+    "cancel": "Cancelar"
   },
   "stops": {
     "eyebrow": "Operación",
@@ -713,7 +690,12 @@
     "chart": "Gráfico",
     "visualSummary": "Resumen visual",
     "chartLoading": "Cargando gráfico…",
-    "topTenNote": "Vista limitada a top 10 registros cuando aplica (frontend).",
+    "priority": {
+      "title": "Cómo leer la correlación de prioridad",
+      "spearman": "ρ es el coeficiente de Spearman (de −1 a 1): un valor positivo indica que al subir la prioridad tiende a subir la tasa a tiempo; uno negativo, lo contrario.",
+      "sample": "Con n < 5 la muestra no tiene validez práctica y con n < 30 la estimación es inestable; la columna Nota lo indica fila a fila.",
+      "causality": "La correlación no implica causalidad: no demuestra que la prioridad cause el retraso."
+    },
     "rows": "{{count}} filas",
     "filters": {
       "center": "Filtro por centro",
@@ -820,6 +802,11 @@
       "Low": "Baja",
       "Medium": "Media",
       "Urgent": "Urgente"
-    }
+    },
+    "availabilityTitle": "Mi disponibilidad",
+    "availabilityHint": "Indica si puedes recibir una nueva parada; se refleja al instante en el estado operativo.",
+    "available": "Disponible",
+    "unavailable": "No disponible",
+    "availabilityError": "No se pudo actualizar la disponibilidad."
   }
 }

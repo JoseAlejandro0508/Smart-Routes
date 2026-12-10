@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+/** Esquema de un parámetro de criterio de equilibrio (métrica, operador y valor aplicado). */
 export const parameterSchema = z
   .object({
     name: z.string().trim().min(1, 'El nombre es obligatorio'),

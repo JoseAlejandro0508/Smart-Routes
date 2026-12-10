@@ -29,6 +29,19 @@ export interface RecordDeliveryPayload {
   observations?: string
 }
 
+/** Estado reportado de la parada en curso. */
+export type StopStatus = 'Pending' | 'InProgress' | 'Completed' | 'Failed'
+
+/** Disponibilidad del repartidor y, opcionalmente, estado de la parada que atiende. */
+export interface AvailabilityPayload {
+  isAvailable: boolean
+  longitude?: number
+  latitude?: number
+  stopId?: number
+  routeId?: number
+  stopStatus?: StopStatus
+}
+
 /** Reporte agregado de entregas por centro. */
 export interface DeliveryCenterReport {
   distributionCenterId: number
@@ -55,5 +68,10 @@ export const deliveriesApi = {
   async getReportsByCenter(): Promise<DeliveryCenterReport[]> {
     const { data } = await http.get<DeliveryCenterReport[]>('/delivery/reports/by-center')
     return data
+  },
+
+  /** Reporta la disponibilidad del repartidor (y opcionalmente su parada) al almacén operativo. */
+  async reportAvailability(payload: AvailabilityPayload): Promise<void> {
+    await http.post('/delivery/availability', payload)
   },
 }

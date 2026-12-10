@@ -7,11 +7,14 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import es from './locales/es.json'
 import en from './locales/en.json'
 
+/** Idiomas soportados por la interfaz. */
 export const LANGUAGES = ['es', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
 
+/** Clave de `localStorage` donde se guarda el idioma elegido. */
 export const LANGUAGE_STORAGE_KEY = 'smart-routes.language'
 
+/** Nombre de cada idioma tal como se muestra en el selector. */
 export const LANGUAGE_LABELS: Record<Language, string> = {
   es: 'Español',
   en: 'English',
@@ -36,6 +39,7 @@ void i18n
     },
   })
 
+/** Comprueba que un valor sea un idioma soportado (p. ej. lo leído de localStorage). */
 export function isLanguage(value: unknown): value is Language {
   return value === 'es' || value === 'en'
 }

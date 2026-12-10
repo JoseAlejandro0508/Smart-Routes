@@ -7,32 +7,33 @@ import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 // guarda la sesión, todo lo demás lo consulta.
 
 const TOKEN_KEY = 'auth.accessToken'
-const REFRESH_KEY = 'auth.refreshToken'
 
-/** Almacén en `localStorage` para los tokens de acceso y refresco de la sesión. */
+/**
+ * Almacén del token de acceso. El de refresco ya no se guarda aquí: el backend lo emite en una
+ * cookie `httpOnly` que JavaScript no puede leer (R-13), así que un XSS no puede robarla.
+ */
 export const tokenStore = {
   get access() {
     return localStorage.getItem(TOKEN_KEY)
   },
-  get refresh() {
-    return localStorage.getItem(REFRESH_KEY)
-  },
-  set(access: string, refresh: string) {
+  set(access: string) {
     localStorage.setItem(TOKEN_KEY, access)
-    localStorage.setItem(REFRESH_KEY, refresh)
   },
   clear() {
     localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(REFRESH_KEY)
   },
 }
 
 // Instancia configurada
 
-/** Instancia Axios configurada con autenticación Bearer, renovación de tokens y parseo de errores. */
+/**
+ * Instancia Axios configurada con autenticación Bearer, renovación de tokens y parseo de errores.
+ * `withCredentials` deja que el navegador envíe y guarde la cookie `httpOnly` del refresh token.
+ */
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
   headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+  withCredentials: true,
 })
 
 // INTERCEPTOR DE REQUEST: adjunta el token a cada petición saliente
@@ -53,16 +54,17 @@ let refreshPromise: Promise<string> | null = null
 
 function refreshTokens(): Promise<string> {
   refreshPromise ??= (async () => {
-    const refreshToken = tokenStore.refresh
-    if (!refreshToken) throw new Error('No hay refresh token')
+    // Una sesión sin access token no tiene nada que renovar.
+    if (!tokenStore.access) throw new Error('No hay sesión que renovar')
 
     // Usamos axios "pelado" (axios global), NO nuestra instancia http.
     // Si usáramos http y la renovación diera 401, el interceptor
     // intentaría renovar de nuevo → bucle infinito. Regla de oro:
     // la llamada de renovación sale por fuera de su propio interceptor.
+    // El refresh token viaja en la cookie httpOnly: `withCredentials` la envía.
     const baseUrl = import.meta.env.VITE_API_URL ?? '/api'
-    const { data } = await axios.post(`${baseUrl}/auth/refresh`, { refreshToken })
-    tokenStore.set(data.accessToken, data.refreshToken)
+    const { data } = await axios.post(`${baseUrl}/auth/refresh`, {}, { withCredentials: true })
+    tokenStore.set(data.accessToken)
     return data.accessToken as string
   })()
   return refreshPromise

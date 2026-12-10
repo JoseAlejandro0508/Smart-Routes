@@ -35,6 +35,8 @@ function DeliveryPersonRoutesView() {
   const [activeStop, setActiveStop] = useState<{ routeId: number; stop: AssignedStop } | null>(null)
   const [observations, setObservations] = useState('')
   const [error, setError] = useState('')
+  const [available, setAvailable] = useState(true)
+  const [availabilityError, setAvailabilityError] = useState('')
   const dialogRef = useRef<HTMLDivElement>(null)
   const observationRef = useRef<HTMLTextAreaElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -84,6 +86,18 @@ function DeliveryPersonRoutesView() {
     onError: (error) => setError(getApiErrorMessage(error, t('delivery.incidentError'))),
   })
 
+  // The availability is transient state in the operational store (issue #19); the delivery person
+  // reports it from here and it is queued through the outbox.
+  const reportAvailability = useMutation({
+    mutationFn: (isAvailable: boolean) => deliveriesApi.reportAvailability({ isAvailable }),
+    onSuccess: (_data, isAvailable) => {
+      setAvailable(isAvailable)
+      setAvailabilityError('')
+    },
+    onError: (mutationError) =>
+      setAvailabilityError(getApiErrorMessage(mutationError, t('delivery.availabilityError'))),
+  })
+
   function submitResult(routeId: number, stop: AssignedStop, result: Exclude<DeliveryResult, 'Pending'>) {
     if (result === 'Failed' && !observations.trim()) {
       setError(t('delivery.incidentRequired'))
@@ -99,6 +113,23 @@ function DeliveryPersonRoutesView() {
   return (
     <div className="space-y-6">
       <header><p className="text-sm font-medium text-neutral-500">{t('delivery.eyebrow')}</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{t('delivery.title')}</h1><p className="mt-1 text-sm text-neutral-500">{t('delivery.subtitle')}</p></header>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:px-5">
+        <div>
+          <p className="text-sm font-medium text-neutral-900">{t('delivery.availabilityTitle')}</p>
+          <p className="mt-0.5 text-xs text-neutral-500">{t('delivery.availabilityHint')}</p>
+          {availabilityError && <p role="alert" className="mt-1 text-xs text-rose-600">{availabilityError}</p>}
+        </div>
+        <button
+          type="button"
+          aria-pressed={available}
+          disabled={reportAvailability.isPending}
+          onClick={() => reportAvailability.mutate(!available)}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${available ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-neutral-300 text-neutral-700 hover:bg-neutral-50'}`}
+        >
+          <Truck className="h-4 w-4" />
+          {available ? t('delivery.available') : t('delivery.unavailable')}
+        </button>
+      </section>
       {assignedRoutes.isPending ? <div className="rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">{t('delivery.loading')}</div> : assignedRoutes.isError ? <QueryErrorState message={t('delivery.error')} onRetry={() => assignedRoutes.refetch()} /> : (assignedRoutes.data?.length ?? 0) === 0 ? <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">{t('delivery.empty')}</div> : <>
         <section className="grid gap-4 sm:grid-cols-3"><div className="rounded-2xl border border-neutral-200 bg-white p-5"><Truck className="h-5 w-5 text-neutral-500" /><p className="mt-3 text-sm text-neutral-500">{t('delivery.assignedRoutes')}</p><p className="mt-1 text-3xl font-semibold">{assignedRoutes.data?.length}</p></div><div className="rounded-2xl border border-neutral-200 bg-white p-5"><PackageCheck className="h-5 w-5 text-emerald-600" /><p className="mt-3 text-sm text-neutral-500">{t('delivery.completed')}</p><p className="mt-1 text-3xl font-semibold">{completed}</p></div><div className="rounded-2xl border border-neutral-200 bg-white p-5"><CircleAlert className="h-5 w-5 text-amber-600" /><p className="mt-3 text-sm text-neutral-500">{t('delivery.pending')}</p><p className="mt-1 text-3xl font-semibold">{pending}</p></div></section>
         {assignedRoutes.data?.map((route) => <section key={route.routeId} className="rounded-2xl border border-neutral-200 bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 p-4 sm:p-5"><div><h2 className="font-semibold text-neutral-900">{t('delivery.routePrefix', { id: route.routeId })}</h2><p className="mt-1 text-sm text-neutral-500">{route.centerName} · {new Date(`${route.scheduledDate}T00:00:00`).toLocaleDateString(locale)}</p></div><span className="text-sm text-neutral-500">{t('delivery.stopsCount', { count: route.stops.length })}</span></div><div className="divide-y divide-neutral-100">{route.stops.map((stop, index) => <div key={`${route.routeId}-${stop.orderId}`} className="p-4 sm:p-5"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="flex gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-600">{index + 1}</span><div><p className="font-medium text-neutral-900">{stop.description}</p><p className="mt-1 flex items-center gap-1 text-sm text-neutral-500"><MapPin className="h-4 w-4" />{stop.address} · {stop.zoneName}</p><p className="mt-2 text-xs text-neutral-500">{t('delivery.priority', { priority: t(PRIORITY_KEYS[stop.priority]) })}</p></div></div><ResultBadge result={stop.result} /></div>{stop.observations && <p className="mt-3 rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-600">{stop.observations}</p>}{stop.result === 'Pending' && <div className="mt-4 flex flex-col gap-2 sm:flex-row"><button type="button" onClick={() => submitResult(route.routeId, stop, 'Successful')} disabled={recordDelivery.isPending} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" /> {t('delivery.completedButton')}</button><button type="button" onClick={() => { setActiveStop({ routeId: route.routeId, stop }); setError('') }} className="rounded-lg border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">{t('delivery.incidentButton')}</button></div>}</div>)}</div></section>)}

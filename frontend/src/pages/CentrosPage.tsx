@@ -55,7 +55,11 @@ export function CentrosPage() {
       if (editingCenter) {
         await centersApi.update(editingCenter.id, payload)
       } else {
-        await centersApi.create(payload)
+        // The create endpoint ignores the zones: create first and then associate them (CTR-06).
+        const centerId = await centersApi.create(payload)
+        if (values.coveredZoneIds.length > 0) {
+          await centersApi.addCoveredZones(centerId, values.coveredZoneIds)
+        }
       }
     },
     onSuccess: async () => {
@@ -190,7 +194,7 @@ export function CentrosPage() {
 
             <TextField label={t('centers.fields.latitude')} type="number" step="any" error={centerForm.formState.errors.latitude} placeholder="23.132" {...centerForm.register('latitude', { setValueAs: (value) => (value === '' || value === null ? undefined : Number(value)) })} />
 
-            <TextField label={t('centers.fields.longitude')} type="number" step="any" error={centerForm.formState.errors.longitude} placeholder="-82.374" {...centerForm.register('longitude', { valueAsNumber: true })} />
+            <TextField label={t('centers.fields.longitude')} type="number" step="any" error={centerForm.formState.errors.longitude} placeholder="-82.374" {...centerForm.register('longitude', { setValueAs: (value) => (value === '' || value === null ? undefined : Number(value)) })} />
           </div>
 
           <fieldset className="mt-5">

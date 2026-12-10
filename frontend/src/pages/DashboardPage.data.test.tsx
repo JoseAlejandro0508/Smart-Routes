@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { tokenStore } from '../api/http'
-import { TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN } from '../test/handlers/shared'
+import { TEST_ACCESS_TOKEN } from '../test/handlers/shared'
 import { server } from '../test/server'
 import { DashboardPage } from './DashboardPage'
 
@@ -23,7 +23,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 beforeEach(() => {
-  tokenStore.set(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+  tokenStore.set(TEST_ACCESS_TOKEN)
   server.use(http.get('/api/dashboard/summary', () => HttpResponse.json({
     totalOrders: 42,
     activeRoutes: 7,

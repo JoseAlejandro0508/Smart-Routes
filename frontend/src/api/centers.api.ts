@@ -64,9 +64,15 @@ export const centersApi = {
     }))
   },
 
-  /** Crea un centro de distribución. */
-  async create(payload: CenterPayload): Promise<void> {
-    await http.post('/admin/distribution-center/create-distribution-center', payload)
+  /** Crea un centro de distribución y devuelve su id. */
+  async create(payload: CenterPayload): Promise<number> {
+    const { data } = await http.post<number>('/admin/distribution-center/create-distribution-center', payload)
+    return data
+  },
+
+  /** Asocia zonas cubiertas a un centro ya creado (CTR-06). */
+  async addCoveredZones(distributionCenterId: number, zoneIds: number[]): Promise<void> {
+    await http.post('/admin/distribution-center/add-covered-zone', { distributionCenterId, zoneIds })
   },
 
   /** Actualiza los datos y la cobertura de un centro. */

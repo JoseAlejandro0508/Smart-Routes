@@ -63,7 +63,7 @@ export function ReportesPage() {
     if (center) result = result.filter((r) => String(r['Centro'] ?? r['centro'] ?? '').toLowerCase().includes(center))
     // Todos los datos del backend se muestran; sin corte artificial en el frontend.
     return result
-  }, [rows, filters, reportId])
+  }, [rows, filters])
 
   async function handleExport() {
     if (!report.data || !exportRef.current) return
@@ -240,6 +240,21 @@ export function ReportesPage() {
             </div>
           </section>
 
+          {/* RI-06: the coefficient, the sample warnings and the causality reminder, in both views. */}
+          {reportId === 'priority-correlation' && (
+            <section
+              role="note"
+              className="rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4 text-sm text-blue-900"
+            >
+              <p className="font-semibold">{t('reports.priority.title')}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-blue-800">
+                <li>{t('reports.priority.spearman')}</li>
+                <li>{t('reports.priority.sample')}</li>
+                <li>{t('reports.priority.causality')}</li>
+              </ul>
+            </section>
+          )}
+
           {view === 'chart' ? (
             <section className="rounded-2xl border border-neutral-200 bg-white p-5">
               <p className="mb-4 text-xs font-medium uppercase tracking-wide text-neutral-400">
@@ -248,7 +263,6 @@ export function ReportesPage() {
               <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500" role="status">{t('reports.chartLoading')}</p>}>
                 <ReportChart columns={report.data.columns} rows={sortedRows.length ? sortedRows : displayedRows} title={report.data.title} />
               </Suspense>
-              {reportId === 'priority-correlation' && <p className="mt-3 text-xs text-neutral-500">{t('reports.topTenNote')}</p>}
             </section>
           ) : (
             <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
