@@ -74,29 +74,32 @@ public class ExternalAuth : IEndpointGroup
         string provider,
         HttpRequest request,
         IOptions<OAuthOptions> options,
+        IOptions<JwtOptions> jwt,
         OAuthStateStore states,
         UserManager<ApplicationUser> users,
         TokenService tokens,
         IHttpClientFactory httpClientFactory,
         ILogger<ExternalAuth> logger) =>
-        await CallbackInternal(provider, request, options, states, users, tokens, httpClientFactory, logger);
+        await CallbackInternal(provider, request, options, jwt, states, users, tokens, httpClientFactory, logger);
 
     /// <summary>Recibe el código del proveedor (POST / form_post de Apple), emite tokens y vuelve al frontend.</summary>
     public static async Task<IResult> CallbackPost(
         string provider,
         HttpRequest request,
         IOptions<OAuthOptions> options,
+        IOptions<JwtOptions> jwt,
         OAuthStateStore states,
         UserManager<ApplicationUser> users,
         TokenService tokens,
         IHttpClientFactory httpClientFactory,
         ILogger<ExternalAuth> logger) =>
-        await CallbackInternal(provider, request, options, states, users, tokens, httpClientFactory, logger);
+        await CallbackInternal(provider, request, options, jwt, states, users, tokens, httpClientFactory, logger);
 
     private static async Task<IResult> CallbackInternal(
         string provider,
         HttpRequest request,
         IOptions<OAuthOptions> options,
+        IOptions<JwtOptions> jwt,
         OAuthStateStore states,
         UserManager<ApplicationUser> users,
         TokenService tokens,
@@ -165,10 +168,13 @@ public class ExternalAuth : IEndpointGroup
             var roles = await users.GetRolesAsync(user);
             var pair = await tokens.CreateTokensAsync(user, roles);
 
+            // The frontend only receives the access token in the URL; the refresh token is
+            // stored in the httpOnly cookie of the API (R-13).
+            RefreshCookie.Append(request.HttpContext, pair.RefreshToken, jwt.Value);
+
             return TypedResults.Redirect(QueryHelpers.AddQueryString(returnUrl, new Dictionary<string, string?>
             {
-                ["accessToken"] = pair.AccessToken,
-                ["refreshToken"] = pair.RefreshToken
+                ["accessToken"] = pair.AccessToken
             }));
         }
         catch (Exception exception)
