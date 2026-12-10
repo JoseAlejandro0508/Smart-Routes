@@ -36,8 +36,8 @@ public class PriorityCorrelationReportTests
     {
         // (Marco, Baja) has two orders, none on time: 0 %. (Luis, Baja) has two orders, one on time:
         // 50 %. (Marco, Media) has two orders, one on time: 50 %. (Marco, Urgente) has one order,
-        // delivered on time: 100 %. With those pairs the coefficient is 0.85 (see the tests of
-        // SpearmanCorrelation).
+        // delivered on time: 100 %. With those pairs Spearman is 0.83 and Kendall τb is 0.8 (see
+        // their tests), and four pairs are not enough to trust the result.
         _context.Orders.Find(SecondOrder)!.Priority = OrderPriority.Medium;
         _context.Routes.Find(LuisRoute)!.DistributionCenterId = 1;
         _context.Orders.Find(LuisOrder)!.DistributionCenterId = 1;
@@ -62,8 +62,9 @@ public class PriorityCorrelationReportTests
 
         var correlation = rows.Single(r => r[1].Equals("Correlación de prioridad"));
         correlation[0].ShouldBe("Centro A");
-        correlation[11].ShouldBe(0.85m);
-        correlation[12].ShouldBe("");
+        correlation[11].ShouldBe(0.83m);
+        correlation[12].ShouldBe(0.8m);
+        correlation[13].ShouldBe("Muestra insuficiente (n<5): sin validez práctica; La correlación no implica causalidad");
     }
 
     [Test]
@@ -74,7 +75,8 @@ public class PriorityCorrelationReportTests
         var correlations = rows.Where(r => r[1].Equals("Correlación de prioridad")).ToList();
         correlations.Count.ShouldBe(2);
         correlations.ShouldAllBe(r => r[11].Equals(""));
-        correlations.ShouldAllBe(r => r[12].Equals("Sin datos suficientes para correlacionar"));
+        correlations.ShouldAllBe(r => r[12].Equals(""));
+        correlations.ShouldAllBe(r => r[13].Equals("Sin datos suficientes para correlacionar"));
     }
 
     [Test]
@@ -90,7 +92,8 @@ public class PriorityCorrelationReportTests
 
         var correlation = rows.Single(r => r[1].Equals("Correlación de prioridad"));
         correlation[11].ShouldBe("");
-        correlation[12].ShouldBe("Sin correlación (sin varianza)");
+        correlation[12].ShouldBe("");
+        correlation[13].ShouldBe("Sin correlación (sin varianza)");
     }
 
     [Test]
@@ -115,7 +118,7 @@ public class PriorityCorrelationReportTests
 
         var problematic = TopRows(rows);
         problematic[0].ShouldBe(
-            ["Centro A", "Top incumplimientos", "", "Baja", FirstOrder, "Ana Demo", 2, 1, 50m, "", "", "", ""]);
+            ["Centro A", "Top incumplimientos", "", "Baja", FirstOrder, "Ana Demo", 2, 1, 50m, "", "", "", "", ""]);
     }
 
     [Test]
@@ -170,7 +173,7 @@ public class PriorityCorrelationReportTests
         var fleet = rows.Where(r => r[1].Equals("Comparación con flota")).ToList();
         // Marco delivered 1 of 2 orders; the fleet of the center delivered 2 of 3.
         fleet.ShouldHaveSingleItem().ShouldBe(
-            ["Centro A", "Comparación con flota", "Marco Demo", "", "", "", 2, 0, "", 50m, 66.7m, "", ""]);
+            ["Centro A", "Comparación con flota", "Marco Demo", "", "", "", 2, 0, "", 50m, 66.7m, "", "", ""]);
     }
 
     [Test]
