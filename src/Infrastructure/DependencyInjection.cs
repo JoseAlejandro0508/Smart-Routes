@@ -4,6 +4,8 @@ using Smart_Routes.Infrastructure.Data.Interceptors;
 using Smart_Routes.Infrastructure.Data.Repositories;
 using Smart_Routes.Infrastructure.Identity;
 using Smart_Routes.Infrastructure.Maps;
+using Smart_Routes.Infrastructure.Operations;
+using Smart_Routes.Infrastructure.Outbox;
 using Smart_Routes.Infrastructure.Graph;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using StackExchange.Redis;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +38,39 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
         builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+
+        // Transient operational state (issue #19): Redis behind the port when a connection string
+        // is configured (Aspire provides it), in-memory otherwise so the app runs without Redis.
+        var operationalStateOptions = builder.Configuration
+            .GetSection(RedisOperationalStateOptions.SectionName)
+            .Get<RedisOperationalStateOptions>() ?? new RedisOperationalStateOptions();
+        builder.Services.AddSingleton(operationalStateOptions);
+
+        var redisConnection = builder.Configuration.GetConnectionString(Services.Redis);
+        if (!string.IsNullOrWhiteSpace(redisConnection))
+        {
+            builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+            {
+                var redisOptions = ConfigurationOptions.Parse(redisConnection);
+                redisOptions.AbortOnConnectFail = false;
+                return ConnectionMultiplexer.Connect(redisOptions);
+            });
+            builder.Services.AddSingleton<IOperationalStateStore, RedisOperationalStateStore>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<IOperationalStateStore, InMemoryOperationalStateStore>();
+        }
+
+        // Transactional outbox (issue #19): rows are written in the business transaction and
+        // applied to the operational store by an idempotent worker.
+        var outboxOptions = builder.Configuration
+            .GetSection(OutboxOptions.SectionName)
+            .Get<OutboxOptions>() ?? new OutboxOptions();
+        builder.Services.AddSingleton(outboxOptions);
+        builder.Services.AddScoped<IOutboxWriter, OutboxWriter>();
+        builder.Services.AddScoped<OutboxDispatcher>();
+        builder.Services.AddHostedService<OutboxProcessor>();
 
         // Zone network graph (RNF-03): in-memory engine now, replaceable by Neo4j behind the same port.
         builder.Services.AddSingleton<IZoneGraphService, InMemoryZoneGraphService>();

@@ -12,7 +12,9 @@ public class WebApiFactory(string connectionString) : WebApplicationFactory<Prog
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder
-            .UseSetting("ConnectionStrings:smart-routes-db", connectionString);
+            .UseSetting("ConnectionStrings:smart-routes-db", connectionString)
+            // The worker is tested on its own; keeping it off avoids polling while the database is reset.
+            .UseSetting("Outbox:Enabled", "false");
 
         builder.ConfigureTestServices(services =>
         {

@@ -25,4 +25,9 @@ public static class Services
     /// This is the name of the database that will be created and used by the application.
     /// </summary>
     public const string Database = "smart-routes-db";
+
+    /// <summary>
+    /// The name of the Redis resource used as the operational key-value store (issue #19).
+    /// </summary>
+    public const string Redis = "redis";
 }

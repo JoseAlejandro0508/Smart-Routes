@@ -81,6 +81,6 @@ La generación automática (PR #54) ya respeta en la aplicación la coherencia r
 
 ## Otros hallazgos fuera de alcance
 
-- `src/Domain/Entities` contiene `NewStop`, `RouteStatus` y `RouteOrderStatus`, que no están mapeadas a la base de datos (parecen pensadas para el estado en memoria del issue #19). `RouteStatus` tiene el mismo nombre que el enumerado `Domain.Enums.RouteStatus`.
+- `src/Domain/Entities` contiene `NewStop`, `RouteStatus` y `RouteOrderStatus`, que no están mapeadas a la base de datos (parecen pensadas para el estado en memoria del issue #19). `RouteStatus` tiene el mismo nombre que el enumerado `Domain.Enums.RouteStatus`. El issue #19 ya se implementó con `Domain/Operations` e `Infrastructure/Operations`; estas clases siguen sin uso (ver `docs/estado-operativo-redis-outbox.md`).
 - `PriorityLevel`, `TodoItem` y `TodoList` son de la plantilla; se eliminan en el issue #26.
 - La restauración de paquetes falla con la auditoría de NuGet activada (`Aspire.Hosting 13.2.0` y otros tienen vulnerabilidades conocidas); hay que actualizarlos.
