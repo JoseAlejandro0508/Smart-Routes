@@ -9,8 +9,8 @@ namespace Smart_Routes.Domain.Operations;
 /// operation that was already applied has no effect.
 /// </param>
 /// <param name="Availability">Availability to store.</param>
-/// <param name="Stop">Stop status to store.</param>
+/// <param name="Stop">Stop status to store, or null when only the availability changes.</param>
 public sealed record OperationalUpdate(
     string OperationId,
     DeliveryAvailability Availability,
-    StopOperationalState Stop);
+    StopOperationalState? Stop);

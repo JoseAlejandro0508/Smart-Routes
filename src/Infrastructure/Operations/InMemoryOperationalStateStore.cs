@@ -120,7 +120,10 @@ public sealed class InMemoryOperationalStateStore : IOperationalStateStore
             }
 
             _availability[update.Availability.DeliveryPersonId] = update.Availability;
-            _stops[update.Stop.StopId] = update.Stop;
+            if (update.Stop is { } stop)
+            {
+                _stops[stop.StopId] = stop;
+            }
 
             return Task.FromResult(true);
         }

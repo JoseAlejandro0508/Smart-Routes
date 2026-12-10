@@ -71,11 +71,13 @@ public sealed class RedisOperationalStateStore : IOperationalStateStore
         else
             redis.call('ZREM', KEYS[3], 'dp:' .. ARGV[2])
         end
-        redis.call('HSET', KEYS[4], ARGV[6], ARGV[7])
-        if ARGV[8] ~= '' and ARGV[9] ~= '' then
-            redis.call('GEOADD', KEYS[3], ARGV[8], ARGV[9], 'stop:' .. ARGV[6])
-        else
-            redis.call('ZREM', KEYS[3], 'stop:' .. ARGV[6])
+        if ARGV[6] ~= '' then
+            redis.call('HSET', KEYS[4], ARGV[6], ARGV[7])
+            if ARGV[8] ~= '' and ARGV[9] ~= '' then
+                redis.call('GEOADD', KEYS[3], ARGV[8], ARGV[9], 'stop:' .. ARGV[6])
+            else
+                redis.call('ZREM', KEYS[3], 'stop:' .. ARGV[6])
+            end
         end
         return 1
         """;
@@ -247,10 +249,10 @@ public sealed class RedisOperationalStateStore : IOperationalStateStore
                 JsonSerializer.Serialize(availability, JsonOptions),
                 Coordinate(availability.Location?.Longitude),
                 Coordinate(availability.Location?.Latitude),
-                stop.StopId.ToString(CultureInfo.InvariantCulture),
-                JsonSerializer.Serialize(stop, JsonOptions),
-                Coordinate(stop.Location?.Longitude),
-                Coordinate(stop.Location?.Latitude)
+                stop is null ? string.Empty : stop.StopId.ToString(CultureInfo.InvariantCulture),
+                stop is null ? string.Empty : JsonSerializer.Serialize(stop, JsonOptions),
+                Coordinate(stop?.Location?.Longitude),
+                Coordinate(stop?.Location?.Latitude)
             ],
             cancellationToken);
 
