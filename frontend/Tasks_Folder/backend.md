@@ -22,7 +22,7 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 
 | ID | Brecha | Severidad | Tareas frontend afectadas |
 |----|--------|-----------|---------------------------|
-| R-02 | Coordinador no puede leer centros/zonas | Alta | 11, 12 |
+| R-02 | ~~Coordinador no puede leer centros/zonas~~ **Resuelto (2026-12-09)** | Alta | 11, 12 |
 | R-03 | `RouteDto` no incluye estado de revisión (`reviewState`/`latestReview`) | Alta | 9 |
 | R-05 | Revisión usa `balanceCritertiaId` (errata); frontend envía `newBalanceCriterionId` | Alta | 10 |
 | R-07 | Crear centro no acepta `coveredZoneIds` ni devuelve ID | Media | 17 |
@@ -99,15 +99,16 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 
 ## 3. Brechas de contrato (detalle)
 
-### 3.1 R-02 — Coordinador no puede leer centros/zonas
+### 3.1 R-02 — Coordinador no puede leer centros/zonas ✅ RESUELTO (2026-12-09)
 
 **Endpoints afectados:**
-- `GET /api/admin/distribution-center/get-all` (solo `Administrator`)
-- `GET /api/admin/zones/get-all` (solo `Administrator`)
+- `GET /api/admin/distribution-center/get-all` (CTR-01)
+- `GET /api/admin/distribution-center/{id}` (CTR-02)
+- `GET /api/admin/zones/get-all` (ZONE-01)
 
-**Problema:** el coordinador necesita leer centros y zonas para generar rutas y filtrar pedidos, pero esos endpoints están restringidos a `Administrator`.  
-**Tareas frontend afectadas:** 11 (catálogo de centros y zonas), 12 (permisos y navegación).  
-**Acción:** ampliar los permisos de lectura a `LogisticsCoordinator` (y `OperationsSupervisor` si corresponde), o crear endpoints de catálogo de lectura para el coordinador.
+**Problema:** el coordinador necesita leer centros y zonas para generar rutas y filtrar pedidos, pero los endpoints de centros estaban restringidos a `Administrator`.  
+**Solución aplicada:** en `src/Web/Endpoints/AdminManagement/DistributionCenters.cs` la lectura de CTR-01/CTR-02 ahora permite `Administrator`, `LogisticsCoordinator` y `OperationsSupervisor`; las mutaciones siguen siendo solo de administrador. Zonas ya era legible por cualquier autenticado (ZONE-01).  
+**Tareas frontend afectadas:** 11 (catálogo de centros y zonas), 12 (permisos y navegación) — desbloqueadas en el backend.
 
 ### 3.2 R-03 — `RouteDto` no incluye estado de revisión
 
@@ -197,8 +198,8 @@ La siguiente tabla relaciona cada tarea del frontend (`tasklist.md` y `ui-ux-tas
 | 6 | Smoke test con backend real por rol | Varias (R-02, R-03, etc.) | Que los endpoints existan y respondan correctamente para los 4 roles |
 | 9 | Mostrar el estado real de las rutas | R-03 | `reviewState` / `latestReview` en `RouteDto` |
 | 10 | Enviar bien el criterio de reconfección | R-05 | Aceptar `newBalanceCriterionId` (o corregir `balanceCritertiaId`) |
-| 11 | Catálogo de centros y zonas para el coordinador | R-02 | Lectura de centros/zonas para `LogisticsCoordinator` |
-| 12 | Alinear navegación, botones y permisos | R-02, R-18 | Permisos reales alineados con la UI |
+| 11 | Catálogo de centros y zonas para el coordinador | ~~R-02~~ | Lectura habilitada en el backend; queda el trabajo de UI |
+| 12 | Alinear navegación, botones y permisos | R-18 | Permisos reales alineados con la UI |
 | 17 | Guardar zonas al crear un centro | R-07 | `create-distribution-center` que acepte zonas y devuelva ID (o usar dos pasos) |
 | 18 | Mejorar reprogramaciones | R-10 | Nombre real del coordinador y transición `InProgress` |
 | 21 | Decidir qué hacer con "Clasificar" | ORD-04 | Endpoint de clasificación o confirmar eliminación del botón |
@@ -249,7 +250,7 @@ Datos demo: zonas `Centro`, `Vedado`, `Plaza`; centro `Centro Habana` (cubre las
    - Implementar `GET /api/dashboard/summary` o confirmar "Pendiente de backend" definitivo.
    - Implementar `GET /api/reports/{reportId}` para los seis reportes, o quitar la interfaz del frontend.
    - Definir si se implementa clasificación de pedidos (`ORD-04`) o eliminar el botón "Clasificar".
-   - Ampliar lectura de centros/zonas al coordinador (`R-02`).
+   - ~~Ampliar lectura de centros/zonas al coordinador (`R-02`).~~ Resuelto 2026-12-09.
    - Añadir `reviewState`/`latestReview` a `RouteDto` (`R-03`).
    - Acordar el campo `balanceCritertiaId` / `newBalanceCriterionId` (`R-05`).
 
