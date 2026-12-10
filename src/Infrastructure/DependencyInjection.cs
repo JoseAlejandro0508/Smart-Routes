@@ -6,6 +6,7 @@ using Smart_Routes.Infrastructure.Identity;
 using Smart_Routes.Infrastructure.Maps;
 using Smart_Routes.Infrastructure.Operations;
 using Smart_Routes.Infrastructure.Outbox;
+using Smart_Routes.Infrastructure.Graph;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +71,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<IOutboxWriter, OutboxWriter>();
         builder.Services.AddScoped<OutboxDispatcher>();
         builder.Services.AddHostedService<OutboxProcessor>();
+
+        // Zone network graph (RNF-03): in-memory engine now, replaceable by Neo4j behind the same port.
+        builder.Services.AddSingleton<IZoneGraphService, InMemoryZoneGraphService>();
 
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
 
