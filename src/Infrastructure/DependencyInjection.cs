@@ -4,6 +4,7 @@ using Smart_Routes.Infrastructure.Data.Interceptors;
 using Smart_Routes.Infrastructure.Data.Repositories;
 using Smart_Routes.Infrastructure.Identity;
 using Smart_Routes.Infrastructure.Maps;
+using Smart_Routes.Infrastructure.Operations;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,9 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
         builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+
+        // Transient operational state (issue #19): in-memory engine now, replaceable by Redis behind the same port.
+        builder.Services.AddSingleton<IOperationalStateStore, InMemoryOperationalStateStore>();
 
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
 
