@@ -40,10 +40,10 @@ La aplicación consume el backend real de Smart Routes. El contrato de cada endp
 | Operación | Banco de pedidos, rutas y reprogramaciones contra los endpoints reales |
 | Repartidor | Rutas asignadas, registro de entregas e incidencias |
 | Administración | Gestión de roles, centros, zonas y actores |
-| Reportes | Reporte real de entregas por centro; el resto depende del backend |
+| Reportes | Seis reportes analíticos reales y reporte de entregas por centro |
 | Resiliencia | Mensaje de estado offline, ErrorBoundary global y toasts |
 | Tema | Modo claro/oscuro persistente (localStorage) con toggle en el topbar |
-| Dashboard | KPIs cuando el backend exponga `/dashboard/summary` (pendiente) |
+| Dashboard | KPIs operativos reales desde `/dashboard/summary` |
 
   Stack tecnológico
 
@@ -215,11 +215,11 @@ Estado resumido de la integración:
 | Centros y zonas | Parcial | Lectura restringida a administradores |
 | Entregas | Implementado | Revisar alcance del reporte por centro |
 | Reprogramaciones | Parcial | Nombre del coordinador es un placeholder |
-| Dashboard | No existe | `GET /dashboard/summary` pendiente |
-| Reportes | No existe | Solo existe `GET /delivery/reports/by-center` |
-| Clasificación | No existe | Botón “Clasificar” deshabilitado |
+| Dashboard | Implementado | `GET /api/dashboard/summary` |
+| Reportes | Implementado | `GET /api/reports/{reportId}` (seis reportes) y `GET /api/delivery/reports/by-center` |
+| Clasificación | Implementado en backend | `PATCH /api/Orders/{id}/classification`; la UI aún no expone la acción |
 
-Los pendientes de backend y las decisiones abiertas están en [`frontend/tasklist.md`](tasklist.md).
+Los pendientes de backend y las decisiones abiertas están en [`Tasks_Folder/tasklist.md`](Tasks_Folder/tasklist.md).
 
   Decisiones de seguridad
 
@@ -249,13 +249,10 @@ Los pendientes de backend y las decisiones abiertas están en [`frontend/tasklis
 |  Completado | Pedidos, rutas, paradas, centros, entregas y reprogramaciones |
 |  Completado | Administración de roles y reporte de entregas por centro |
 |  Completado | Pruebas de schemas, guardas, formularios, contratos y renovación de tokens |
-|  Pendiente | Dashboard y reportes: endpoints de backend |
+|  Completado | Dashboard y reportes conectados al backend real |
 |  Pendiente | Estado real de revisión de rutas (`reviewState`) |
 |  Completado | Modo oscuro y transiciones (persistido en localStorage) |
 |  Pendiente | Auditoría Lighthouse |
-|  Pendiente | Dashboard y reportes: endpoints de backend |
-|  Pendiente | Estado real de revisión de rutas (`reviewState`) |
-|  Pendiente | Prueba end-to-end con Playwright |
 |  Pendiente | Prueba end-to-end con Playwright |
 
-La hoja de ruta detallada está en [`tasklist.md`](tasklist.md).
+La hoja de ruta detallada está en [`Tasks_Folder/tasklist.md`](Tasks_Folder/tasklist.md).
