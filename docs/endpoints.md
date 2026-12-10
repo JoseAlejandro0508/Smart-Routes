@@ -30,7 +30,7 @@
 | Paradas | 4 | Parcial | Crear/editar devuelve `204` |
 | Rutas | 4 | Parcial | Falta estado de revisión |
 | Criterios | 3 | Implementado | Revisar nombres de campos |
-| Admin roles | 11 | Implementado | Faltan centros en repartidores |
+| Admin roles | 11 | Implementado | ROLE-08 incluye los centros asignados |
 | Centros | 11 | Parcial | Lectura de catálogo para admin, coordinador y supervisor (CTR-01/02); alta incompleta |
 | Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 3 | Implementado | Reporte sin alcance por centro |
@@ -634,14 +634,14 @@ Con criterio nuevo:
 | `balanceCriterionId` | int? | > 0 |
 | `deliveryPersonId` | string? | GUID |
 | `logisticCoordiantorId` | string? | GUID del generador (typo real) |
-| `supervisorId` | string? | **Ignorado por bug** |
+| `supervisorId` | string? | Rutas con alguna revisión de ese supervisor |
 | `withStops` | bool? | `true` por defecto |
 | `withBalanceCriterion` | bool? | `true` por defecto |
 | `state` | enum? | `Pending`, `Approved`, `Rejected` |
 
 - `state=Pending` devuelve rutas **sin ninguna revisión**.
 - `state=Approved`/`Rejected` devuelve rutas con **alguna** revisión de esa decisión, no la última.
-- `supervisorId` no funciona: falta reasignar `query`.
+- `supervisorId` filtra por las revisiones del supervisor indicado.
 - No hay paginación.
 - Cualquier autenticado ve todas las rutas.
 
@@ -1284,10 +1284,10 @@ Implementado el 2026-12-07 como `PATCH /api/Orders/{id}/classification`; contrat
 | R-05 | Baja | El contrato de revisión conserva la errata `balanceCritertiaId` | `AddReview.cs` | Frontend alineado al campo real (2026-12-02); corregir alias en backend solo si se acuerda |
 | R-06 | Media | Paradas devuelven `204` | `Stops.cs` | Cambiar el cliente a `Promise<void>` |
 | R-07 | Media | Crear centro no acepta zonas ni devuelve ID | `Create.cs` | Alta en dos pasos o cambio de backend |
-| R-08 | Media | Filtro `supervisorId` no tiene efecto | `GetRouteByFilter.cs` | Corregir backend |
+| R-08 | Media | ~~Filtro `supervisorId` no tiene efecto~~ **Resuelto** | `GetRouteByFilter.cs` | El filtro ya reasigna `query`; cubierto con test de regresión (2026-12-09) |
 | R-09 | Baja | `totalStops` del reporte por centro cuenta pedidos | `GetDeliveryReportsByCenter.cs` | Corregir la etiqueta en el frontend |
 | R-10 | Baja | El estado `InProgress` no se usa | `ReschedulingStatus.cs` | Acordar si se necesita |
-| R-11 | Media | Repartidores sin centros asignados en la lista | `ManageRoles.cs` | Incluir `distributionCenterIds` |
+| R-11 | Media | ~~Repartidores sin centros asignados en la lista~~ **Resuelto** | `ManageRoles.cs` | `DeliveryPersonDto` expone `distributionCenterIds` (2026-12-09) |
 | R-12 | Media | Registro asigna coordinador; reenvío 2FA es no-op | `Auth.cs` | Acordar comportamiento |
 | R-13 | Media | Refresh en memoria, sin cookie `httpOnly`, sin `429` | `RefreshTokenStore.cs`, `DependencyInjection.cs` | Decidir estrategia de seguridad |
 | R-14 | Baja | CORS abierto a cualquier origen | `Program.cs` | Restringir en producción |

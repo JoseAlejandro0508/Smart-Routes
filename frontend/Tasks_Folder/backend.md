@@ -27,10 +27,10 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 | R-03 | `RouteDto` no incluye estado de revisión (`reviewState`/`latestReview`) | Alta | 9 |
 | R-05 | Revisión usa `balanceCritertiaId` (errata); frontend envía `newBalanceCriterionId` | Alta | 10 |
 | R-07 | Crear centro no acepta `coveredZoneIds` ni devuelve ID | Media | 17 |
-| R-08 | Filtro `supervisorId` ignorado por bug | Media | — |
+| R-08 | ~~Filtro `supervisorId` ignorado por bug~~ **Resuelto (2026-12-09)** | Media | — |
 | R-09 | Reporte por centro sin alcance por coordinador; `totalStops` cuenta pedidos | Media | 5 |
 | R-10 | `resolverCoordinatorName` es placeholder `"Coordinador"`; `InProgress` no se asigna | Media | 18 |
-| R-11 | Repartidores sin `distributionCenterIds` en la lista | Media | — |
+| R-11 | ~~Repartidores sin `distributionCenterIds` en la lista~~ **Resuelto (2026-12-09)** | Media | — |
 | R-13 | Refresh en memoria, sin cookie `httpOnly`, sin `429` | Media | 25 |
 | R-18 | Navegación muestra acciones que terminan en `403` | Baja | 12 |
 
@@ -146,12 +146,12 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 - **Opción A (frontend en dos pasos):** crear centro, buscarlo por nombre, luego asociar zonas con `CTR-06` (`add-covered-zone`).
 - **Opción B (backend):** modificar `Create` para aceptar `coveredZoneIds` y devolver el ID creado (`201` con `Location` o cuerpo con `id`).
 
-### 3.5 R-08 — Filtro `supervisorId` ignorado
+### 3.5 R-08 — Filtro `supervisorId` ignorado ✅ RESUELTO (2026-12-09)
 
 **Endpoint:** `GET /api/routes/filter` (ROUTE-03)  
-**Problema:** el parámetro `supervisorId` se recibe pero no se aplica a la consulta (bug de reasignación de `query`).  
-**Tareas frontend afectadas:** ninguna crítica, pero afecta filtrado de rutas por supervisor.  
-**Acción:** corregir el backend para aplicar `supervisorId`.
+**Problema:** el parámetro `supervisorId` se recibía pero no se aplicaba a la consulta (bug de reasignación de `query`).  
+**Solución:** el handler ya reasigna `query` (`query = query.Where(r => r.Reviews.Any(rev => rev.SupervisorId == request.SupervisorId))`). Se añadió cobertura de regresión en `tests/Application.UnitTests/Routes/GetRouteByFilterTests.cs`.  
+**Tareas frontend afectadas:** ninguna crítica, pero afecta filtrado de rutas por supervisor.
 
 ### 3.6 R-09 — Reporte por centro sin alcance y `totalStops` cuenta pedidos
 
@@ -171,12 +171,12 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 **Tareas frontend afectadas:** 18 (mejorar reprogramaciones).  
 **Acción:** resolver el nombre real del coordinador desde la entidad `LogisticsCoordinator`/`ApplicationUser` y definir la transición a `InProgress`.
 
-### 3.8 R-11 — Repartidores sin centros asignados en la lista
+### 3.8 R-11 — Repartidores sin centros asignados en la lista ✅ RESUELTO (2026-12-09)
 
 **Endpoint:** `GET /api/admin/manage-roles/delivery-persons` (ROLE-08)  
-**Problema:** `DeliveryPersonDto` no incluye `distributionCenterIds` ni nombres de centros.  
-**Tareas frontend afectadas:** ninguna crítica, pero limita la UI de administración.  
-**Acción:** incluir `distributionCenterIds` en `DeliveryPersonDto`.
+**Problema:** `DeliveryPersonDto` no incluía `distributionCenterIds`.  
+**Solución:** el DTO expone `DistributionCenterIds` (los IDs de los centros asignados). Los nombres de centros siguen sin incluirse.  
+**Tareas frontend afectadas:** ninguna crítica, pero limita la UI de administración.
 
 ### 3.9 R-13 — Seguridad: refresh, cookie `httpOnly`, `429`
 
@@ -258,13 +258,13 @@ DASH-01, REP-01 y ORD-04 ya están resueltos y no requieren más trabajo de back
 
 2. **Media prioridad:**
    - Permitir que `create-distribution-center` acepte zonas y devuelva ID (`R-07`).
-   - Corregir `supervisorId` en filtro de rutas (`R-08`).
+   - ~~Corregir `supervisorId` en filtro de rutas (`R-08`).~~ Resuelto 2026-12-09.
    - Filtrar reporte por centro y corregir `totalStops` (`R-09`).
    - Resolver nombre real del coordinador y transición `InProgress` (`R-10`).
 
 3. **Baja prioridad (seguridad y pulido):**
    - Cookie `httpOnly` para refresh token y/o `429` (`R-13`).
-   - Incluir `distributionCenterIds` en `DeliveryPersonDto` (`R-11`).
+   - ~~Incluir `distributionCenterIds` en `DeliveryPersonDto` (`R-11`).~~ Resuelto 2026-12-09.
    - Corregir erratas de contrato (`balanceCritertiaId`, `logisticProgram`, `cordinator`, etc.) (`R-16`).
 
 ---
