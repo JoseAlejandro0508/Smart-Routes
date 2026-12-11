@@ -22,12 +22,18 @@ public sealed class TransactionRunner : ITransactionRunner
             return await operation(cancellationToken);
         }
 
-        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        // SQL Server is configured to retry transient failures, so EF requires the whole
+        // transaction to run inside the execution strategy; opening it by hand throws.
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
-        var result = await operation(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+            var result = await operation(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
 
-        return result;
+            return result;
+        });
     }
 
     /// <inheritdoc />

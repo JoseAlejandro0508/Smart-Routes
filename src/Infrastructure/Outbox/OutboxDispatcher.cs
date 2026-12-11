@@ -44,6 +44,14 @@ public sealed class OutboxDispatcher
     /// <returns>Number of messages processed (applied or failed).</returns>
     public async Task<int> ProcessPendingAsync(CancellationToken cancellationToken)
     {
+        // SQL Server retries transient failures, so the batch transaction must run inside the
+        // execution strategy. With a non-relational store the strategy just runs the operation.
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(() => ProcessBatchAsync(cancellationToken));
+    }
+
+    private async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
+    {
         IDbContextTransaction? transaction = null;
 
         try
