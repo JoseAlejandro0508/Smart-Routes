@@ -84,7 +84,13 @@ public class RouteGeneratorReschedulingTests
 
         // The stops have no coordinates and are not found, so the road network is not used.
         return new RouteGenerator(
-            _context, selector, Mock.Of<IRoadNetworkService>(), Mock.Of<IGeocodingService>(), new NoOpRowLock(), NullLogger<RouteGenerator>.Instance)
+            _context,
+            selector,
+            new RouteCandidateLoader(_context),
+            new StopLocator(Mock.Of<IGeocodingService>(), NullLogger<StopLocator>.Instance),
+            new RouteItineraryPlanner(Mock.Of<IRoadNetworkService>(), new NearestNeighborTwoOptSequencer()),
+            new NoOpRowLock(),
+            NullLogger<RouteGenerator>.Instance)
             .GenerateAsync(NewRoute, CancellationToken.None);
     }
 }

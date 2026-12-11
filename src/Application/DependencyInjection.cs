@@ -28,6 +28,10 @@ public static class DependencyInjection
         builder.Services.AddSingleton<RouteBalanceMetricCalculator>();
         builder.Services.AddSingleton<RouteBalanceParameterEvaluator>();
         builder.Services.AddSingleton<RouteOrderSelector>();
+        builder.Services.AddSingleton<IStopSequencingStrategy, NearestNeighborTwoOptSequencer>();
+        builder.Services.AddScoped<RouteCandidateLoader>();
+        builder.Services.AddScoped<StopLocator>();
+        builder.Services.AddScoped<RouteItineraryPlanner>();
         builder.Services.AddScoped<IRouteGenerator, RouteGenerator>();
 
         builder.Services.AddScoped<IReport, GeneratedRoutesReport>();
