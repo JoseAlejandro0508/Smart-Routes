@@ -82,7 +82,9 @@ export default function App() {
                         <Route path="/criterios" element={<CriteriosPage />} />
                       </Route>
                       <Route path="/reprogramaciones" element={<ReschedulingsPage />} />
-                      <Route path="/reportes" element={<ReportesPage />} />
+                      <Route element={<RequireRole roles={['Administrator', 'LogisticsCoordinator', 'OperationsSupervisor']} />}>
+                        <Route path="/reportes" element={<ReportesPage />} />
+                      </Route>
                       <Route path="/perfil" element={<ProfilePage />} />
                       <Route element={<RequireRole roles={['Administrator']} />}>
                         <Route path="/repartidores" element={<RepartidoresPage />} />
