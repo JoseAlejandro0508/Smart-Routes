@@ -34,7 +34,7 @@ public class CreateBalanceCriterionCommandHandler : IRequestHandler<CreateBalanc
 
     {
         bool isLogisticsCoordinator = _user.Roles!.FirstOrDefault(x => x == Roles.LogisticsCoordinator) != null;
-        var criterion = BalanceCriterionBuilder.Build(
+        var criterion = BalanceCriterionFactory.Build(
             request.Name,
             request.Description,
             request.CustomBalancedParameters,

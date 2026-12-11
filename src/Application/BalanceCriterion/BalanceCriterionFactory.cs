@@ -10,7 +10,7 @@ namespace Smart_Routes.Application.BalanceCriterions;
 /// Shared by <c>CreateBalanceCriterionCommand</c> and by a review that defines a new criterion
 /// for a re-confection, so both save the parameters the same way.
 /// </remarks>
-public static class BalanceCriterionBuilder
+public static class BalanceCriterionFactory
 {
     /// <summary>Creates the criterion entity and its parameters, ready to be added to the context.</summary>
     /// <param name="name">Criterion name.</param>

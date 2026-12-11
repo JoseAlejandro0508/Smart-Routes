@@ -6,7 +6,7 @@ using Smart_Routes.Domain.Enums;
 
 namespace Smart_Routes.Application.UnitTests.BalanceCriteria;
 
-public class BalanceCriterionBuilderTests
+public class BalanceCriterionFactoryTests
 {
     [Test]
     public void BuildCopiesEveryParameterIncludingTheTargetDeliveryType()
@@ -17,7 +17,7 @@ public class BalanceCriterionBuilderTests
             new CustomBalancedParameterDto { Name = "Documentos", Metric = BalanceMetric.DeliveryTypeProportion, Operator = ComparisonOperator.GreaterThanOrEqual, AppliedValue = 0.3m, DeliveryType = DeliveryType.Documents }
         };
 
-        var criterion = BalanceCriterionBuilder.Build("Mixto", "Peso y documentos", parameters, "coordinator-1");
+        var criterion = BalanceCriterionFactory.Build("Mixto", "Peso y documentos", parameters, "coordinator-1");
 
         criterion.Name.ShouldBe("Mixto");
         criterion.AuthorCoordinatorId.ShouldBe("coordinator-1");
@@ -30,7 +30,7 @@ public class BalanceCriterionBuilderTests
     [Test]
     public void BuildWithoutAuthorCreatesAPredefinedCriterion()
     {
-        var criterion = BalanceCriterionBuilder.Build("Base", "Sin autor", [], authorCoordinatorId: null);
+        var criterion = BalanceCriterionFactory.Build("Base", "Sin autor", [], authorCoordinatorId: null);
 
         criterion.IsPredefined.ShouldBeTrue();
     }
