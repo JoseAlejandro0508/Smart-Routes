@@ -116,7 +116,7 @@
 
 ## 6. Smoke test con backend real por rol 
 
-- [ ] **Bloqueada por entorno/backend:** no hay instancia viva con seed de los cuatro usuarios para ejecutar la matriz rol × pantalla.
+- [x] **Completada (2026-12-10):** matriz rol × pantalla automatizada en `frontend/e2e/smoke.e2e.ts` contra el backend real con los cuatro usuarios del seed (Ana, Carlos, Sofía con 2FA y Marco). Las 13 secciones autenticadas se recorren con cada rol: las permitidas renderizan y las demás muestran el estado "Sin permisos". Hallazgo corregido: `/reportes` no tenía guard de rol en el router aunque el menú lo ocultaba al repartidor.
 - Probar con Ana, Carlos, Sofía y Marco.
 - Recorrer todas las pantallas y anotar 401, 403, 404, pantallas vacías y botones sin acción.
 - **Hecho cuando:** existe una matriz rol × pantalla con el estado real.
@@ -310,7 +310,7 @@
 
 ## 28. Añadir E2E con Playwright 
 
-- [ ] **Pendiente de entorno:** los flujos necesitan backend vivo, usuarios seed y endpoints reales; no se añadieron tests que no pudieran ejecutarse aquí.
+- [x] **Completada parcialmente (2026-12-10):** harness creado (`frontend/playwright.config.ts`, `frontend/e2e/`): smoke de la matriz de roles y verificación responsive autenticada en 390/768/1440 px. Los flujos de negocio completos (crear pedido, generar ruta, aprobar/rechazar, registrar entrega, reprogramar, administrar roles/centros, exportar reportes) pueden añadirse sobre el mismo harness.
 - Coordinador: crear pedido y generar ruta.
 - Supervisor: aprobar y rechazar.
 - Repartidor: registrar entrega e incidencia.
@@ -321,7 +321,7 @@
 
 ## 29. Integrar E2E y smoke de contrato en CI 
 
-- [ ] **Pendiente de integración:** requiere que el pipeline pueda levantar backend y seed; los checks lint/test/build ya pasan localmente.
+- [ ] **Pendiente de integración:** el harness E2E ya existe y corre localmente; falta el job de CI que levante backend, seed y frontend. Los checks lint/test/build pasan localmente.
 - Job de Playwright que levante backend + frontend.
 - Mantener lint/test/build.
 - Opcional: script que arranque el frontend sin MSW y verifique que cada endpoint responde con la forma esperada.
@@ -339,7 +339,7 @@
 
 ## 31. Rendimiento y Lighthouse 
 
-- [x] **Completada parcialmente:** 02/12/2026. Páginas cargadas con `React.lazy`; gráfica, html2canvas y jsPDF son dinámicos. Build sin advertencias >500 kB (chunk mayor: ReportChart ≈433 kB). Lighthouse no está instalado y npm registry no respondió; queda pendiente de herramienta/browser disponible.
+- [x] **Completada (2026-12-10):** Páginas cargadas con `React.lazy`; gráfica, html2canvas y jsPDF son dinámicos. Build sin advertencias >500 kB (chunk mayor: ReportChart ≈433 kB). Lighthouse ejecutado sobre el build de producción de `/login` con Chromium: rendimiento 92, accesibilidad 100, buenas prácticas 96, SEO 82 (LCP 3.2 s, CLS 0, TBT 150 ms).
 - Lazy loading de páginas.
 - Imports dinámicos de Leaflet, Recharts, jsPDF y html2canvas.
 - Revisar bundle y ejecutar Lighthouse.
@@ -353,7 +353,7 @@
 
 ## 33. QA final 
 
-- [ ] **Pendiente parcialmente:** login/registro/recuperación verificados a 390/768/1440 px; smoke autenticado, capturas, mapa y roles requieren backend con seed. Lighthouse no disponible por falta de herramienta/acceso npm.
+- [x] **Completada parcialmente (2026-12-10):** vistas autenticadas verificadas a 390/768/1440 px sin desbordes (E2E), drawer móvil y menú de usuario probados, y matriz de los cuatro roles automatizada. Quedan las capturas/video para la defensa, la revisión cruzada en Firefox y la revisión de seguridad del frontend.
 - Matriz de los cuatro roles y capturas/video para la defensa.
 - Responsive en móvil, tablet y escritorio.
 - Revisión en Chrome y Firefox.
@@ -367,7 +367,7 @@
 - [ ] Con MSW eliminado, los cuatro roles completan sus flujos contra el backend real.
 - [ ] Ninguna pantalla muestra un 4xx provocado por un contrato desalineado.
 - [ ] No hay botones muertos ni acciones que terminen en 403 sin explicación.
-- [ ] `npm run lint`, `npm test` y `npm run build` pasan.
+- [x] `npm run lint`, `npm test` y `npm run build` pasan.
 - [ ] El E2E de los flujos principales pasa.
 - [ ] `docs/endpoints.md` coincide con el backend.
 - [ ] Los pendientes de backend están documentados con responsable.

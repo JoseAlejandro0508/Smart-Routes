@@ -79,6 +79,17 @@ npm run build    TypeScript + build de producción
 
 El flujo de integración continua de `.github/workflows/frontend-ci.yml` ejecuta estas tres comprobaciones en cada PR y en cada push a `develop`.
 
+### E2E (Playwright)
+
+Requiere el backend y el frontend corriendo (ver arriba):
+
+```bash
+npx playwright install chromium   # solo la primera vez
+npx playwright test
+```
+
+Las pruebas viven en `e2e/`: `smoke.e2e.ts` recorre la matriz rol × sección con los cuatro usuarios demo (incluido el 2FA de Sofía) y `responsive.e2e.ts` verifica las vistas autenticadas a 390/768/1440 px, el drawer móvil y el menú de usuario. `E2E_BASE_URL` permite apuntar a otro origen (por defecto `http://localhost:5173`). En Development el límite de intentos de login se relaja en `appsettings.Development.json` para que la suite no choque con el 429.
+
   Configuración
 
 Usa `.env.example` como plantilla (git lo ignora — cópialo a `.env.development`):
@@ -101,7 +112,7 @@ El backend crea usuarios de demostración al arrancar en Development. La lista c
 
 Contraseña común: `Password!`.
 
-> Limitaciones actuales: `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor. El backend ya implementa el rate limiting (429) y la cookie `httpOnly` para el refresh token; el frontend sigue guardándolo en `localStorage` hasta adoptarla. El token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
+> Limitaciones actuales: `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor. El refresh token viaja en una cookie `httpOnly` (el access token es lo único que se guarda en `localStorage`). El token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
 
   Arquitectura de autenticación
 

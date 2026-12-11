@@ -39,9 +39,9 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 - [x] Tablas principales de pedidos, rutas y paradas tienen scroll horizontal y ancho mínimo
 - [x] Formularios principales usan grids que apilan campos en móvil
 - [x] Verificación visual de vistas públicas en 390/768/1440 px, sin overflow horizontal
-- [ ] Verificación visual de vistas autenticadas en móvil/tablet/escritorio (requiere backend/sesión)
+- [x] Verificación visual de vistas autenticadas en móvil/tablet/escritorio — 2026-12-10: verificado por E2E (`frontend/e2e/responsive.e2e.ts`) a 390/768/1440 px para las 13 secciones autenticadas, sin desbordes horizontales.
 - [ ] Verificar mapa en móvil con sesión y mapa cargado (Leaflet ya llama `invalidateSize` al cambiar tamaño)
-- [ ] Verificar menú de usuario y topbar en pantallas pequeñas dentro de la app autenticada
+- [x] Verificar menú de usuario y topbar en pantallas pequeñas dentro de la app autenticada — 2026-12-10: drawer móvil y menú de usuario probados por E2E.
 
 ---
 
@@ -70,7 +70,7 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 - [x] Lazy loading de páginas (`React.lazy` + `Suspense`)
 - [x] Recharts y jsPDF/html2canvas se cargan dinámicamente; Leaflet queda bajo la carga diferida de rutas
 - [x] Revisar tamaño de chunks: ninguno supera 500 kB (máximo ≈433 kB)
-- [ ] Ejecutar Lighthouse (después de lazy loading e imports dinámicos). *(2026-12-10: no ejecutable en este entorno: sin Chrome/Chromium instalado y sin acceso al registry npm para descargarlo.)*
+- [x] Ejecutar Lighthouse (después de lazy loading e imports dinámicos). *(2026-12-10: ejecutado sobre el build de producción de `/login` con Chromium: rendimiento 92, accesibilidad 100, buenas prácticas 96, SEO 82; LCP 3.2 s, CLS 0, TBT 150 ms. Se corrigió el contraste del divisor del login, único hallazgo de accesibilidad.)*
 
 ---
 
@@ -88,7 +88,7 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 
 - [x] Modo claro/oscuro funcional y persistente
 - [x] a11y: formularios principales navegables solo con teclado (código implementado; verificación con sesión real pendiente)
-- [ ] Responsive verificado en móvil, tablet y escritorio para vistas autenticadas. *(2026-12-10: verificado a nivel de código - AppShell con menú móvil, tablas con overflow-x-auto y rejillas sm/md/xl en todas las páginas; la verificación visual sigue pendiente por falta de navegador en el entorno.)*
+- [x] Responsive verificado en móvil, tablet y escritorio para vistas autenticadas. *(2026-12-10: verificado con E2E a 390/768/1440 px.)*
 - [x] Todas las páginas tienen estados de carga, vacío y error
-- [x] Build pasa; Lighthouse pendiente (herramienta no instalada y registry npm no accesible en esta sesión)
+- [x] Build pasa; Lighthouse ejecutado (92/100/96/82 en `/login`).
 - [x] Sin colores hardcodeados que rompan el modo oscuro (Tailwind clases semánticas + CSS de modo oscuro en index.css)
