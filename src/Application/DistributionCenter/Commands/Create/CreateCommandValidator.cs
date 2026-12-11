@@ -7,7 +7,7 @@ public class CreateCommandValidator : AbstractValidator<CreateCommand>
         RuleFor(v => v.Name)
             .MaximumLength(200)
             .NotEmpty();
-        RuleFor(v => v.LogisticProgram)
+        RuleFor(v => v.LogisticsProgram)
             .MaximumLength(200)
             .NotEmpty();
 

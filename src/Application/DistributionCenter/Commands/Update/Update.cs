@@ -12,7 +12,7 @@ public class UpdateDistributionCenterCommand : IRequest
 {
     public int Id { get; init; }
     public required string Name { get; init; }
-    public required string LogisticProgram { get; init; }
+    public required string LogisticsProgram { get; init; }
     public double? Latitude { get; init; }
     public double? Longitude { get; init; }
 
@@ -65,7 +65,7 @@ public class UpdateDistributionCenterCommandHandler : IRequestHandler<UpdateDist
         }
 
         center.Name = request.Name;
-        center.LogisticsProgram = request.LogisticProgram;
+        center.LogisticsProgram = request.LogisticsProgram;
         center.Y = request.Latitude;
         center.X = request.Longitude;
 
