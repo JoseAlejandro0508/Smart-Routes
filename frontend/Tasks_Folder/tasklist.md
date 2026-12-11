@@ -310,7 +310,7 @@
 
 ## 28. Añadir E2E con Playwright 
 
-- [x] **Completada parcialmente (2026-12-10):** harness creado (`frontend/playwright.config.ts`, `frontend/e2e/`): smoke de la matriz de roles y verificación responsive autenticada en 390/768/1440 px. Los flujos de negocio completos (crear pedido, generar ruta, aprobar/rechazar, registrar entrega, reprogramar, administrar roles/centros, exportar reportes) pueden añadirse sobre el mismo harness.
+- [x] **Completada (2026-12-11):** suite E2E en `frontend/e2e/` contra un stack desechable (SQL Server temporal, API y Vite orquestados por `npm run e2e`): pedido, generación de ruta, aprobación, rechazo con re-confección, entrega, incidencia, reportes con exportación PDF, reprogramación solicitar/resolver, cambio de rol y alta de centro. Corre en Chromium y Firefox (32 pruebas). Encontró y permitió corregir tres desalineamientos reales: guard faltante en `/reportes`, criterio obligatorio al rechazar y `logisticProgram` vs `logisticsProgram`.
 - Coordinador: crear pedido y generar ruta.
 - Supervisor: aprobar y rechazar.
 - Repartidor: registrar entrega e incidencia.
@@ -321,7 +321,7 @@
 
 ## 29. Integrar E2E y smoke de contrato en CI 
 
-- [ ] **Pendiente de integración:** el harness E2E ya existe y corre localmente; falta el job de CI que levante backend, seed y frontend. Los checks lint/test/build pasan localmente.
+- [x] **Completada (2026-12-11):** job de CI añadido en `.github/workflows/e2e.yml` con SQL Server como service container, Playwright (Chromium y Firefox) y el runner `npm run e2e` (`E2E_SKIP_DOCKER=1`). Los checks lint/test/build siguen en `frontend-ci.yml`. El smoke de contrato opcional no se añadió: la suite E2E ya ejerce los endpoints reales.
 - Job de Playwright que levante backend + frontend.
 - Mantener lint/test/build.
 - Opcional: script que arranque el frontend sin MSW y verifique que cada endpoint responde con la forma esperada.
@@ -353,7 +353,7 @@
 
 ## 33. QA final 
 
-- [x] **Completada parcialmente (2026-12-10):** vistas autenticadas verificadas a 390/768/1440 px sin desbordes (E2E), drawer móvil y menú de usuario probados, y matriz de los cuatro roles automatizada. Quedan las capturas/video para la defensa, la revisión cruzada en Firefox y la revisión de seguridad del frontend.
+- [x] **Completada (2026-12-11):** matriz de los cuatro roles automatizada, capturas por rol generadas (`e2e-report/captures`), responsive autenticado verificado, revisión en Chromium y Firefox, y revisión de seguridad: `npm audit` sin vulnerabilidades, sin `dangerouslySetInnerHTML`/`eval`/`innerHTML`, access token en `localStorage` y refresh en cookie `httpOnly` (riesgo XSS documentado). No se grabó video.
 - Matriz de los cuatro roles y capturas/video para la defensa.
 - Responsive en móvil, tablet y escritorio.
 - Revisión en Chrome y Firefox.
@@ -364,14 +364,14 @@
 
 # Definición de “frontend terminado”
 
-- [ ] Con MSW eliminado, los cuatro roles completan sus flujos contra el backend real.
+- [x] Con MSW eliminado, los cuatro roles completan sus flujos contra el backend real.
 - [ ] Ninguna pantalla muestra un 4xx provocado por un contrato desalineado.
 - [ ] No hay botones muertos ni acciones que terminen en 403 sin explicación.
 - [x] `npm run lint`, `npm test` y `npm run build` pasan.
-- [ ] El E2E de los flujos principales pasa.
+- [x] El E2E de los flujos principales pasa.
 - [ ] `docs/endpoints.md` coincide con el backend.
-- [ ] Los pendientes de backend están documentados con responsable.
-- [ ] Dashboard y reportes funcionan o están claramente marcados como pendientes, sin datos falsos.
+- [x] Los pendientes de backend están documentados con responsable.
+- [x] Dashboard y reportes funcionan o están claramente marcados como pendientes, sin datos falsos.
 
 # Ruta crítica
 

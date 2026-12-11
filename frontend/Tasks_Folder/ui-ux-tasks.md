@@ -40,7 +40,7 @@ Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backe
 - [x] Formularios principales usan grids que apilan campos en móvil
 - [x] Verificación visual de vistas públicas en 390/768/1440 px, sin overflow horizontal
 - [x] Verificación visual de vistas autenticadas en móvil/tablet/escritorio — 2026-12-10: verificado por E2E (`frontend/e2e/responsive.e2e.ts`) a 390/768/1440 px para las 13 secciones autenticadas, sin desbordes horizontales.
-- [ ] Verificar mapa en móvil con sesión y mapa cargado (Leaflet ya llama `invalidateSize` al cambiar tamaño)
+- [x] Verificar mapa en móvil con sesión y mapa cargado (Leaflet ya llama `invalidateSize` al cambiar tamaño) — 2026-12-11: E2E abre una ruta a 390 px y comprueba el mapa visible con ancho útil.
 - [x] Verificar menú de usuario y topbar en pantallas pequeñas dentro de la app autenticada — 2026-12-10: drawer móvil y menú de usuario probados por E2E.
 
 ---

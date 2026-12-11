@@ -81,14 +81,15 @@ El flujo de integración continua de `.github/workflows/frontend-ci.yml` ejecuta
 
 ### E2E (Playwright)
 
-Requiere el backend y el frontend corriendo (ver arriba):
+La suite levanta un stack desechable (SQL Server temporal en Docker, la API y Vite) y corre contra una base nueva sembrada en cada ejecución:
 
 ```bash
-npx playwright install chromium   # solo la primera vez
-npx playwright test
+npx playwright install chromium firefox   # solo la primera vez
+npm run e2e                              # Chromium + Firefox
+npm run e2e -- e2e/business.e2e.ts -g 'ruta'
 ```
 
-Las pruebas viven en `e2e/`: `smoke.e2e.ts` recorre la matriz rol × sección con los cuatro usuarios demo (incluido el 2FA de Sofía) y `responsive.e2e.ts` verifica las vistas autenticadas a 390/768/1440 px, el drawer móvil y el menú de usuario. `E2E_BASE_URL` permite apuntar a otro origen (por defecto `http://localhost:5173`). En Development el límite de intentos de login se relaja en `appsettings.Development.json` para que la suite no choque con el 429.
+Cubre la matriz rol × sección con los cuatro usuarios demo (incluido el 2FA de Sofía), responsive a 390/768/1440 px, drawer y menú de usuario en móvil, mapa, y los flujos de negocio: pedido, generación de ruta, aprobación/rechazo, entrega, incidencia, reportes con exportación PDF, reprogramación y administración de roles/centros. Las capturas por rol se generan en `e2e-report/captures`. Si ya hay un SQL Server escuchando en `E2E_DB_PORT`, `E2E_SKIP_DOCKER=1` lo reutiliza (así corre el job de CI `.github/workflows/e2e.yml`). En Development el límite de intentos de login se relaja en `appsettings.Development.json` para que la suite no choque con el 429.
 
   Configuración
 
