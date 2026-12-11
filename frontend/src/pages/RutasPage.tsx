@@ -153,6 +153,10 @@ function RoutePlanningPage() {
       setReviewError(t('routes.reviewObservationRequired'))
       return
     }
+    if (decision === 'Rejected' && !reconfigCriterionId) {
+      setReviewError(t('routes.reviewCriterionRequired'))
+      return
+    }
     addReview.mutate({
       routeId: selectedRoute.id,
       decision,

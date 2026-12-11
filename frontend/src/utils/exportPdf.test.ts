@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   splitTextToSize: vi.fn((text: string) => [text]),
 }))
 
-vi.mock('html2canvas', () => ({ default: mocks.capture }))
+vi.mock('html2canvas-pro', () => ({ default: mocks.capture }))
 vi.mock('jspdf', () => ({
   jsPDF: class {
     internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } }

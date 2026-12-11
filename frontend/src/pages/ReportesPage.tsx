@@ -29,6 +29,7 @@ export function ReportesPage() {
   const [view, setView] = useState<'table' | 'chart'>('table')
   const [sortedRows, setSortedRows] = useState<SortableRow[]>([])
   const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
   const exportRef = useRef<HTMLDivElement>(null)
 
   const [filters, setFilters] = useState<Record<string, string>>({})
@@ -68,6 +69,7 @@ export function ReportesPage() {
   async function handleExport() {
     if (!report.data || !exportRef.current) return
     setExporting(true)
+    setExportError('')
     try {
       await exportElementToPdf(exportRef.current, {
         title: report.data.title,
@@ -78,6 +80,8 @@ export function ReportesPage() {
         ],
         filename: `reporte-${reportId}`,
       })
+    } catch {
+      setExportError(t('reports.exportError'))
     } finally {
       setExporting(false)
     }
@@ -92,14 +96,17 @@ export function ReportesPage() {
           <p className="mt-1 text-sm text-neutral-500">{t('reports.subtitle')}</p>
         </div>
         {reportsAvailable && report.data && (
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-60"
-          >
-            <Download className="h-4 w-4" /> {exporting ? t('reports.exporting') : t('reports.export')}
-          </button>
+          <div className="flex flex-col items-end gap-1">
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" /> {exporting ? t('reports.exporting') : t('reports.export')}
+            </button>
+            {exportError && <p role="alert" className="text-xs text-rose-600">{exportError}</p>}
+          </div>
         )}
       </header>
 
