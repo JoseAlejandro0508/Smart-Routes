@@ -20,5 +20,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Cross-browser check for the read-only suites: the business flows mutate the
+    // database and already run once in Chromium.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /(business|captures)/ },
+  ],
 })

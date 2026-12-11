@@ -45,3 +45,17 @@ test('el drawer y el menú de usuario funcionan en móvil', async ({ page }) => 
   await expect(page.locator('#user-actions')).toBeVisible()
   await expect(page.locator('#user-actions a[href="/perfil"]')).toBeVisible()
 })
+
+test('el mapa de una ruta se muestra en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await login(page, DEMO_USERS.administrator)
+  await page.goto('/rutas')
+
+  await page.locator('tbody tr').first().click()
+
+  const map = page.locator('.leaflet-container')
+  await expect(map).toBeVisible({ timeout: 30_000 })
+
+  const box = await map.boundingBox()
+  expect(box?.width ?? 0).toBeGreaterThan(200)
+})

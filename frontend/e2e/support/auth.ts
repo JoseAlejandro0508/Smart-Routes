@@ -59,6 +59,8 @@ export function totp(secret: string, at: number = Date.now()): string {
  * Selectors are language-agnostic on purpose: the app detects the browser language.
  */
 export async function login(page: Page, user: DemoUser): Promise<void> {
+  // Fix the interface language so specs that need visible text are deterministic.
+  await page.addInitScript(() => localStorage.setItem('smart-routes.language', 'es'))
   await page.goto('/login')
   await page.locator('input[type="email"]').fill(user.email)
   await page.locator('input[type="password"]').fill(user.password)
