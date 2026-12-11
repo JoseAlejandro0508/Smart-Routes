@@ -15,10 +15,10 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((module) => ({ default: module.LoginPage })))
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then((module) => ({ default: module.RegisterPage })))
+const VerifyAccountPage = lazy(() => import('./pages/auth/VerifyAccountPage').then((module) => ({ default: module.VerifyAccountPage })))
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
 const TwoFactorPage = lazy(() => import('./pages/auth/TwoFactorPage').then((module) => ({ default: module.TwoFactorPage })))
-const OAuthCallbackPage = lazy(() => import('./pages/auth/OAuthCallbackPage').then((module) => ({ default: module.OAuthCallbackPage })))
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const PedidosPage = lazy(() => import('./pages/PedidosPage').then((module) => ({ default: module.PedidosPage })))
 const ParadasPage = lazy(() => import('./pages/ParadasPage').then((module) => ({ default: module.ParadasPage })))
@@ -57,11 +57,11 @@ export default function App() {
                 <AuthProvider>
                 <Suspense fallback={<div className="p-8 text-center text-sm text-neutral-500" role="status">{t('common.loadingPage')}</div>}>
                 <Routes>
-                  <Route path="/auth/callback" element={<OAuthCallbackPage />} />
                   <Route element={<RequireGuest />}>
                     <Route element={<AuthLayout />}>
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/register" element={<RegisterPage />} />
+                      <Route path="/verify-account" element={<VerifyAccountPage />} />
                       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                       <Route path="/reset-password" element={<ResetPasswordPage />} />
                       <Route path="/two-factor" element={<TwoFactorPage />} />

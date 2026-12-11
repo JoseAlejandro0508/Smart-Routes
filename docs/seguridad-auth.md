@@ -46,4 +46,18 @@ La partición es por IP porque el cuerpo de la petición aún no se ha leído cu
 
 ## 2FA para la demo
 
-El usuario demo `sofia@demo.dev` (supervisora) arranca con el segundo factor activado y una clave de autenticador fija y documentada en el README, para poder generar el código TOTP sin escanear un QR. El inicio de sesión devuelve `requiresTwoFactor` y `challengeToken`, y `POST /api/auth/2fa/verify` canjea el código por los tokens.
+El usuario demo `sofia@demo.dev` (supervisora) arranca con el segundo factor activado y una clave de autenticador fija y documentada en el README, para poder generar el código TOTP sin escanear un QR. El inicio de sesión devuelve `requiresTwoFactor`, `challengeToken` y `channel="totp"`, y `POST /api/auth/2fa/verify` canjea el código por los tokens.
+
+Las cuentas creadas desde el registro y el administrador real (`admin@smartroutes.dev`) usan segundo factor por código de un solo uso: el login responde con el canal (`email`, `sms` o `local`), el destino enmascarado y, en local, `devCode`; `POST /api/auth/2fa/verify` canjea el código. Una cuenta que nunca ha iniciado sesión (por ejemplo, una creada por un administrador) también pide el código en su primer login, aunque no tenga segundo factor configurado: `LastLoginAt` queda vacío hasta el primer inicio correcto y el código demuestra que quien entra controla el correo o el teléfono de la cuenta. Los códigos de registro, login y recuperación se persisten en `VerificationCodes` (hash SHA-256, 10 minutos, 5 intentos) y se consumen al primer uso, de modo que sobreviven a un reinicio del servidor pero no se pueden reutilizar.
+
+## Entrega de códigos: correo, SMS o local
+
+`ResolveDelivery` elige el canal en cada envío:
+
+1. **Correo SMTP** si `Email:Provider=Smtp` y hay `UserName`/`Password` (Gmail usa una contraseña de aplicación, nunca la contraseña normal de la cuenta).
+2. **SMS con Twilio** si `Sms:Provider=Twilio` y hay credenciales.
+3. **Modo local**: no se envía nada ni cuesta dinero; el código va al log del backend y, en Development/Testing, se devuelve como `devCode` para mostrarlo en pantalla.
+
+Las credenciales se guardan con user-secrets (`dotnet user-secrets set ... --project src/Web`), nunca en `appsettings.json`.
+
+La recuperación de contraseña conserva el token de Identity (`/reset-password?token=...`) y añade un código de un solo uso; `POST /api/auth/reset` acepta cualquiera de los dos.

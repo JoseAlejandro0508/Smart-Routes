@@ -85,6 +85,23 @@ export function AdminUsersPage() {
                     <td className="px-5 py-4">
                       <p className="font-medium text-neutral-900">{user.name}</p>
                       <p className="mt-1 text-xs text-neutral-500">{user.email}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        {user.emailConfirmed === false ? (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 ring-1 ring-amber-200">
+                            {t('admin.users.pendingVerification')}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 ring-1 ring-emerald-200">
+                            {t('admin.users.verified')}
+                          </span>
+                        )}
+                        {user.phoneNumber && <span className="text-neutral-500">{user.phoneNumber}</span>}
+                        {user.smsTwoFactorEnabled && (
+                          <span className="rounded-full bg-sky-50 px-2 py-0.5 font-medium text-sky-700 ring-1 ring-sky-200">
+                            {t('admin.users.smsEnabled')}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-5 py-4">
                       {user.role ? (

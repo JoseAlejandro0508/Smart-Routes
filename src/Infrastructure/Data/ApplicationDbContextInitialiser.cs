@@ -115,13 +115,21 @@ public class ApplicationDbContextInitialiser
         var sofia = await EnsureUserAsync("Sofía", "Demo", "sofia@demo.dev", "Password123!", Roles.OperationsSupervisor);
         var marco = await EnsureUserAsync("Marco", "Demo", "marco@demo.dev", "Password123!", Roles.DeliveryPerson);
 
+        // Real administrator for local administration: verified account with a phone, so signing in
+        // asks for an SMS code. The code is printed in the backend log / shown on screen in local mode.
+        var admin = await EnsureUserAsync("Admin", "Smart Routes", "admin@smartroutes.dev", "Admin123!", Roles.Administrator);
+        await EnsureSmsSecondFactorAsync(admin, "+525500000001");
+
         // 2FA demo (R-13): Sofía has an authenticator with a fixed, documented key, so a demo can
         // generate its TOTP code with any authenticator app (see the README).
         await EnableTwoFactorAsync(sofia);
 
-        if (!_context.Administrators.Any(profile => profile.Id == carlos.Id))
+        foreach (var administrator in new[] { carlos, admin })
         {
-            _context.Administrators.Add(new Administrator { Id = carlos.Id, AccessLevel = AdminAccessLevels.Total });
+            if (!_context.Administrators.Any(profile => profile.Id == administrator.Id))
+            {
+                _context.Administrators.Add(new Administrator { Id = administrator.Id, AccessLevel = AdminAccessLevels.Total });
+            }
         }
 
         if (!_context.LogisticsCoordinators.Any(profile => profile.Id == ana.Id))
@@ -330,6 +338,24 @@ public class ApplicationDbContextInitialiser
         await _userManager.SetTwoFactorEnabledAsync(user, true);
     }
 
+    /// <summary>
+    /// Leaves the account verified and with a phone, so the login asks for a one-time SMS code.
+    /// </summary>
+    private async Task EnsureSmsSecondFactorAsync(ApplicationUser user, string phoneNumber)
+    {
+        user.EmailConfirmed = true;
+        user.PhoneNumber = phoneNumber;
+        user.PhoneNumberConfirmed = true;
+        user.SmsTwoFactorEnabled = true;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"No se pudo configurar el segundo factor SMS de {user.Email}: {string.Join("; ", result.Errors.Select(error => error.Description))}");
+        }
+    }
+
     private async Task<ApplicationUser> EnsureUserAsync(string firstName, string lastName, string email, string password, string role)
     {
         var user = await _userManager.FindByEmailAsync(email);
@@ -355,6 +381,14 @@ public class ApplicationDbContextInitialiser
         if (!await _userManager.IsInRoleAsync(user, role))
         {
             await _userManager.AddToRoleAsync(user, role);
+        }
+
+        // Los usuarios demo ya están verificados y documentados para entrar sin código: se marcan
+        // como usados para que el "primer inicio de sesión" no les pida verificación.
+        if (user.LastLoginAt is null)
+        {
+            user.LastLoginAt = _timeProvider.GetUtcNow();
+            await _userManager.UpdateAsync(user);
         }
 
         return user;

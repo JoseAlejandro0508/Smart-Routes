@@ -32,7 +32,8 @@ if (builder.ExecutionContext.IsRunMode)
         .WithRunScript("dev")
         .WithReference(web)
         .WaitFor(web)
-        .WithHttpEndpoint(env: "PORT")
+        // Puerto fijo: la app vive en localhost:5173 y el proxy de Vite apunta al API.
+        .WithHttpEndpoint(port: 5173, env: "PORT")
         .WithExternalHttpEndpoints();
 }
 

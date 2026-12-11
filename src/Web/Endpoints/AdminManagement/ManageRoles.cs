@@ -73,7 +73,10 @@ public class Admin : IEndpointGroup
                 user.Email ?? user.UserName ?? user.Id,
                 BuildName(user),
                 roles.FirstOrDefault() ?? string.Empty,
-                user.Active));
+                user.Active,
+                user.PhoneNumber,
+                user.EmailConfirmed,
+                user.SmsTwoFactorEnabled));
         }
 
         return TypedResults.Ok(result);
@@ -326,7 +329,15 @@ public class Admin : IEndpointGroup
     }
 }
 
-public sealed record UserWithRoleDto(string Id, string Email, string Name, string Role, bool Active);
+public sealed record UserWithRoleDto(
+    string Id,
+    string Email,
+    string Name,
+    string Role,
+    bool Active,
+    string? PhoneNumber,
+    bool EmailConfirmed,
+    bool SmsTwoFactorEnabled);
 public sealed record DeliveryPersonDto(string Id, string Email, string Name, DateOnly DateOfBirth, string Fleet, List<int> DistributionCenterIds);
 public sealed record CoordinatorDto(string Id, string Email, string Name, string Specialty, List<int> AuthorizedCenterIds);
 public sealed record SupervisorDto(string Id, string Email, string Name, string ControlArea);

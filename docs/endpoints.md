@@ -195,14 +195,17 @@ No hay otros endpoints paginados en el cuerpo.
 |---|---|---|---|---|
 | AUTH-01 | POST | `/api/auth/login` | Público | 200 |
 | AUTH-02 | POST | `/api/auth/2fa/verify` | Público | 200 |
-| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 204 |
+| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 200/204 |
 | AUTH-04 | POST | `/api/auth/refresh` | Público | 200 |
 | AUTH-05 | GET | `/api/auth/me` | Bearer | 200 |
 | AUTH-06 | POST | `/api/auth/logout` | Bearer | 204 |
 | AUTH-07 | POST | `/api/auth/change-password` | Bearer | 204 |
 | AUTH-08 | POST | `/api/auth/register` | Público | 201 |
-| AUTH-09 | POST | `/api/auth/forgot` | Público | 200/204 |
+| AUTH-09 | POST | `/api/auth/forgot` | Público | 200 |
 | AUTH-10 | POST | `/api/auth/reset` | Público | 204 |
+| AUTH-11 | GET | `/api/auth/email-available` | Público | 200 |
+| AUTH-12 | POST | `/api/auth/register/verify` | Público | 200 |
+| AUTH-13 | POST | `/api/auth/register/resend` | Público | 200 |
 | ORD-01 | POST | `/api/Orders` | Coordinador | 201 |
 | ORD-02 | GET | `/api/Orders` | Coordinador | 200 |
 | ORD-03 | GET | `/api/Orders/{id}` | Coordinador | 200 |
@@ -264,14 +267,17 @@ No hay otros endpoints paginados en el cuerpo.
 |---|---|---|---|---|---|
 | AUTH-01 | POST | `/api/auth/login` | Público | 200 | 401, 429 |
 | AUTH-02 | POST | `/api/auth/2fa/verify` | Público | 200 | 401, 429 |
-| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 204 | 429 |
+| AUTH-03 | POST | `/api/auth/2fa/resend` | Público | 200/204 | 429 |
 | AUTH-04 | POST | `/api/auth/refresh` | Público | 200 | 401 |
 | AUTH-05 | GET | `/api/auth/me` | Bearer | 200 | 401 |
 | AUTH-06 | POST | `/api/auth/logout` | Bearer | 204 | 401 |
 | AUTH-07 | POST | `/api/auth/change-password` | Bearer | 204 | 400, 401 |
 | AUTH-08 | POST | `/api/auth/register` | Público | 201 | 400 |
-| AUTH-09 | POST | `/api/auth/forgot` | Público | 200/204 | — |
+| AUTH-09 | POST | `/api/auth/forgot` | Público | 200 | 429 |
 | AUTH-10 | POST | `/api/auth/reset` | Público | 204 | 400 |
+| AUTH-11 | GET | `/api/auth/email-available` | Público | 200 | 400, 429 |
+| AUTH-12 | POST | `/api/auth/register/verify` | Público | 200 | 400, 429 |
+| AUTH-13 | POST | `/api/auth/register/resend` | Público | 200 | 429 |
 
 ### 5.2 Modelos
 
@@ -290,6 +296,10 @@ No hay otros endpoints paginados en el cuerpo.
 |---|---|---|
 | `requiresTwoFactor` | boolean | Siempre `true` |
 | `challengeToken` | string | Token temporal de 5 minutos |
+| `channel` | string | `"totp"` (autenticador), `"email"`, `"sms"` o `"local"` (sin proveedor real) |
+| `email` | string \| null | Correo enmascarado que recibe el código |
+| `phoneNumber` | string \| null | Teléfono enmascarado (si la cuenta tiene) |
+| `devCode` | string \| null | Sin proveedor real: código para probar sin coste |
 
 **`UserResponse`**
 
@@ -300,31 +310,73 @@ No hay otros endpoints paginados en el cuerpo.
 | `email` | string | Correo |
 | `role` | string | Primer rol asignado |
 
+**`EmailAvailability`**
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `available` | boolean | `true` si ningún usuario usa ese correo |
+
+**`RegisterPending`**
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | string (GUID) | Identificador del usuario creado |
+| `requiresVerification` | boolean | Siempre `true` |
+| `verificationChannel` | string | `"email"`, `"sms"` o `"local"` según la configuración |
+| `email` | string | Correo enmascarado |
+| `phoneNumber` | string \| null | Teléfono enmascarado si se indicó |
+| `expiresInMinutes` | number | Vida del código (10 minutos) |
+| `devCode` | string \| null | Sin proveedor real: código para probar sin coste |
+
+**`ForgotResponse`**
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `sent` | boolean | Siempre `true`; no revela si la cuenta existe |
+| `email` | string | Solo Development/Testing |
+| `token` | string | Enlace clásico de restablecimiento (solo Development/Testing) |
+| `verificationChannel` | string | `"email"`, `"sms"` o `"local"` (solo Development/Testing) |
+| `maskedEmail` | string \| null | Correo enmascarado que recibe el código (solo Development/Testing) |
+| `phoneNumber` | string \| null | Teléfono enmascarado (solo Development/Testing) |
+| `devCode` | string \| null | Sin proveedor real: código para probar sin coste |
+
 ### 5.3 Solicitudes
 
 | ID | Body |
 |---|---|
 | AUTH-01 | `{ "email": "string", "password": "string" }` |
 | AUTH-02 | `{ "challengeToken": "string", "code": "string" }` |
-| AUTH-03 | El backend no lee el body; puede omitirse |
+| AUTH-03 | `{ "challengeToken": "string" }` (necesario para el reenvío del código) |
 | AUTH-04 | `{ "refreshToken": "string" }` opcional si se envía la cookie `refreshToken` |
 | AUTH-06 | `{ "refreshToken": "string" }` opcional |
 | AUTH-07 | `{ "currentPassword": "string", "newPassword": "string" }` |
-| AUTH-08 | `{ "name": "string", "email": "string", "password": "string" }` |
+| AUTH-08 | `{ "name": "string", "email": "string", "phoneNumber": "+52 55 1234 5678" (opcional), "password": "string" }` |
 | AUTH-09 | `{ "email": "string" }` |
-| AUTH-10 | `{ "token": "string", "newPassword": "string" }` |
+| AUTH-10 | `{ "token": "string", "newPassword": "string" }` o `{ "email": "string", "code": "123456", "newPassword": "string" }` |
+| AUTH-11 | Query: `?email=persona@dominio.com` |
+| AUTH-12 | `{ "email": "string", "code": "123456" }` |
+| AUTH-13 | `{ "email": "string" }` |
 
 ### 5.4 Reglas y notas
 
-- `AUTH-01`: el usuario debe estar activo. Si tiene 2FA, responde `TwoFactorChallenge`; si no, responde `TokenPair`.
-- `AUTH-03`: no reenvía nada; el autenticador TOTP no lo necesita.
+- `AUTH-01`: el usuario debe estar activo y con la cuenta verificada (`403` si no). Si tiene TOTP responde `TwoFactorChallenge` con `channel="totp"`; si la cuenta pide un código (registros nuevos, el admin y cuentas que nunca han iniciado sesión) responde con el canal usado (`email`, `sms` o `local`), el destino enmascarado y, en Development/Testing sin proveedor real, `devCode`. Sin segundo factor responde `TokenPair`.
+- `AUTH-03`: el TOTP no necesita reenvío (`204`). Con código emite uno nuevo por el canal configurado y responde `200`; la respuesta es genérica y no revela la cuenta.
 - `AUTH-04`: el refresh es de un solo uso; el anterior queda revocado. Acepta el token del cuerpo o la cookie `refreshToken` (`httpOnly`, `Path=/api/auth`).
 - `AUTH-06`: con `refreshToken` (cuerpo o cookie) revoca ese token; sin token, revoca todos los del usuario. Borra la cookie.
 - `AUTH-07`: revoca todos los refresh tokens y borra la cookie. El access token actual sigue válido hasta expirar.
-- `AUTH-08`: asigna automáticamente `LogisticsCoordinator`; no envía correo de confirmación.
+- `AUTH-08`: crea la cuenta sin rol y sin activar; el teléfono es opcional (E.164 si se indica), envía un código de 6 dígitos por el canal configurado y responde `RegisterPending`. El rol `LogisticsCoordinator` se asigna al verificar. Responde `400` si el teléfono no tiene formato internacional.
+- `AUTH-09`: conserva el enlace clásico (token de Identity) y envía además un código de un solo uso por correo, SMS o modo local. Responde siempre `200` genérico para no enumerar cuentas.
+- `AUTH-10`: acepta el enlace (`token`) o el código (`email` + `code`). Con código, se canjea una sola vez y después se genera un token interno para completar el cambio.
+- `AUTH-12`: canjea el código (10 minutos, máximo 5 intentos), activa la cuenta y asigna el rol. Responde `400` si el código no es válido o expiró.
+- `AUTH-13`: reenvía un código nuevo; la respuesta es genérica y no revela si la cuenta existe.
+- Los códigos (registro, login y recuperación) se guardan en la tabla `VerificationCodes` con hash, caducan a los 10 minutos, admiten 5 intentos y quedan consumidos al usarse: sobreviven a un reinicio pero no se pueden repetir.
+- La entrega se elige automáticamente: correo SMTP si `Email` está configurado (`Provider=Smtp` con credenciales), si no SMS con Twilio (`Sms:Provider=Twilio`), y si no modo local. En local no se envía nada ni cuesta dinero: el código queda en el log del backend y, en Development/Testing, se devuelve como `devCode`.
+- `AUTH-01` rechaza con `403` las cuentas aún no verificadas.
 - `AUTH-09`: responde `204` para correo inexistente y en producción. En Development devuelve `200` con `{ email, token }` si el usuario existe.
 - `AUTH-10`: el token de recuperación dura 15 minutos y es de un solo uso.
+- `AUTH-11`: validación en tiempo real del formulario de registro. Responde `400` si el correo no tiene formato válido. Comparte el límite de 20 peticiones por minuto con el resto de endpoints de autenticación.
 - `AUTH-01`/`02`/`03`/`09`/`10`: limitados por IP (5 intentos de login y 20 de 2FA/recuperación por minuto); al superarse responden `429`.
+- `AUTH-08`/`11`/`13` comparten el límite de 20 peticiones por minuto; `AUTH-12` usa el estricto de login (5 intentos por minuto) para frenar la fuerza bruta sobre el código.
 - Los refresh tokens se guardan (hasheados) en la tabla `RefreshTokens`: la sesión sobrevive a reinicios y se revoca de inmediato en logout o cambio de contraseña. Detalle en `docs/seguridad-auth.md`.
 
 ---

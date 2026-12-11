@@ -8,6 +8,12 @@ export interface AdminUser {
   name: string
   role: UserRole | ''
   active: boolean
+  /** Teléfono registrado (formato E.164) o null si la cuenta no tiene. */
+  phoneNumber?: string | null
+  /** La cuenta ya confirmó el código SMS de registro. */
+  emailConfirmed?: boolean
+  /** El login de esta cuenta pide un código SMS. */
+  smsTwoFactorEnabled?: boolean
 }
 
 /** Repartidor registrado con su perfil operativo. */

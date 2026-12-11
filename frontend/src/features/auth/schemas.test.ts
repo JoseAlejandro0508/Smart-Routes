@@ -31,6 +31,7 @@ describe('registerSchema', () => {
   const valid = {
     name: 'Ana Pérez',
     email: 'ana@smartroutes.test',
+    phoneNumber: '+52 55 1234 5678',
     password: 'Password1!',
     confirmPassword: 'Password1!',
     acceptTerms: true,
@@ -38,6 +39,12 @@ describe('registerSchema', () => {
 
   it('acepta un registro completo', () => {
     expect(registerSchema.safeParse(valid).success).toBe(true)
+  })
+
+  it('rechaza un teléfono sin lada internacional', () => {
+    const result = registerSchema.safeParse({ ...valid, phoneNumber: '5512345678' })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues.some((issue) => issue.path.includes('phoneNumber'))).toBe(true)
   })
 
   it('exige aceptar los términos', () => {

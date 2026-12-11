@@ -37,8 +37,8 @@ public sealed class TokenService
     }
 
     /// <summary>Emite un token temporal que solo sirve para completar el segundo factor.</summary>
-    public string CreateTwoFactorChallenge(ApplicationUser user) =>
-        CreateAccessToken(user, [], TimeSpan.FromMinutes(5), purpose: "2fa");
+    public string CreateTwoFactorChallenge(ApplicationUser user, string method) =>
+        CreateAccessToken(user, [], TimeSpan.FromMinutes(5), purpose: "2fa", method: method);
 
     /// <summary>Valida un token de desafío y devuelve el usuario asociado.</summary>
     public ClaimsPrincipal? ValidateTwoFactorChallenge(string token)
@@ -58,7 +58,8 @@ public sealed class TokenService
         ApplicationUser user,
         IEnumerable<string> roles,
         TimeSpan lifetime,
-        string? purpose = null)
+        string? purpose = null,
+        string? method = null)
     {
         var now = DateTime.UtcNow;
         var claims = new List<Claim>
@@ -73,6 +74,11 @@ public sealed class TokenService
         if (!string.IsNullOrWhiteSpace(purpose))
         {
             claims.Add(new Claim("purpose", purpose));
+        }
+
+        if (!string.IsNullOrWhiteSpace(method))
+        {
+            claims.Add(new Claim("method", method));
         }
 
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));

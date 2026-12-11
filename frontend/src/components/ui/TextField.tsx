@@ -6,6 +6,8 @@ interface TextFieldProps extends ComponentPropsWithRef<'input'> {
   label: string
   error?: FieldError
   hint?: string
+  // Tono del texto de ayuda: verde si el valor es válido, rojo si no lo es.
+  hintTone?: 'neutral' | 'success' | 'error'
   // Icono dentro del input (lado izquierdo): <Mail />, <Lock />...
   leadingIcon?: ReactNode
   // Elemento flotante en el lado derecho (ej. botón mostrar/ocultar)
@@ -16,6 +18,7 @@ export function TextField({
   label,
   error,
   hint,
+  hintTone = 'neutral',
   leadingIcon,
   trailing,
   className,
@@ -39,7 +42,7 @@ export function TextField({
         )}
         <input
           id={id}
-          aria-invalid={!!error}
+          aria-invalid={!!error || hintTone === 'error'}
           aria-describedby={describedBy}
           className={`h-11 w-full rounded-lg border border-neutral-200 bg-white text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-4 ${
             leadingIcon ? 'pl-10' : 'px-3.5'
@@ -55,7 +58,18 @@ export function TextField({
         )}
       </div>
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-neutral-400">{hint}</p>
+        <p
+          id={`${id}-hint`}
+          className={`text-xs ${
+            hintTone === 'success'
+              ? 'text-emerald-600'
+              : hintTone === 'error'
+                ? 'text-rose-600'
+                : 'text-neutral-400'
+          }`}
+        >
+          {hint}
+        </p>
       )}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-xs text-rose-600">
