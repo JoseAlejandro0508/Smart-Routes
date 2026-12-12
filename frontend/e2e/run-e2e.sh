@@ -48,8 +48,12 @@ fi
 echo "==> Starting API on http://localhost:$API_PORT (database $DB_NAME)"
 (
   cd "$ROOT_DIR"
+  # OpenApiGenerateDocumentsOnBuild=false: the OpenAPI generator runs the app
+  # during the build, and that would need the database before it is ready
+  # (the E2E stack does not use the static OpenAPI document anyway).
   env ASPNETCORE_ENVIRONMENT=Development \
     "ConnectionStrings__smart-routes-db=$CONNECTION_STRING" \
+    OpenApiGenerateDocumentsOnBuild=false \
     dotnet run --project src/Web --no-launch-profile --urls "http://localhost:$API_PORT"
 ) &
 API_PID=$!

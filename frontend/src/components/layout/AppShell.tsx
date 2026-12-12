@@ -13,8 +13,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../features/auth/AuthProvider'
-import { ThemeToggle } from '../../features/theme/ThemeToggle'
-import { LanguageToggle } from '../../features/i18n/LanguageToggle'
+import { OrbitMenu } from './OrbitMenu'
 import { NAV_ITEMS, ROLE_LABEL_KEYS } from './navConfig'
 
 const COLLAPSE_KEY = 'shell.sidebar-collapsed'
@@ -200,21 +199,22 @@ export function AppShell() {
           colapsada ? 'lg:pl-[68px]' : 'lg:pl-64'
         }`}
       >
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4 sm:px-6">
+        {/* Header flotante de cristal: píldora sticky separada del borde. */}
+        <header className="glass-header sticky top-3 z-30 mx-3 flex h-14 shrink-0 items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3 shadow-lg shadow-neutral-900/5 backdrop-blur-xl transition-colors sm:mx-6 sm:h-16 sm:gap-3 sm:px-5 dark:border-white/10 dark:bg-neutral-900/60 dark:shadow-black/30">
+          <span className="glass-sheen" aria-hidden="true" />
           <button
             type="button"
             onClick={() => setDrawerAbierto(true)}
             aria-label={t('shell.openMenu')}
-            className="rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 lg:hidden"
+            className="rounded-full p-2 text-neutral-600 transition-colors hover:bg-white/70 hover:text-neutral-900 lg:hidden dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <h1 className="text-sm font-semibold">{titulo}</h1>
+          <h1 className="min-w-0 truncate text-sm font-semibold">{titulo}</h1>
 
-          <div className="ml-auto flex items-center gap-1">
-            <LanguageToggle />
-            <ThemeToggle />
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <OrbitMenu />
           </div>
 
           {/* Menú del usuario */}

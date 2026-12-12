@@ -435,9 +435,11 @@ export function ProfilePage() {
                       notifications[key] ? 'bg-emerald-500' : 'bg-neutral-300'
                     }`}
                   >
+                    {/* left-0.5 fija el carril: sin él, el botón centra su contenido (text-align:
+                        center por defecto) y el círculo se sale de la píldora. */}
                     <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                        notifications[key] ? 'translate-x-5' : 'translate-x-0.5'
+                      className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                        notifications[key] ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
                   </button>

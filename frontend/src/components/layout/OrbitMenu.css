@@ -1,0 +1,167 @@
+/* From Uiverse.io by GreyD097 - https://uiverse.io/GreyD097/spicy-ape-9
+   MIT License, Copyright (c) GreyD097
+
+   Base del dial original conservada (geometría, colores y transiciones).
+   Las clases se renombran con el prefijo `orbit-menu__` para no chocar con
+   estilos de la app. */
+
+.orbit-menu {
+  --orbit-size: 2.3rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.8rem;
+  width: 8rem;
+}
+
+/* Tercios invisibles que capturan el hover en escritorio.
+   Van por debajo de los botones (z 30-50) para no bloquear sus clics:
+   el abanico lo abre el hover del contenedor y las zonas solo agrandan. */
+.orbit-menu__zone {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  flex: 1;
+  cursor: pointer;
+}
+
+.orbit-menu__action {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  height: var(--orbit-size);
+  width: var(--orbit-size);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid #311703;
+  border-radius: 5px;
+  opacity: 0.85;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.4);
+  transition: 0.3s;
+}
+
+.orbit-menu__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #fff;
+  opacity: 0.7;
+  transition: 0.25s;
+}
+
+.orbit-menu__action--language {
+  z-index: 30;
+  background: #ff7f50;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.orbit-menu__action--theme {
+  z-index: 40;
+  background: #ffd700;
+  transform: translate(-50%, -50%) rotate(-115deg);
+}
+
+.orbit-menu__action--profile {
+  z-index: 50;
+  background: #019b98;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Animación "de idioma": el globo gira despacio; al desplegarse, más despacio aún. */
+.orbit-menu__action--language .orbit-menu__icon {
+  animation: orbit-menu-spin 2.2s linear infinite;
+}
+
+/* Solo con ratón: en pantallas táctiles el dial quedaría abierto o muerto. */
+@media (hover: hover) and (pointer: fine) {
+  .orbit-menu:hover .orbit-menu__action--language,
+  .orbit-menu:focus-within .orbit-menu__action--language {
+    opacity: 1;
+    transform: translate(-150%, -50%) rotate(0deg);
+  }
+
+  .orbit-menu:hover .orbit-menu__action--theme,
+  .orbit-menu:focus-within .orbit-menu__action--theme {
+    opacity: 1;
+    transform: translate(60%, -50%) rotate(0deg);
+  }
+
+  .orbit-menu:hover .orbit-menu__action--profile,
+  .orbit-menu:focus-within .orbit-menu__action--profile {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  .orbit-menu:hover .orbit-menu__action--language .orbit-menu__icon {
+    animation-duration: 4s;
+  }
+
+  /* El tercio señalado agranda su botón, como en el original. */
+  .orbit-menu__zone--left:hover ~ .orbit-menu__action--language {
+    transform: translate(-150%, -50%) rotate(0deg) scale(1.08);
+  }
+
+  .orbit-menu__zone--middle:hover ~ .orbit-menu__action--profile {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
+  }
+
+  .orbit-menu__zone--right:hover ~ .orbit-menu__action--theme {
+    transform: translate(60%, -50%) rotate(0deg) scale(1.08);
+  }
+
+  .orbit-menu__zone--left:hover ~ .orbit-menu__action--language .orbit-menu__icon,
+  .orbit-menu__zone--middle:hover ~ .orbit-menu__action--profile .orbit-menu__icon,
+  .orbit-menu__zone--right:hover ~ .orbit-menu__action--theme .orbit-menu__icon {
+    width: 1.25rem;
+    opacity: 0.95;
+  }
+
+  .orbit-menu__zone--left:active ~ .orbit-menu__action--language {
+    transform: translate(-150%, -50%) rotate(0deg) scale(0.92);
+  }
+
+  .orbit-menu__zone--middle:active ~ .orbit-menu__action--profile {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.92);
+  }
+
+  .orbit-menu__zone--right:active ~ .orbit-menu__action--theme {
+    transform: translate(60%, -50%) rotate(0deg) scale(0.92);
+  }
+}
+
+/* Táctil / pantalla pequeña: sin hover, los tres botones en fila y directos. */
+@media (hover: none), (pointer: coarse) {
+  .orbit-menu {
+    width: auto;
+    height: auto;
+    gap: 0.3rem;
+  }
+
+  .orbit-menu__zone {
+    display: none;
+  }
+
+  .orbit-menu__action {
+    position: static;
+    height: 1.85rem;
+    width: 1.85rem;
+    transform: none;
+  }
+
+  .orbit-menu__action--language .orbit-menu__icon {
+    animation: none;
+  }
+
+  .orbit-menu__icon {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+}
+
+@keyframes orbit-menu-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

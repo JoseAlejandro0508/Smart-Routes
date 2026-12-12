@@ -25,6 +25,42 @@
 .animate-modal-panel { animation: modal-panel-enter 160ms ease-out both; }
 .list-enter { animation: list-enter 140ms ease-out both; }
 
+/* ─── Header flotante de cristal ──────────────────────────────────
+   El brillo que recorre la píldora vive en una capa propia con
+   z-index negativo: por encima del fondo translúcido y por debajo
+   de los iconos y textos (que siguen siendo clicables). */
+.glass-header { isolation: isolate; }
+
+.glass-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glass-sheen::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-260%) skewX(-18deg);
+  animation: glass-sheen-move 7s ease-in-out infinite;
+}
+
+.dark .glass-sheen::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+@keyframes glass-sheen-move {
+  0%, 55% { transform: translateX(-260%) skewX(-18deg); }
+  100%    { transform: translateX(420%) skewX(-18deg); }
+}
+
 /* --- Nuevas animaciones "al duro y sin guantes" --- */
 
 /* Entrada de cards: fade-up + scale */

@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { User } from '../../api/auth.api'
 import { LanguageProvider } from '../../features/i18n/LanguageProvider'
+import { ThemeProvider } from '../../features/theme/ThemeProvider'
 import { AppShell } from './AppShell'
 
 const auth = vi.hoisted(() => ({
@@ -12,19 +13,20 @@ const auth = vi.hoisted(() => ({
 }))
 
 vi.mock('../../features/auth/AuthProvider', () => ({ useAuth: () => ({ ...auth, isInitializing: false }) }))
-vi.mock('../../features/theme/ThemeToggle', () => ({ ThemeToggle: () => <button type="button">Tema</button> }))
 
 function renderShell(role: User['role']) {
   auth.user = { id: 'user-1', name: 'Ana Demo', email: 'ana@demo.dev', role }
   return render(
     <LanguageProvider>
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route index element={<p>Contenido protegido</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={<p>Contenido protegido</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
     </LanguageProvider>,
   )
 }
