@@ -146,7 +146,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-              className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+              className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

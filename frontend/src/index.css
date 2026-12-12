@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* El tema de la app se controla con la clase `.dark` en <html> (ThemeProvider),
+   no con la preferencia del sistema: así las utilidades `dark:` responden al
+   botón de tema. Sin esto, en un sistema claro el header seguía blanco mientras
+   los textos se forzaban a claro (contraste ~2.8:1). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Un solo lenguaje de movimiento ──────────────────────────────
    Todo entra desde la misma profundidad: perspectiva común, giro
    mínimo sobre X y la misma curva. Solo transform/opacity, que es
@@ -39,7 +45,24 @@
    El brillo que recorre la píldora vive en una capa propia con
    z-index negativo: por encima del fondo translúcido y por debajo
    de los iconos y textos (que siguen siendo clicables). */
-.glass-header { isolation: isolate; }
+/* Header de cristal: sin relleno gris, solo un velo translúcido con
+   brillo interior y una sombra suave que lo separa del contenido. */
+.glass-header {
+  isolation: isolate;
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 20px 50px -30px rgba(15, 23, 42, 0.45);
+}
+
+html.dark .glass-header {
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.04));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 20px 50px -30px rgba(0, 0, 0, 0.9);
+}
 
 .glass-sheen {
   position: absolute;
@@ -111,35 +134,699 @@ html.dark {
 }
 @media (hover: hover) and (pointer: fine) {
   .lift-3d:hover {
-    transform: translateY(-4px) rotateX(4deg) rotateY(-3deg) translateZ(14px);
+    transform: translateY(-6px) rotateX(6deg) rotateY(-5deg) translateZ(24px);
     box-shadow: var(--depth-3);
   }
 }
 
+/* ─── Tarjetas de estadística (KPIs) ─────────────────────────────────
+   Superficie neutra + halos de color por tono, destello que barre la
+   tarjeta al pasar el ratón, icono que se despega en 3D y barra inferior
+   con el color de la métrica. La profundidad reutiliza --depth-* del tema. */
+.stat-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease-3d), box-shadow 0.35s var(--ease-3d), border-color 0.2s ease;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(130% 100% at 100% 0%, var(--stat-glow-a) 0%, transparent 55%),
+    radial-gradient(130% 120% at 0% 100%, var(--stat-glow-b) 0%, transparent 60%);
+  transition: transform 0.5s var(--ease-3d);
+}
+.stat-card:hover::before { transform: scale(1.12); }
+
+/* Destello diagonal al pasar el ratón. */
+.stat-card::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.5) 48%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.75s var(--ease-3d);
+}
+.stat-card:hover::after { transform: translateX(130%); }
+html.dark .stat-card::after {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.07) 48%, transparent 62%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat-card:hover {
+    transform: translateY(-6px) rotateX(5deg) rotateY(-4deg) translateZ(24px);
+    box-shadow: var(--depth-3);
+  }
+}
+
+.stat-card__icon {
+  transition: transform 0.35s var(--ease-3d), box-shadow 0.35s var(--ease-3d);
+  animation: stat-icon-pop 0.5s var(--ease-3d) backwards;
+}
+.stat-card:hover .stat-card__icon { transform: translateZ(20px) scale(1.1) rotate(-5deg); }
+@keyframes stat-icon-pop {
+  from { opacity: 0; transform: scale(0.5) rotate(-18deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.stat-card__value { transition: transform 0.35s var(--ease-3d); }
+.stat-card:hover .stat-card__value { transform: translateZ(14px); }
+
+.stat-card__bar {
+  transform-origin: left center;
+  animation: stat-bar-grow 0.9s var(--ease-3d) backwards;
+}
+@keyframes stat-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tonos: halos suaves en claro y más intensos en oscuro. */
+.stat-card--blue { --stat-glow-a: rgba(59, 130, 246, 0.2); --stat-glow-b: rgba(99, 102, 241, 0.12); }
+.stat-card--amber { --stat-glow-a: rgba(245, 158, 11, 0.22); --stat-glow-b: rgba(249, 115, 22, 0.12); }
+.stat-card--rose { --stat-glow-a: rgba(244, 63, 94, 0.18); --stat-glow-b: rgba(236, 72, 153, 0.12); }
+.stat-card--emerald { --stat-glow-a: rgba(16, 185, 129, 0.2); --stat-glow-b: rgba(20, 184, 166, 0.12); }
+.stat-card--violet { --stat-glow-a: rgba(139, 92, 246, 0.2); --stat-glow-b: rgba(217, 70, 239, 0.12); }
+html.dark .stat-card--blue { --stat-glow-a: rgba(59, 130, 246, 0.32); --stat-glow-b: rgba(99, 102, 241, 0.2); }
+html.dark .stat-card--amber { --stat-glow-a: rgba(245, 158, 11, 0.3); --stat-glow-b: rgba(249, 115, 22, 0.2); }
+html.dark .stat-card--rose { --stat-glow-a: rgba(244, 63, 94, 0.3); --stat-glow-b: rgba(236, 72, 153, 0.2); }
+html.dark .stat-card--emerald { --stat-glow-a: rgba(16, 185, 129, 0.3); --stat-glow-b: rgba(20, 184, 166, 0.2); }
+html.dark .stat-card--violet { --stat-glow-a: rgba(139, 92, 246, 0.32); --stat-glow-b: rgba(217, 70, 239, 0.2); }
+
+/* Menos movimiento si el sistema lo pide. */
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .stat-card::before,
+  .stat-card::after,
+  .stat-card__icon,
+  .stat-card__value { transition: none; animation: none; }
+}
+
+/* ─── Tratamiento 3D común de las tarjetas ───────────────────────────
+   Cualquier panel con la forma habitual (rounded-2xl + borde + fondo
+   blanco) de cualquier menú recibe el mismo acabado: anillo degradado
+   animado, profundidad y elevación al pasar el ratón. Se aplica por
+   selector para no repetir clases en cada página. Las tarjetas de
+   estadística ya tienen su propio tratamiento y quedan fuera. */
+main :where(.rounded-2xl.border.bg-white):not(.stat-card) {
+  position: relative;
+  box-shadow: var(--depth-1);
+  transition: transform 0.3s var(--ease-3d), box-shadow 0.3s var(--ease-3d);
+  animation: card-enter 0.3s var(--ease-3d) backwards;
+}
+
+/* Anillo degradado multicolor que recorre la tarjeta sin recortar nada. */
+main :where(.rounded-2xl.border.bg-white):not(.stat-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #3b82f6, #8b5cf6, #f59e0b, #10b981, #3b82f6);
+  background-size: 300% 300%;
+  animation: card-ring-shift 12s linear infinite;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+main :where(.rounded-2xl.border.bg-white):not(.stat-card):hover::before { opacity: 0.9; }
+
+@keyframes card-ring-shift {
+  to { background-position: 300% 50%; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  main :where(.rounded-2xl.border.bg-white):not(.stat-card):hover {
+    transform: perspective(900px) translateY(-4px) translateZ(16px);
+    box-shadow: var(--depth-3), 0 24px 60px -34px rgba(99, 102, 241, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main :where(.rounded-2xl.border.bg-white):not(.stat-card),
+  main :where(.rounded-2xl.border.bg-white):not(.stat-card)::before {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ─── Contenido: todo lo que vive dentro de <main> tiene cuerpo ──────
+   Tablas y campos se comportan como piezas físicas: las filas se
+   despegan al pasar y el campo enfocado sube hacia ti. La perspectiva
+   va en el propio transform para no afectar a los modales `fixed`. */
+main tbody tr { transition: transform 0.25s var(--ease-3d), background-color 0.18s ease; }
+@media (hover: hover) and (pointer: fine) {
+  main tbody tr:hover { transform: perspective(900px) translateZ(8px); }
+}
+
+main :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  transition: transform 0.22s var(--ease-3d), border-color 0.18s ease, box-shadow 0.22s var(--ease-3d), filter 0.22s var(--ease-3d);
+}
+main :where(input:not([type='checkbox']):not([type='radio']), textarea):focus {
+  transform: perspective(700px) translateZ(4px);
+  filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.16));
+}
+html.dark main :where(input:not([type='checkbox']):not([type='radio']), textarea):focus {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* Desplegables nativos: al abrirse deben pintarse POR ENCIMA del header
+   sticky (z-30). El select enfocado gana su propia capa y una sombra de
+   profundidad; sin transform, que descoloca el popup del navegador. */
+main :where(select) {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+main :where(select):hover {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 18px -12px rgba(15, 23, 42, 0.45);
+}
+main :where(select):focus {
+  position: relative;
+  z-index: 40;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 34px -18px rgba(15, 23, 42, 0.5);
+}
+html.dark main :where(select) {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.dark main :where(select):focus {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 34px -18px rgba(0, 0, 0, 0.85);
+}
+/* Opciones del desplegable: legibles también en modo oscuro. */
+main option { background-color: #ffffff; color: #171717; }
+html.dark main option { background-color: #1e293b; color: #f1f5f9; }
+
+/* Botones: toda tecla se levanta al acercarse y se hunde al pulsarse. */
+main button { transition: transform 0.2s var(--ease-3d), box-shadow 0.2s var(--ease-3d), background-color 0.18s ease, color 0.18s ease; }
+@media (hover: hover) and (pointer: fine) {
+  main button:not(:disabled):hover { transform: perspective(600px) translateY(-1px) translateZ(4px); }
+  main button:not(:disabled):active { transform: perspective(600px) translateY(1px) translateZ(0) scale(0.985); }
+}
+
+/* Cada sección entra como una capa más de la escena. */
+main section { animation: card-enter 280ms var(--ease-3d) backwards; }
+
 /* ─── Menús del shell ────────────────────────────────────────────── */
 
-/* Barra lateral: cada entrada es una tecla que se inclina hacia el
-   contenido y cuyo icono flota delante del texto. */
-.shell-nav { perspective: 900px; perspective-origin: left center; overflow-x: hidden; }
+/* Transiciones del colapso: una sola curva para ancho, relleno y etiquetas. */
+.shell-width-transition { transition: width 0.32s var(--ease-3d); }
+.shell-pad-transition { transition: padding-left 0.32s var(--ease-3d); }
+
+/* En el drawer móvil la X de cerrar vive en la esquina superior derecha:
+   la cabecera de marca le reserva ese espacio para no montarse sobre la
+   mascota. */
+.drawer-3d .shell-brand-row { padding-right: 3.25rem; }
+
+/* Etiquetas que se recogen sin saltos: el texto se desliza y se desvanece
+   mientras el ancho del panel cambia. */
+.shell-label {
+  max-width: 12rem;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transform: translateX(0);
+  transition: max-width 0.32s var(--ease-3d), opacity 0.22s ease, transform 0.32s var(--ease-3d);
+}
+.shell-label--hidden {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+.shell-nav__item--collapsed { gap: 0; }
+.brand-3d--collapsed { gap: 0; }
+.shell-user { gap: 0.75rem; transition: gap 0.32s var(--ease-3d); }
+.shell-user--collapsed { gap: 0; }
+
+.sidebar-handle { opacity: 0.45; transition: opacity 0.2s ease, box-shadow 0.3s var(--ease-3d), transform 0.3s var(--ease-3d); }
+.shell-sidebar:hover .sidebar-handle,
+.sidebar-handle:focus-visible { opacity: 1; }
+
+/* ─── Fondo del inicio ──────────────────────────────────────────────
+   Capa fija a la pantalla detrás de todo el shell. Es un pseudo con
+   z-index negativo a propósito: no crea un stacking context (el menú y
+   la paleta de comandos siguen por encima) y no depende de la altura del
+   documento, que con una imagen vertical deformaría el encuadre.
+   El velo mantiene el contraste AA del texto que va sobre el fondo. */
+.home-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.85) 0%, rgba(250, 250, 250, 0.82) 100%),
+    url('./assets/Bg2.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .home-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.88) 100%),
+    url('./assets/Bg2.jpg');
+}
+
+/* ── Sidebar: escena 3D permanente ─────────────────────────────────
+   El panel entero se inclina con el cursor (--tilt-x/--tilt-y que
+   escribe AppShell) y cada capa interna vive en su propio Z: marca al
+   frente, menú en el plano, ítem activo despegado y pie flotando.
+   En reposo ya hay volumen: nada queda plano. */
+.shell-sidebar {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  transform: perspective(1600px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease-3d), width 0.32s var(--ease-3d);
+  box-shadow: 18px 0 50px -42px rgba(15, 23, 42, 0.55), 1px 0 0 rgba(255, 255, 255, 0.6);
+  /* Superficie con tinte frío: el panel se separa del fondo blanco. */
+  background-image: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+  border-right-color: #e2e8f0;
+  will-change: transform;
+}
+html.dark .shell-sidebar {
+  box-shadow: 18px 0 50px -42px rgba(0, 0, 0, 0.9), 1px 0 0 rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-right-color: #334155;
+}
+
+/* Canto biselado: el grosor visible del panel. */
+.shell-sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05));
+  pointer-events: none;
+}
+html.dark .shell-sidebar::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02));
+}
+
+/* Controles de Leaflet en modo oscuro: el zoom y la atribución dejan de
+   ser cajas blancas deslumbrantes sobre el mapa. */
+html.dark .leaflet-container { background: #0f172a; }
+html.dark .leaflet-control-zoom a {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+html.dark .leaflet-control-zoom a:hover { background-color: #334155; }
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+}
+html.dark .leaflet-control-attribution a { color: #93c5fd; }
+
+/* Fondo fotográfico del menú: la imagen original entra como capa propia
+   (cover, sin recorte ni recomposición → calidad intacta) y un velo
+   mantiene el contraste del texto. z-index -1 la deja tras el contenido
+   pero sobre el color de fondo del panel. */
+.shell-sidebar::before,
+.drawer-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(252, 250, 247, 0.84) 0%, rgba(247, 243, 236, 0.78) 100%),
+    url('./assets/Background.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+html.dark .shell-sidebar::before,
+html.dark .drawer-3d::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.88) 100%),
+    url('./assets/Background.jpg');
+}
+
+/* ─── Fondo de Paradas ─────────────────────────────────────────────
+   Mismo patrón que el inicio: capa fija al viewport, pseudo con z-index
+   negativo y velo de contraste. El JPEG original se usa tal cual. */
+.paradas-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.74) 0%, rgba(250, 250, 250, 0.66) 100%),
+    url('./assets/paradas.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .paradas-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.84) 100%),
+    url('./assets/paradas.jpeg');
+}
+
+/* ─── Fondo de Rutas ───────────────────────────────────────────────
+   Velo algo más denso: la página tiene tablas y formularios encima. */
+.rutas-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/rutas.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .rutas-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/rutas.jpeg');
+}
+
+/* ─── Fondo de Criterios ─────────────────────────────────────────── */
+.criterios-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/criterios.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .criterios-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/criterios.jpeg');
+}
+
+/* ─── Fondo de Reprogramaciones ──────────────────────────────────── */
+.reprogramaciones-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/reprogramaciones.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .reprogramaciones-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/reprogramaciones.jpeg');
+}
+
+/* ─── Fondo de Reportes ─────────────────────────────────────────── */
+.reportes-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/reportes.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .reportes-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/reportes.jpeg');
+}
+
+/* ─── Fondo de Repartidores ─────────────────────────────────────── */
+.repartidores-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/repartidores.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .repartidores-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/repartidores.jpeg');
+}
+
+/* ─── Fondo de Coordinadores ────────────────────────────────────── */
+.coordinadores-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/coordinadores.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .coordinadores-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/coordinadores.jpeg');
+}
+
+/* ─── Fondo de Supervisores ─────────────────────────────────────── */
+.supervisores-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/supervisores.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .supervisores-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/supervisores.jpeg');
+}
+
+/* ─── Fondo de Centros ──────────────────────────────────────────── */
+.centros-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/centros.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .centros-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/centros.jpeg');
+}
+
+/* ─── Fondo de Administración ──────────────────────────────────── */
+.administracion-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(250, 250, 250, 0.86) 0%, rgba(250, 250, 250, 0.78) 100%),
+    url('./assets/administracion.jpeg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+html.dark .administracion-bg::before {
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.9) 100%),
+    url('./assets/administracion.jpeg');
+}
+
+/* El menú es una pila de teclas en perspectiva desde el canto. */
+.shell-nav {
+  perspective: 900px;
+  perspective-origin: left center;
+  transform-style: preserve-3d;
+  overflow-x: hidden;
+}
+
 .shell-nav__item {
   transform-style: preserve-3d;
   transform-origin: left center;
+  transform: translateZ(4px);
+  /* Texto oscuro sobre superficie clara: contraste AA incluso en reposo. */
+  color: #475569;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(15, 23, 42, 0.04);
   transition: transform 0.28s var(--ease-3d), background-color 0.18s ease, color 0.18s ease, box-shadow 0.28s var(--ease-3d);
+  animation: nav-item-3d-in 0.45s var(--ease-3d) backwards;
 }
-.shell-nav__item.is-active { transform: translateZ(6px); box-shadow: var(--depth-1); }
-.shell-nav__icon { transition: transform 0.28s var(--ease-3d); }
+html.dark .shell-nav__item { color: #cbd5e1; }
+
+/* Entrada en cascada: cada tecla se asienta desde el fondo. */
+@keyframes nav-item-3d-in {
+  from { opacity: 0; transform: translateZ(-28px) translateX(-10px); }
+  to { opacity: 1; transform: translateZ(0) translateX(0); }
+}
+.shell-nav__item:nth-child(1) { animation-delay: 30ms; }
+.shell-nav__item:nth-child(2) { animation-delay: 60ms; }
+.shell-nav__item:nth-child(3) { animation-delay: 90ms; }
+.shell-nav__item:nth-child(4) { animation-delay: 120ms; }
+.shell-nav__item:nth-child(5) { animation-delay: 150ms; }
+.shell-nav__item:nth-child(6) { animation-delay: 180ms; }
+.shell-nav__item:nth-child(7) { animation-delay: 210ms; }
+.shell-nav__item:nth-child(8) { animation-delay: 240ms; }
+.shell-nav__item:nth-child(9) { animation-delay: 270ms; }
+.shell-nav__item:nth-child(10) { animation-delay: 300ms; }
+.shell-nav__item:nth-child(11) { animation-delay: 330ms; }
+.shell-nav__item:nth-child(12) { animation-delay: 360ms; }
+
+/* Ítem activo: tecla pulsada hacia el contenido y icono flotando.
+   En claro: píldora azul suave con barra de acento a la izquierda. */
+.shell-nav__item.is-active {
+  transform: translateZ(16px);
+  color: #1d4ed8;
+  background-color: #eaf1fe;
+  box-shadow: var(--depth-2), inset 0 0 0 1px #bfdbfe, inset 3px 0 0 #2563eb;
+}
+.shell-nav__item.is-active .shell-nav__icon { color: #2563eb; transform: translateZ(16px); }
+html.dark .shell-nav__item.is-active {
+  color: #dbeafe;
+  background-color: #1e293b;
+  box-shadow: var(--depth-2), inset 0 0 0 1px rgba(96, 165, 250, 0.35), inset 3px 0 0 #60a5fa;
+}
+html.dark .shell-nav__item.is-active .shell-nav__icon { color: #60a5fa; }
+
+.shell-nav__icon { transform: translateZ(9px); transition: transform 0.28s var(--ease-3d), color 0.2s ease; }
+
 @media (hover: hover) and (pointer: fine) {
-  .shell-nav__item:hover { transform: translateZ(10px) rotateY(-7deg) translateX(2px); box-shadow: var(--depth-1); }
-  .shell-nav__item:hover .shell-nav__icon { transform: translateZ(14px) scale(1.06); }
+  .shell-nav__item:hover {
+    transform: translateZ(24px) rotateY(-9deg) translateX(3px);
+    color: #0f172a;
+    background-color: #eef2f7;
+    box-shadow: var(--depth-2), inset 0 0 0 1px #e2e8f0;
+  }
+  html.dark .shell-nav__item:hover {
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.06);
+    box-shadow: var(--depth-2), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  /* El ítem activo conserva su acento azul al pasar el ratón. */
+  .shell-nav__item.is-active:hover {
+    color: #1e40af;
+    background-color: #dbeafe;
+    box-shadow: var(--depth-2), inset 0 0 0 1px #93c5fd, inset 3px 0 0 #1d4ed8;
+  }
+  html.dark .shell-nav__item.is-active:hover {
+    color: #eff6ff;
+    background-color: #24344d;
+    box-shadow: var(--depth-2), inset 0 0 0 1px rgba(96, 165, 250, 0.45), inset 3px 0 0 #93c5fd;
+  }
+  .shell-nav__item:hover .shell-nav__icon { transform: translateZ(20px) scale(1.08); }
 }
 
-/* Marca: el monograma sale del plano al acercarse. */
-.brand-3d { transform-style: preserve-3d; transition: transform 0.3s var(--ease-3d); }
-.brand-3d__badge { transition: transform 0.3s var(--ease-3d), box-shadow 0.3s var(--ease-3d); box-shadow: var(--depth-1); }
-@media (hover: hover) and (pointer: fine) {
-  .brand-3d:hover { transform: perspective(600px) rotateY(-10deg) rotateX(6deg) translateZ(6px); }
-  .brand-3d:hover .brand-3d__badge { transform: translateZ(12px); box-shadow: var(--depth-2); }
+/* En táctil no hay hover: la tecla se hunde al tocarla. */
+@media (hover: none), (pointer: coarse) {
+  .shell-nav__item:active {
+    transform: translateZ(-10px) scale(0.985);
+    box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.16);
+    transition-duration: 90ms;
+  }
 }
+
+/* Marca: el monograma vive delante del texto y sale más al acercarse. */
+.brand-3d {
+  transform-style: preserve-3d;
+  transform: perspective(600px) translateZ(12px);
+  transition: transform 0.3s var(--ease-3d);
+}
+.brand-3d__badge {
+  transform: translateZ(12px);
+  transition: transform 0.3s var(--ease-3d), box-shadow 0.3s var(--ease-3d);
+  box-shadow: var(--depth-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand-3d:hover { transform: perspective(600px) translateZ(16px) rotateY(-10deg) rotateX(6deg); }
+  .brand-3d:hover .brand-3d__badge { transform: translateZ(20px) rotateY(-6deg); box-shadow: var(--depth-3); }
+  .brand-3d:hover ~ .mascot-3d { transform: translateZ(14px) rotateX(-6deg); }
+}
+
+/* Bichito del menú: decorativo, nunca intercepta el puntero; se mece y
+   parpadea con las mismas clases que la escena del login. */
+.mascot { pointer-events: none; }
+.mascot-3d {
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.12));
+  transition: transform 0.35s var(--ease-3d), filter 0.35s ease;
+}
+html.dark .mascot-3d { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)); }
+
+/* Bichito monocromo: una sola tinta que cambia con el tema.
+   Gris claro sobre claro, verde sobre oscuro; la cara conserva sus blancos. */
+.mascot--mono { color: #a3a3a3; }
+html.dark .mascot--mono { color: #34d399; }
+.mascot--mono .blob [fill^="url("] { fill: currentColor; }
+.mascot--mono .blob [stroke] { stroke: currentColor; }
+.mascot--mono .mouth-talk,
+.mascot--mono .mouth-pop { fill: #525252; }
+.mascot--mono .mascot-mouth { fill: #525252; }
+.mascot--mono .mouth-smile { stroke: #525252; }
+html.dark .mascot--mono .mouth-talk,
+html.dark .mascot--mono .mouth-pop,
+html.dark .mascot--mono .mascot-mouth { fill: #052e16; }
+html.dark .mascot--mono .mouth-smile { stroke: #052e16; }
+
+/* Pie de usuario: chip flotante sobre el plano del panel. */
+.shell-user { transform-style: preserve-3d; transform: perspective(600px) translateZ(10px); }
+.shell-user > span:first-child { transform: translateZ(8px); box-shadow: var(--depth-2); }
+.shell-sidebar :where(.press-3d) { transform: translateZ(6px); }
 
 /* Menú de usuario: cae desde arriba como una bandeja. */
 @keyframes menu-3d-in {
@@ -157,12 +844,27 @@ html.dark {
   .menu-3d__item:hover { transform: translateZ(8px) translateX(2px); }
 }
 
-/* Drawer móvil: entra girando desde el borde izquierdo. */
+/* Drawer móvil: puerta 3D que entra desde fuera y sale por donde vino. */
 @keyframes drawer-3d-in {
-  from { opacity: 0.4; transform: perspective(1200px) rotateY(-18deg) translateX(-28px); }
-  to { opacity: 1; transform: perspective(1200px) rotateY(0deg) translateX(0); }
+  from { opacity: 0; transform: perspective(1400px) translateX(-102%) rotateY(6deg); }
+  to { opacity: 1; transform: perspective(1400px) translateX(0) rotateY(0); }
 }
-.drawer-3d { transform-origin: left center; animation: drawer-3d-in 320ms var(--ease-3d) both; box-shadow: var(--depth-3); }
+@keyframes drawer-3d-out {
+  from { opacity: 1; transform: perspective(1400px) translateX(0) rotateY(0); }
+  to { opacity: 0; transform: perspective(1400px) translateX(-102%) rotateY(6deg); }
+}
+.drawer-3d {
+  transform-origin: left center;
+  animation: drawer-3d-in 380ms var(--ease-3d) both;
+  box-shadow: var(--depth-3);
+  will-change: transform, opacity;
+}
+.drawer-3d--closing { animation: drawer-3d-out 240ms cubic-bezier(0.55, 0, 1, 0.45) both; }
+
+@keyframes drawer-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.drawer-backdrop { animation: drawer-backdrop-in 260ms ease-out both; }
+.drawer-backdrop--closing { animation: drawer-backdrop-out 220ms ease-in both; }
 
 /* --- Nuevas animaciones "al duro y sin guantes" --- */
 
@@ -344,7 +1046,11 @@ html.dark .bg-neutral-50 {
 
 html.dark .bg-rose-50,
 html.dark .bg-amber-50,
-html.dark .bg-emerald-50 {
+html.dark .bg-emerald-50,
+html.dark .bg-blue-50,
+html.dark .bg-sky-50,
+html.dark .bg-rose-100,
+html.dark .bg-emerald-100 {
   background-color: #1e293b !important;
 }
 
@@ -364,6 +1070,10 @@ html.dark .text-neutral-900 {
   color: #f1f5f9 !important;
 }
 
+html.dark .text-neutral-800 {
+  color: #e2e8f0 !important;
+}
+
 html.dark .text-neutral-700 {
   color: #e2e8f0 !important;
 }
@@ -377,19 +1087,50 @@ html.dark .text-neutral-500 {
 }
 
 html.dark .text-neutral-400 {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
 html.dark .text-rose-700 {
   color: #fca5a5 !important;
 }
 
+html.dark .text-rose-600,
+html.dark .text-rose-500 {
+  color: #fda4af !important;
+}
+
+html.dark .text-rose-800 {
+  color: #fecdd3 !important;
+}
+
 html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-emerald-600 {
   color: #6ee7b7 !important;
 }
 
 html.dark .text-amber-700 {
   color: #fcd34d !important;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+  color: #93c5fd !important;
+}
+
+html.dark .text-blue-900 {
+  color: #bfdbfe !important;
+}
+
+html.dark .text-sky-700 {
+  color: #7dd3fc !important;
 }
 
 html.dark .border-neutral-200,
@@ -404,6 +1145,11 @@ html.dark .border-rose-200 {
 
 html.dark .hover\:bg-neutral-100:hover,
 html.dark .hover\:bg-neutral-50:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-rose-100:hover {
   background-color: #334155 !important;
 }
 

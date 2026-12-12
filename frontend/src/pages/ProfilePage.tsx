@@ -245,7 +245,7 @@ export function ProfilePage() {
 
           <section className={card}>
             <div className="flex items-center gap-2">
-              <Languages className="h-5 w-5 text-neutral-400" />
+              <Languages className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.language')}</h2>
             </div>
             <p className={`mt-1 ${hint}`}>{t('profile.languageHint')}</p>
@@ -272,9 +272,9 @@ export function ProfilePage() {
           <section className={card}>
             <div className="flex items-center gap-2">
               {theme === 'dark' ? (
-                <Moon className="h-5 w-5 text-neutral-400" />
+                <Moon className="h-5 w-5 text-neutral-500" />
               ) : (
-                <Sun className="h-5 w-5 text-neutral-400" />
+                <Sun className="h-5 w-5 text-neutral-500" />
               )}
               <h2 className={sectionTitle}>{t('profile.theme')}</h2>
             </div>
@@ -288,7 +288,7 @@ export function ProfilePage() {
                 <Monitor className="h-4 w-4" />
                 {theme === 'dark' ? t('profile.themeDark') : t('profile.themeLight')}
               </span>
-              <span className="text-xs text-neutral-400">
+              <span className="text-xs text-neutral-500">
                 {theme === 'dark' ? '🌙' : '☀️'}
               </span>
             </button>
@@ -299,25 +299,25 @@ export function ProfilePage() {
         <div className="space-y-6 lg:col-span-2">
           <section className={card}>
             <div className="flex items-center gap-2">
-              <UserRound className="h-5 w-5 text-neutral-400" />
+              <UserRound className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.personalInfo')}</h2>
             </div>
             <p className={`mt-1 ${hint}`}>{t('profile.personalInfoHint')}</p>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
                   {t('profile.name')}
                 </dt>
                 <dd className="mt-1 text-sm font-medium text-neutral-900">{user?.name ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
                   {t('profile.email')}
                 </dt>
                 <dd className="mt-1 truncate text-sm font-medium text-neutral-900">{user?.email ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
                   {t('profile.role')}
                 </dt>
                 <dd className="mt-1 text-sm font-medium text-neutral-900">
@@ -332,7 +332,7 @@ export function ProfilePage() {
 
           <section className={card}>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-neutral-400" />
+              <KeyRound className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.changePassword')}</h2>
             </div>
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 flex flex-col gap-4">
@@ -357,7 +357,7 @@ export function ProfilePage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? t('profile.hidePassword') : t('profile.showPassword')}
-                    className="absolute top-9 right-3 text-sm text-neutral-400 hover:text-neutral-700"
+                    className="absolute top-9 right-3 text-sm text-neutral-500 hover:text-neutral-700"
                   >
                     {showPassword ? '🙈' : '👁'}
                   </button>
@@ -390,7 +390,7 @@ export function ProfilePage() {
 
           <section className={card}>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-neutral-400" />
+              <ShieldCheck className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.twoFactor')}</h2>
             </div>
             <p className={`mt-1 ${hint}`}>{t('profile.twoFactorHint')}</p>
@@ -411,7 +411,7 @@ export function ProfilePage() {
 
           <section className={card}>
             <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-neutral-400" />
+              <Bell className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.notifications')}</h2>
             </div>
             <p className={`mt-1 ${hint}`}>{t('profile.notificationsHint')}</p>
@@ -447,7 +447,7 @@ export function ProfilePage() {
 
           <section className={card}>
             <div className="flex items-center gap-2">
-              <Globe2 className="h-5 w-5 text-neutral-400" />
+              <Globe2 className="h-5 w-5 text-neutral-500" />
               <h2 className={sectionTitle}>{t('profile.privacy')}</h2>
             </div>
             <p className={`mt-1 ${hint}`}>{t('profile.privacyHint')}</p>
@@ -467,7 +467,7 @@ export function ProfilePage() {
                 <Trash2 className="h-4 w-4" /> {t('profile.deleteAccount')}
               </button>
             </div>
-            <p className="mt-3 text-xs text-neutral-400">{t('profile.deleteAccountHint')}</p>
+            <p className="mt-3 text-xs text-neutral-500">{t('profile.deleteAccountHint')}</p>
           </section>
 
           <section className={card}>
@@ -479,7 +479,7 @@ export function ProfilePage() {
                 {user ? t(ROLE_LABEL_KEYS[user.role]) : '—'} · {i18n.resolvedLanguage?.toUpperCase()}
               </p>
             </div>
-            <p className="mt-3 text-xs text-neutral-400">{t('profile.noActivity')}</p>
+            <p className="mt-3 text-xs text-neutral-500">{t('profile.noActivity')}</p>
           </section>
         </div>
       </div>

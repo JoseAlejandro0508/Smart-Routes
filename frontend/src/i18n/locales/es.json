@@ -245,7 +245,141 @@
     "ariaKpis": "Indicadores principales",
     "quickActions": "Accesos rápidos",
     "quickActionsHint": "Las secciones que más usas según tu rol.",
-    "openSection": "Abrir {{section}}"
+    "openSection": "Abrir {{section}}",
+    "insights": {
+      "hero": {
+        "label": "Bienvenida",
+        "search": "Buscar…",
+        "online": "En línea",
+        "updating": "Actualizando…",
+        "offline": "Sin conexión",
+        "refresh": "Actualizar datos"
+      },
+      "kpi": {
+        "successRate": "Tasa de éxito",
+        "noAttempts": "Sin intentos aún"
+      },
+      "sections": {
+        "operations": "Tu operación",
+        "operationsHint": "Lo que está pasando ahora mismo",
+        "delivery": "Tu reparto",
+        "deliveryHint": "Ruta asignada y mapa del día",
+        "analytics": "Analítica",
+        "analyticsHint": "Reportes del backend en formato compacto",
+        "activity": "Actividad y sesión",
+        "activityHint": "Lo último que se movió en el sistema"
+      },
+      "alerts": {
+        "title": "Alertas operativas",
+        "none": "Sin alertas pendientes: todo al día.",
+        "urgentOrders": "Pedidos urgentes sin ruta",
+        "pendingReschedulings": "Reprogramaciones abiertas",
+        "failedDeliveries": "Entregas fallidas",
+        "error": "No se pudieron cargar las alertas."
+      },
+      "orders": {
+        "title": "Pedidos por estado",
+        "viewAll": "Ver pedidos",
+        "empty": "Todavía no hay pedidos registrados.",
+        "error": "No se pudo cargar la distribución de pedidos."
+      },
+      "urgent": {
+        "title": "Urgentes sin ruta",
+        "subtitle": "Pedidos urgentes esperando ruta asignada",
+        "viewAll": "Revisar pedidos",
+        "empty": "No hay urgentes esperando ruta.",
+        "deadline": "Límite {{date}}",
+        "more": "+{{count}} más sin mostrar",
+        "error": "No se pudieron cargar los urgentes."
+      },
+      "deliveryTypes": {
+        "title": "Tipos de entrega",
+        "viewAll": "Ver pedidos",
+        "empty": "Todavía no hay pedidos registrados.",
+        "error": "No se pudo cargar el reparto por tipo."
+      },
+      "deadlines": {
+        "title": "Entregas por vencer",
+        "viewAll": "Ver pedidos",
+        "empty": "No hay pedidos pendientes.",
+        "overdue": "Vencido",
+        "today": "Vence hoy",
+        "days": "{{days}} d",
+        "error": "No se pudieron cargar las fechas límite."
+      },
+      "routes": {
+        "title": "Estado de rutas",
+        "viewAll": "Ver rutas",
+        "empty": "Todavía no hay rutas.",
+        "error": "No se pudieron cargar las rutas."
+      },
+      "weekly": {
+        "title": "Rutas de los últimos 7 días",
+        "total": "{{count}} rutas en la semana",
+        "empty": "Sin rutas esta semana.",
+        "day": "{{date}}: {{count}} rutas",
+        "error": "No se pudo cargar la actividad semanal."
+      },
+      "reports": {
+        "viewAll": "Ver reportes",
+        "empty": "El reporte no tiene datos todavía.",
+        "error": "No se pudo cargar el reporte."
+      },
+      "performance": {
+        "title": "Desempeño por repartidor"
+      },
+      "correlation": {
+        "title": "Prioridad vs tiempo de entrega"
+      },
+      "todayRoute": {
+        "title": "Tu ruta de hoy",
+        "viewAll": "Ver rutas",
+        "route": "Ruta #{{id}}",
+        "progress": "{{done}}/{{total}} entregas",
+        "empty": "No tienes ruta asignada hoy.",
+        "error": "No se pudo cargar tu ruta."
+      },
+      "reschedulings": {
+        "title": "Reprogramaciones",
+        "open": "abiertas",
+        "viewAll": "Ver reprogramaciones",
+        "error": "No se pudieron cargar las reprogramaciones."
+      },
+      "centers": {
+        "title": "Entregas por centro",
+        "successRate": "{{rate}}% éxito",
+        "successful": "Exitosas",
+        "failed": "Fallidas",
+        "pending": "Pendientes",
+        "empty": "Todavía no hay entregas registradas.",
+        "error": "No se pudieron cargar las entregas por centro."
+      },
+      "activity": {
+        "title": "Actividad reciente",
+        "route": "Ruta #{{id}}",
+        "rescheduling": "Reprogramación #{{id}}",
+        "empty": "Todavía no hay actividad registrada.",
+        "error": "No se pudo cargar la actividad."
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "loading": "Cargando…",
+        "empty": "Sin notificaciones pendientes."
+      },
+      "search": {
+        "title": "Buscar",
+        "placeholder": "Busca secciones o escribe un número de pedido o ruta…",
+        "empty": "Sin resultados.",
+        "close": "Cerrar buscador",
+        "go": "Abrir",
+        "order": "Pedido #{{id}}",
+        "route": "Ruta #{{id}}"
+      },
+      "session": {
+        "title": "Sesión actual",
+        "profile": "Ver perfil"
+      }
+    }
   },
   "profile": {
     "title": "Perfil",

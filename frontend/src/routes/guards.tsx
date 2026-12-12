@@ -10,7 +10,7 @@ export function RequireAuth() {
   const location = useLocation()
 
   if (isInitializing) {
-    return <p className="p-10 text-slate-400">Restaurando sesión…</p>
+    return <p className="p-10 text-neutral-500">Restaurando sesión…</p>
   }
   if (!user) {
     // Guardamos de DÓNDE venía el usuario para devolverlo tras el login
@@ -23,7 +23,7 @@ export function RequireAuth() {
 export function RequireGuest() {
   const { user, isInitializing } = useAuth()
   if (isInitializing) {
-    return <p className="p-10 text-slate-400">Verificando sesión…</p>
+    return <p className="p-10 text-neutral-500">Verificando sesión…</p>
   }
   if (user) return <Navigate to="/" replace /> // ya logueado no ve /login
   return <Outlet />
@@ -38,7 +38,7 @@ export function RequireRole({ roles }: { roles: User['role'][] }) {
   const location = useLocation()
 
   if (isInitializing) {
-    return <p className="p-10 text-slate-400">Verificando permisos…</p>
+    return <p className="p-10 text-neutral-500">Verificando permisos…</p>
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />

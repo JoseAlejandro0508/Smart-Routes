@@ -110,7 +110,7 @@ export function AdminUsersPage() {
                           {t(ROLE_LABEL_KEYS[user.role as UserRole])}
                         </span>
                       ) : (
-                        <span className="text-sm text-neutral-400">{t('admin.users.noRole')}</span>
+                        <span className="text-sm text-neutral-500">{t('admin.users.noRole')}</span>
                       )}
                     </td>
                     <td className="px-5 py-4">

@@ -159,11 +159,11 @@ export function RegisterPage() {
           }
           trailing={
             emailStatus === 'checking' ? (
-              <Loader2 size={16} className="animate-spin text-neutral-400" aria-hidden="true" />
+              <Loader2 size={16} className="animate-spin text-neutral-500" aria-hidden="true" />
             ) : emailStatus === 'taken' ? (
               <X size={16} className="text-rose-500" aria-hidden="true" />
             ) : emailStatus === 'available' ? (
-              <Check size={16} className="text-emerald-500" aria-hidden="true" />
+              <Check size={16} className="text-emerald-600" aria-hidden="true" />
             ) : undefined
           }
           {...register('email')}
@@ -194,7 +194,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-                className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+                className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -217,7 +217,7 @@ export function RegisterPage() {
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
               aria-label={showConfirm ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-              className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+              className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
             >
               {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

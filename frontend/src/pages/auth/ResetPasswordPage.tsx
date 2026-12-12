@@ -120,7 +120,7 @@ function LinkResetForm({ token }: { token: string }) {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-                className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+                className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -150,7 +150,7 @@ function LinkResetForm({ token }: { token: string }) {
           {isSubmitting ? t('auth.reset.submitting') : t('auth.reset.submit')}
         </PrimaryButton>
 
-        <p className="text-xs text-neutral-400">{t('auth.reset.sessionsNote')}</p>
+        <p className="text-xs text-neutral-500">{t('auth.reset.sessionsNote')}</p>
       </form>
     </div>
   )
@@ -284,7 +284,7 @@ function SmsResetForm({
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-                className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+                className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -314,7 +314,7 @@ function SmsResetForm({
           {isSubmitting ? t('auth.reset.submitting') : t('auth.reset.submit')}
         </PrimaryButton>
 
-        <p className="text-xs text-neutral-400">{t('auth.reset.sessionsNote')}</p>
+        <p className="text-xs text-neutral-500">{t('auth.reset.sessionsNote')}</p>
       </form>
     </div>
   )

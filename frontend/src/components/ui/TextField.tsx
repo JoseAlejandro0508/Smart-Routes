@@ -36,7 +36,7 @@ export function TextField({
       </label>
       <div className="relative">
         {leadingIcon && (
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-400 [&_svg]:size-4">
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500 [&_svg]:size-4">
             {leadingIcon}
           </span>
         )}
@@ -44,7 +44,7 @@ export function TextField({
           id={id}
           aria-invalid={!!error || hintTone === 'error'}
           aria-describedby={describedBy}
-          className={`h-11 w-full rounded-lg border border-neutral-200 bg-white text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-4 ${
+          className={`h-11 w-full rounded-lg border border-neutral-200 bg-white text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-500 focus-visible:outline-none focus-visible:ring-4 ${
             leadingIcon ? 'pl-10' : 'px-3.5'
           } ${trailing ? 'pr-10' : ''} ${
             error
@@ -62,10 +62,10 @@ export function TextField({
           id={`${id}-hint`}
           className={`text-xs ${
             hintTone === 'success'
-              ? 'text-emerald-600'
+              ? 'text-emerald-700'
               : hintTone === 'error'
                 ? 'text-rose-600'
-                : 'text-neutral-400'
+                : 'text-neutral-500'
           }`}
         >
           {hint}

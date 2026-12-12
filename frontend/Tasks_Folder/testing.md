@@ -11,7 +11,7 @@ npm run lint    # oxlint (0 errores requerido)
 npm run build   # tsc -b + vite build (requerido antes de PR)
 ```
 
-## Estado actual: 139 pruebas pasando, 32 archivos de prueba, lint sin errores (con advertencias), build OK — verificado 09/12/2026
+## Estado actual: 166 pruebas pasando, 36 archivos de prueba, lint sin errores (con advertencias), build OK — verificado 12/12/2026
 
 ## 1. Autenticación y sesión — COMPLETADO
 
@@ -78,7 +78,7 @@ npm run build   # tsc -b + vite build (requerido antes de PR)
 
 - [x] CentrosPage: mostrar formulario de nuevo centro y listar centros
 - [x] CentrosPage: validar nombre obligatorio
-- [ ] centersApi.create: crear centro con coveredZoneIds (no admitido por backend)
+- [x] centersApi.create: crea el centro y asocia las zonas con `add-covered-zone` (vía en dos pasos acordada con backend)
 - [x] centersApi.update: envía actualización de centro
 - [x] centersApi.remove: envía eliminación de centro
 - [x] centersApi.listZones: listar zonas (endpoint solo-admin)
@@ -126,7 +126,7 @@ npm run build   # tsc -b + vite build (requerido antes de PR)
 - [x] 401: refresh automático, luego logout si falla
 - [x] 403: componente Unauthorized ("No tienes permiso para ver esta sección")
 - [x] 409: conflicto de negocio → mensaje claro (orders)
-- [x] 429: no implementado por backend; comportamiento documentado
+- [x] 429: rate limiting implementado en backend; el interceptor muestra el mensaje del `ProblemDetails`
 - [x] Error de red: interceptor muestra mensaje específico de sin conexión
 - [x] Estados de carga, vacío y botones deshabilitados en todas las páginas (implementados en vistas principales: spinner/texto "Cargando…", EmptyState/texto "No hay datos", QueryErrorState con botón "Reintentar", botones deshabilitados durante isPending)
 - [x] Ningún catch silencioso sin explicación al usuario; mutaciones revisadas usan onError/feedback visible
@@ -144,4 +144,4 @@ npm run build   # tsc -b + vite build (requerido antes de PR)
 - [x] npm run lint pasa con 0 errores
 - [x] npm run build pasa (TypeScript + Vite)
 - [x] Páginas principales modificadas tienen pruebas de integración MSW (incluye AppShell, CriteriosPage y altas/listas administrativas)
-- [ ] Cada mutación cubre 400/401/403/404/409 y error de red
+- [ ] Cada mutación cubre 400/401/403/404/409 y error de red *(deuda registrada: hay cobertura por casos, no matriz completa por mutación)*

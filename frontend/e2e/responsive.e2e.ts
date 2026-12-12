@@ -27,7 +27,7 @@ for (const viewport of VIEWPORTS) {
   })
 }
 
-test('el drawer y el menú de usuario funcionan en móvil', async ({ page }) => {
+test('el drawer funciona en móvil', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await login(page, DEMO_USERS.coordinator)
 
@@ -40,10 +40,8 @@ test('el drawer y el menú de usuario funcionan en móvil', async ({ page }) => 
   await drawer.locator('aside a[href="/"]').first().click()
   await expect(drawer).toHaveCount(0)
 
-  // User menu: profile link and logout action are reachable.
-  await header.locator('button[aria-expanded]').click()
-  await expect(page.locator('#user-actions')).toBeVisible()
-  await expect(page.locator('#user-actions a[href="/perfil"]')).toBeVisible()
+  // El menú orbital conserva la acción de perfil (el menú de usuario del header se retiró).
+  await expect(header.getByRole('button', { name: 'Mi perfil' })).toBeVisible()
 })
 
 test('el mapa de una ruta se muestra en móvil', async ({ page }) => {

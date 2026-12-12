@@ -4,6 +4,10 @@ Ubicación: `frontend/Tasks_Folder/ui-ux-tasks.md`
 
 Estado: en ejecución. Todas las tareas son de frontend puro (no requieren backend ni descargas masivas).
 
+> **Revisión 12/12/2026:** responsive, drawer y menús verificados por E2E (Chromium y Firefox
+> en las suites de lectura). Siguen pendientes la verificación con lector de pantalla y la
+> auditoría de formularios/controles secundarios.
+
 ---
 
 ## 1. Modo oscuro — COMPLETADO

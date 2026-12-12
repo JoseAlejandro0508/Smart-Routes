@@ -25,13 +25,13 @@
 
 | Módulo | Endpoints | Estado | Observación |
 |---|---:|---|---|
-| Auth | 10 | Implementado | Revisar refresh y 2FA |
-| Pedidos | 4 | Parcial | Clasificación añadida; lista y creación desalineadas |
-| Paradas | 4 | Parcial | Crear/editar devuelve `204` |
-| Rutas | 4 | Parcial | Falta estado de revisión |
-| Criterios | 3 | Implementado | Revisar nombres de campos |
+| Auth | 10 | Implementado | Refresh en cookie `httpOnly`; 2FA demo activo |
+| Pedidos | 4 | Implementado | Lista con cabeceras de paginación; clasificación en `PATCH /api/Orders/{id}/classification` |
+| Paradas | 4 | Implementado | Crear/editar responde `204` sin cuerpo (contrato esperado) |
+| Rutas | 4 | Implementado | `status` derivado de la última revisión |
+| Criterios | 3 | Implementado | |
 | Admin roles | 11 | Implementado | ROLE-08 incluye los centros asignados |
-| Centros | 12 | Parcial | Lectura para admin/coordinador/supervisor (CTR-01/02) y para todos vía `CTR-12`; alta incompleta |
+| Centros | 12 | Implementado | Lectura admin/coordinador/supervisor (CTR-01/02) y por alcance vía `CTR-12`; el alta devuelve ID y las zonas se asocian con `CTR-06` |
 | Zonas | 4 | Implementado | Lectura abierta a autenticados; escritura solo admin |
 | Entregas | 4 | Implementado | Reporte con alcance por rol; disponibilidad del repartidor |
 | Reprogramaciones | 3 | Implementado | |
@@ -93,7 +93,7 @@ No se ejecutaron pruebas de integración contra una instancia viva. Los códigos
 | Decimales | Números JSON |
 | Enums | Texto (`JsonStringEnumConverter`) |
 | Rutas | ASP.NET Core no distingue mayúsculas/minúsculas |
-| CORS | Cualquier origen, método y cabecera; sin credenciales |
+| CORS | Orígenes configurados; credenciales habilitadas para la cookie de refresh |
 | Paginación | Solo `GET /api/Orders`, mediante cabeceras |
 
 ### 2.1 Errores

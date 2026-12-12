@@ -447,9 +447,12 @@ public class Auth : IEndpointGroup
         IHostEnvironment environment,
         EmailOptions emailOptions,
         SmsOptions smsOptions) =>
-        !emailOptions.UsesRealProvider &&
-        !smsOptions.UsesRealProvider &&
-        (environment.IsDevelopment() || environment.IsEnvironment("Testing"));
+        // En la máquina de desarrollo el código se muestra siempre en pantalla:
+        // el correo puede fallar, tardar o acabar en spam y el flujo no debe quedar bloqueado.
+        environment.IsDevelopment() ||
+        (!emailOptions.UsesRealProvider &&
+         !smsOptions.UsesRealProvider &&
+         environment.IsEnvironment("Testing"));
 
     /// <summary>Normaliza el teléfono a formato E.164 (+ y dígitos).</summary>
     internal static string NormalizePhone(string? phone)

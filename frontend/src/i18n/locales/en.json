@@ -245,7 +245,141 @@
     "ariaKpis": "Key indicators",
     "quickActions": "Quick actions",
     "quickActionsHint": "The sections you use most, based on your role.",
-    "openSection": "Open {{section}}"
+    "openSection": "Open {{section}}",
+    "insights": {
+      "hero": {
+        "label": "Welcome",
+        "search": "Search…",
+        "online": "Online",
+        "updating": "Updating…",
+        "offline": "Offline",
+        "refresh": "Refresh data"
+      },
+      "kpi": {
+        "successRate": "Success rate",
+        "noAttempts": "No attempts yet"
+      },
+      "sections": {
+        "operations": "Your operation",
+        "operationsHint": "What is happening right now",
+        "delivery": "Your delivery",
+        "deliveryHint": "Assigned route and map of the day",
+        "analytics": "Analytics",
+        "analyticsHint": "Backend reports in a compact format",
+        "activity": "Activity and session",
+        "activityHint": "The latest movements in the system"
+      },
+      "alerts": {
+        "title": "Operational alerts",
+        "none": "No pending alerts: everything is up to date.",
+        "urgentOrders": "Urgent orders without a route",
+        "pendingReschedulings": "Open reschedulings",
+        "failedDeliveries": "Failed deliveries",
+        "error": "The alerts could not be loaded."
+      },
+      "orders": {
+        "title": "Orders by status",
+        "viewAll": "View orders",
+        "empty": "No orders registered yet.",
+        "error": "The order breakdown could not be loaded."
+      },
+      "urgent": {
+        "title": "Urgent without route",
+        "subtitle": "Urgent orders waiting for an assigned route",
+        "viewAll": "Review orders",
+        "empty": "No urgent orders waiting for a route.",
+        "deadline": "Deadline {{date}}",
+        "more": "+{{count}} more not shown",
+        "error": "The urgent orders could not be loaded."
+      },
+      "deliveryTypes": {
+        "title": "Delivery types",
+        "viewAll": "View orders",
+        "empty": "No orders registered yet.",
+        "error": "The breakdown by type could not be loaded."
+      },
+      "deadlines": {
+        "title": "Due soon",
+        "viewAll": "View orders",
+        "empty": "No pending orders.",
+        "overdue": "Overdue",
+        "today": "Due today",
+        "days": "{{days}} d",
+        "error": "The deadlines could not be loaded."
+      },
+      "routes": {
+        "title": "Route status",
+        "viewAll": "View routes",
+        "empty": "No routes yet.",
+        "error": "The routes could not be loaded."
+      },
+      "weekly": {
+        "title": "Routes in the last 7 days",
+        "total": "{{count}} routes this week",
+        "empty": "No routes this week.",
+        "day": "{{date}}: {{count}} routes",
+        "error": "The weekly activity could not be loaded."
+      },
+      "reports": {
+        "viewAll": "View reports",
+        "empty": "The report has no data yet.",
+        "error": "The report could not be loaded."
+      },
+      "performance": {
+        "title": "Performance by delivery person"
+      },
+      "correlation": {
+        "title": "Priority vs delivery time"
+      },
+      "todayRoute": {
+        "title": "Your route today",
+        "viewAll": "View routes",
+        "route": "Route #{{id}}",
+        "progress": "{{done}}/{{total}} deliveries",
+        "empty": "You have no route assigned today.",
+        "error": "Your route could not be loaded."
+      },
+      "reschedulings": {
+        "title": "Reschedulings",
+        "open": "open",
+        "viewAll": "View reschedulings",
+        "error": "The reschedulings could not be loaded."
+      },
+      "centers": {
+        "title": "Deliveries by center",
+        "successRate": "{{rate}}% success",
+        "successful": "Successful",
+        "failed": "Failed",
+        "pending": "Pending",
+        "empty": "No deliveries recorded yet.",
+        "error": "The deliveries by center could not be loaded."
+      },
+      "activity": {
+        "title": "Recent activity",
+        "route": "Route #{{id}}",
+        "rescheduling": "Rescheduling #{{id}}",
+        "empty": "No activity recorded yet.",
+        "error": "The activity could not be loaded."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "loading": "Loading…",
+        "empty": "No pending notifications."
+      },
+      "search": {
+        "title": "Search",
+        "placeholder": "Search sections or type an order or route number…",
+        "empty": "No results.",
+        "close": "Close search",
+        "go": "Open",
+        "order": "Order #{{id}}",
+        "route": "Route #{{id}}"
+      },
+      "session": {
+        "title": "Current session",
+        "profile": "View profile"
+      }
+    }
   },
   "profile": {
     "title": "Profile",
