@@ -23,7 +23,7 @@ export function PrimaryButton({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex h-11 ${fullWidth ? 'w-full' : 'w-auto'} items-center justify-center rounded-lg bg-neutral-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900/10 disabled:pointer-events-none disabled:opacity-50 ${
+      className={`press-3d inline-flex h-11 ${fullWidth ? 'w-full' : 'w-auto'} items-center justify-center rounded-lg bg-neutral-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900/10 disabled:pointer-events-none disabled:opacity-50 ${
         className ?? ''
       }`}
       {...rest}

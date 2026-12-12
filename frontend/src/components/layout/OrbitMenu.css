@@ -14,7 +14,8 @@
   height: 2.8rem;
   width: 8rem;
   perspective: 700px;
-  transition: transform 0.3s ease;
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease-3d);
 }
 
 /* Tercios invisibles que capturan el hover en escritorio.
@@ -42,7 +43,7 @@
   border-radius: 5px;
   opacity: 0.85;
   box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.4);
-  transition: 0.3s;
+  transition: transform 0.32s var(--ease-3d), opacity 0.25s ease, box-shadow 0.32s var(--ease-3d);
   transform-style: preserve-3d;
 }
 

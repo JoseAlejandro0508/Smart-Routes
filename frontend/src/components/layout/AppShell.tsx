@@ -50,9 +50,9 @@ function SidebarContent({
         <Link
           to="/"
           onClick={onNavegar}
-          className={`flex items-center gap-2.5 ${colapsada ? 'w-full justify-center' : ''}`}
+          className={`brand-3d flex items-center gap-2.5 ${colapsada ? 'w-full justify-center' : ''}`}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-[13px] font-bold text-white">
+          <span className="brand-3d__badge flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-[13px] font-bold text-white">
             SR
           </span>
           {!colapsada && <span className="text-sm font-semibold text-neutral-900">{t('shell.brand')}</span>}
@@ -60,7 +60,7 @@ function SidebarContent({
       </div>
 
       {/* Menú */}
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="shell-nav flex-1 space-y-1 overflow-y-auto p-3">
         {visibles.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
@@ -70,9 +70,9 @@ function SidebarContent({
             title={colapsada ? t(labelKey) : undefined}
             className={({ isActive }) =>
               [
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                'shell-nav__item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
                 isActive
-                  ? 'bg-neutral-100 font-medium text-neutral-900'
+                  ? 'is-active bg-neutral-100 font-medium text-neutral-900'
                   : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900',
                 colapsada && 'justify-center px-0',
               ]
@@ -80,7 +80,7 @@ function SidebarContent({
                 .join(' ')
             }
           >
-            <Icon className="h-5 w-5 shrink-0" />
+            <Icon className="shell-nav__icon h-5 w-5 shrink-0" />
             {!colapsada && <span>{t(labelKey)}</span>}
           </NavLink>
         ))}
@@ -106,7 +106,7 @@ function SidebarContent({
               aria-label={colapsada ? t('shell.expandMenu') : t('shell.collapseMenu')}
               onClick={onToggleColapso}
               title={colapsada ? t('shell.expandMenu') : t('shell.collapseMenu')}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+              className="press-3d flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
             >
               {colapsada ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
             </button>
@@ -116,7 +116,7 @@ function SidebarContent({
             aria-label={t('shell.logout')}
             onClick={logout}
             title={t('shell.logout')}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            className="press-3d flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -204,12 +204,12 @@ export function AppShell() {
             className="absolute inset-0 bg-neutral-950/40"
             onClick={() => setDrawerAbierto(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
+          <aside className="drawer-3d absolute inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
             <button
               type="button"
               aria-label={t('shell.closeMenu')}
               onClick={() => setDrawerAbierto(false)}
-              className="absolute right-3 top-4 z-10 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+              className="press-3d absolute right-3 top-4 z-10 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
             >
               <X className="h-5 w-5" />
             </button>
@@ -236,7 +236,7 @@ export function AppShell() {
             type="button"
             onClick={() => setDrawerAbierto(true)}
             aria-label={t('shell.openMenu')}
-            className="rounded-full p-2 text-neutral-600 transition-colors hover:bg-white/70 hover:text-neutral-900 lg:hidden dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
+            className="press-3d rounded-full p-2 text-neutral-600 transition-colors hover:bg-white/70 hover:text-neutral-900 lg:hidden dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -255,7 +255,7 @@ export function AppShell() {
               aria-controls="user-actions"
               aria-expanded={menuUsuario}
               onClick={() => setMenuUsuario((v) => !v)}
-              className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-neutral-100"
+              className="press-3d flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-neutral-100"
             >
               <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-xs font-semibold text-white">
                 {avatar ? (
@@ -276,7 +276,7 @@ export function AppShell() {
                   className="fixed inset-0 z-10 cursor-default"
                   onClick={() => setMenuUsuario(false)}
                 />
-                <div id="user-actions" aria-label={t('shell.userActions')} className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
+                <div id="user-actions" aria-label={t('shell.userActions')} className="menu-3d absolute right-0 z-20 mt-2 w-52 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg">
                   <div className="px-3 py-2">
                     <p className="truncate text-sm font-medium">{user?.name}</p>
                     <p className="truncate text-xs text-neutral-500">{user?.email}</p>
@@ -285,7 +285,7 @@ export function AppShell() {
                   <Link
                     to="/perfil"
                     onClick={() => setMenuUsuario(false)}
-                    className="block rounded-lg px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
+                    className="menu-3d__item block rounded-lg px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
                   >
                     {t('shell.myProfile')}
                   </Link>
@@ -295,7 +295,7 @@ export function AppShell() {
                       setMenuUsuario(false)
                       logout()
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
+                    className="menu-3d__item flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
                   >
                     <LogOut className="h-4 w-4" /> {t('shell.logout')}
                   </button>

@@ -62,7 +62,7 @@ export function DashboardPage() {
         {visibleItems.map(({ key, labelKey, icon: Icon, tone }, i) => (
           <div
             key={key}
-            className="card-enter rounded-2xl border border-neutral-200 bg-white p-5"
+            className="card-enter lift-3d rounded-2xl border border-neutral-200 bg-white p-5"
             style={{ animationDelay: `${i * 60}ms` } as React.CSSProperties}
           >
             <div className="flex items-start justify-between gap-3">
@@ -98,7 +98,7 @@ export function DashboardPage() {
                 key={to}
                 to={to}
                 aria-label={t('dashboard.openSection', { section: t(labelKey) })}
-                className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+                className="group lift-3d flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600 transition-colors group-hover:bg-neutral-900 group-hover:text-white">
                   <Icon className="h-5 w-5" />
