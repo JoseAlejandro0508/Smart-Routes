@@ -19,7 +19,7 @@ export function PasswordStrength({ password }: { password: string }) {
       </div>
       <ul className="grid grid-cols-2 gap-1">
         {CHECK_KEYS.map((key) => (
-          <li key={key} className={checks[key] ? 'text-emerald-600' : ''}>
+          <li key={key} className={checks[key] ? 'text-emerald-700' : ''}>
             {checks[key] ? '✓' : '○'} {t(`auth.passwordChecks.${key}`)}
           </li>
         ))}

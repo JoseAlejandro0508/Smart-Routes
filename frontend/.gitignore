@@ -29,3 +29,5 @@ dist-ssr
 *.sln
 *.sw?
 /MSW
+# Playwright HTML report
+e2e-report

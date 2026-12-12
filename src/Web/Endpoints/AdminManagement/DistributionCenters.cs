@@ -87,7 +87,7 @@ public class DistributionCenterManagement : IEndpointGroup
         {
             Id = id,
             Name = body.Name,
-            LogisticProgram = body.LogisticsProgram,
+            LogisticsProgram = body.LogisticsProgram,
             Latitude = body.Latitude,
             Longitude = body.Longitude,
             CoveredZoneIds = body.CoveredZoneIds ?? new List<int>()

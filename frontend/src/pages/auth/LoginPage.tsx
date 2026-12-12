@@ -3,18 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { createLoginSchema, type LoginValues } from '../../features/auth/schemas'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { applyApiErrors } from '../../api/http'
-import { oauthApi, type OAuthProvider } from '../../api/oauth.api'
 import { TextField } from '../../components/ui/TextField'
 import { PrimaryButton } from '../../components/ui/PrimaryButton'
-import { SocialButton } from '../../components/ui/SocialButton'
-import { AppleLogo, FacebookLogo, GoogleLogo } from '../../components/ui/BrandLogos'
 
 const REMEMBER_KEY = 'auth.rememberEmail'
 
@@ -28,9 +24,10 @@ export function LoginPage() {
   // Recados que nos dejaron otras pantallas vía state de navegación
   const registeredEmail =
     (location.state as { registeredEmail?: string } | null)?.registeredEmail
+  const verifiedEmail =
+    (location.state as { verifiedEmail?: string } | null)?.verifiedEmail
   const passwordReset =
     (location.state as { passwordReset?: boolean } | null)?.passwordReset
-  const oauthError = (location.state as { oauthError?: string } | null)?.oauthError
 
   // Bloqueo temporal: cuenta regresiva tras un 429
   const [lockSeconds, setLockSeconds] = useState(0)
@@ -56,19 +53,6 @@ export function LoginPage() {
     },
   })
 
-  const providers = useQuery({
-    queryKey: ['oauth-providers'],
-    queryFn: oauthApi.providers,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const isConfigured = (provider: OAuthProvider) => providers.data?.[provider] ?? false
-  const returnUrl = `${window.location.origin}/auth/callback`
-
-  function startOAuth(provider: OAuthProvider) {
-    oauthApi.start(provider, returnUrl)
-  }
-
   async function onSubmit(values: LoginValues) {
     // "values" ya pasó Zod: tipado y validado. No re-chequeamos.
     try {
@@ -79,7 +63,15 @@ export function LoginPage() {
 
       if (res.requiresTwoFactor) {
         // El reto viaja en el state de navegación: ni localStorage ni URL
-        navigate('/two-factor', { state: { challengeToken: res.challengeToken } })
+        navigate('/two-factor', {
+          state: {
+            challengeToken: res.challengeToken,
+            channel: res.channel ?? 'totp',
+            email: res.email,
+            phoneNumber: res.phoneNumber,
+            devCode: res.devCode,
+          },
+        })
         return
       }
 
@@ -91,15 +83,18 @@ export function LoginPage() {
       if (isAxiosError(err) && err.response?.status === 429) {
         setLockSeconds(30) // el backend real mandaría Retry-After; demo: 30s
       }
+
+      // Cuenta creada pero correo sin confirmar: seguir en la pantalla del código.
+      if (isAxiosError(err) && err.response?.status === 403) {
+        navigate(`/verify-account?email=${encodeURIComponent(values.email)}`, {
+          state: { email: values.email },
+        })
+        return
+      }
+
       applyApiErrors(err, setError, { fields: ['email', 'password'] })
     }
   }
-
-  const social = [
-    { provider: 'google' as const, icon: <GoogleLogo /> },
-    { provider: 'facebook' as const, icon: <FacebookLogo /> },
-    { provider: 'apple' as const, icon: <AppleLogo /> },
-  ]
 
   return (
     <div className="flex flex-col gap-6">
@@ -110,29 +105,6 @@ export function LoginPage() {
         <p className="mt-1 text-sm text-neutral-500">{t('auth.login.subtitle')}</p>
       </header>
 
-      {/* Sociales: se habilitan cuando el backend tiene credenciales */}
-      <div className="grid grid-cols-3 gap-3">
-        {social.map(({ provider, icon }) => {
-          const configured = isConfigured(provider)
-          return (
-            <SocialButton
-              key={provider}
-              icon={icon}
-              label={t('oauth.continueWith', { provider: t(`oauth.${provider}`) })}
-              title={configured ? t('oauth.continueWith', { provider: t(`oauth.${provider}`) }) : t('oauth.unavailable')}
-              disabled={!configured}
-              onClick={() => startOAuth(provider)}
-            />
-          )
-        })}
-      </div>
-
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="h-px flex-1 bg-neutral-200" />
-        <span className="text-xs text-neutral-400">{t('auth.login.socialDivider')}</span>
-        <span className="h-px flex-1 bg-neutral-200" />
-      </div>
-
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {registeredEmail && (
           <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">
@@ -140,15 +112,15 @@ export function LoginPage() {
           </p>
         )}
 
-        {passwordReset && (
+        {verifiedEmail && (
           <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">
-            {t('auth.login.passwordResetNotice')}
+            {t('auth.login.verifiedNotice', { email: verifiedEmail })}
           </p>
         )}
 
-        {oauthError && (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">
-            {oauthError}
+        {passwordReset && (
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">
+            {t('auth.login.passwordResetNotice')}
           </p>
         )}
 
@@ -174,7 +146,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-              className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+              className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

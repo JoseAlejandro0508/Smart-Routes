@@ -3,16 +3,18 @@ import { useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
-import { createRegisterSchema, type RegisterValues } from '../../features/auth/schemas'
+import { Check, Eye, EyeOff, Loader2, Lock, Mail, Phone, User, X } from 'lucide-react'
+import { createRegisterSchema, isValidEmail, type RegisterValues } from '../../features/auth/schemas'
 import { authApi } from '../../api/auth.api'
 import { applyApiErrors, getApiErrorMessage } from '../../api/http'
 import { TextField } from '../../components/ui/TextField'
 import { PrimaryButton } from '../../components/ui/PrimaryButton'
 import { PasswordStrength } from '../../components/auth/PasswordStrength'
 import { useToast } from '../../components/ui/Toast'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
 export function RegisterPage() {
   const { t } = useTranslation()
@@ -33,6 +35,7 @@ export function RegisterPage() {
     defaultValues: {
       name: '',
       email: '',
+      phoneNumber: '',
       password: '',
       confirmPassword: '',
       acceptTerms: false,
@@ -41,27 +44,64 @@ export function RegisterPage() {
 
   // watch(): lectura REACTIVA de un campo que sigue siendo no controlado.
   const password = watch('password')
+  const email = watch('email')
+
+  // El correo se consulta 400 ms después de la última tecla, y solo si ya es válido.
+  const debouncedEmail = useDebouncedValue(email.trim(), 400)
+  const emailLookup = useQuery({
+    queryKey: ['email-available', debouncedEmail],
+    queryFn: () => authApi.emailAvailable(debouncedEmail),
+    enabled: isValidEmail(debouncedEmail),
+    retry: false,
+    staleTime: 30 * 1000,
+  })
+
+  type EmailStatus = 'checking' | 'available' | 'taken' | null
+  let emailStatus: EmailStatus = null
+  if (isValidEmail(debouncedEmail)) {
+    if (emailLookup.isFetching) emailStatus = 'checking'
+    else if (emailLookup.data === false) emailStatus = 'taken'
+    else if (emailLookup.data === true) emailStatus = 'available'
+  }
 
   async function onSubmit(values: RegisterValues) {
+    // La consulta en vivo también bloquea el envío: evitamos un 409 innecesario.
+    if (emailStatus === 'taken') {
+      setError(
+        'email',
+        { type: 'server', message: t('auth.register.emailTaken') },
+        { shouldFocus: true },
+      )
+      return
+    }
+
     try {
       // Solo los campos del CONTRATO: confirmPassword y acceptTerms
       // son reglas de UI, el servidor no los espera
-      await authApi.register({
+      const result = await authApi.register({
         name: values.name,
         email: values.email,
         password: values.password,
+        phoneNumber: values.phoneNumber.trim() || undefined,
       })
 
-      notify(t('auth.register.success'))
+      notify(t('auth.register.codeSent'))
 
-      // Éxito → al login con el email "recordado" en el state de navegación
-      navigate('/login', {
+      // La cuenta queda pendiente hasta confirmar el código enviado por correo o SMS.
+      // El correo va también en la URL para que una recarga no cierre la pantalla.
+      navigate(`/verify-account?email=${encodeURIComponent(values.email)}`, {
         replace: true,
-        state: { registeredEmail: values.email },
+        state: {
+          email: values.email,
+          maskedEmail: result.email,
+          phoneNumber: result.phoneNumber ?? undefined,
+          channel: result.verificationChannel,
+          devCode: result.devCode ?? undefined,
+        },
       })
     } catch (err) {
       const applied = applyApiErrors(err, setError, {
-        fields: ['name', 'email', 'password'],
+        fields: ['name', 'email', 'phoneNumber', 'password'],
         skipRoot: true,
       })
       if (!applied) {
@@ -105,7 +145,39 @@ export function RegisterPage() {
           placeholder={t('auth.login.emailPlaceholder')}
           leadingIcon={<Mail size={16} />}
           error={errors.email}
+          hint={
+            emailStatus === 'checking'
+              ? t('auth.register.emailChecking')
+              : emailStatus === 'taken'
+                ? t('auth.register.emailTaken')
+                : emailStatus === 'available'
+                  ? t('auth.register.emailAvailable')
+                  : undefined
+          }
+          hintTone={
+            emailStatus === 'taken' ? 'error' : emailStatus === 'available' ? 'success' : 'neutral'
+          }
+          trailing={
+            emailStatus === 'checking' ? (
+              <Loader2 size={16} className="animate-spin text-neutral-500" aria-hidden="true" />
+            ) : emailStatus === 'taken' ? (
+              <X size={16} className="text-rose-500" aria-hidden="true" />
+            ) : emailStatus === 'available' ? (
+              <Check size={16} className="text-emerald-600" aria-hidden="true" />
+            ) : undefined
+          }
           {...register('email')}
+        />
+
+        <TextField
+          label={t('auth.register.phone')}
+          type="tel"
+          autoComplete="tel"
+          placeholder={t('auth.register.phonePlaceholder')}
+          leadingIcon={<Phone size={16} />}
+          hint={t('auth.register.phoneHint')}
+          error={errors.phoneNumber}
+          {...register('phoneNumber')}
         />
 
         <div className="flex flex-col gap-2">
@@ -122,7 +194,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-                className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+                className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -145,7 +217,7 @@ export function RegisterPage() {
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
               aria-label={showConfirm ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-              className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+              className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
             >
               {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

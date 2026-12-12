@@ -7,7 +7,17 @@ import { server } from '../../test/server'
 import { ResetPasswordPage } from './ResetPasswordPage'
 
 const reset = vi.fn()
+const forgot = vi.fn()
 const navigate = vi.fn()
+const router = vi.hoisted(() => ({
+  search: 'token=test-reset-token',
+  state: null as {
+    devCode?: string
+    phoneNumber?: string
+    maskedEmail?: string
+    channel?: 'email' | 'sms' | 'local'
+  } | null,
+}))
 
 vi.mock('../../features/auth/AuthProvider', () => ({
   useAuth: () => ({}),
@@ -15,7 +25,9 @@ vi.mock('../../features/auth/AuthProvider', () => ({
 
 vi.mock('../../api/auth.api', () => ({
   authApi: {
-    reset: async (payload: { token: string; newPassword: string }) => reset(payload),
+    reset: async (payload: { token?: string; email?: string; code?: string; newPassword: string }) =>
+      reset(payload),
+    forgot: async (email: string) => forgot(email),
   },
 }))
 
@@ -24,8 +36,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => navigate,
-    useSearchParams: () =>
-      [new URLSearchParams('token=test-reset-token'), vi.fn()],
+    useSearchParams: () => [new URLSearchParams(router.search), vi.fn()],
+    useLocation: () => ({ state: router.state }),
   }
 })
 
@@ -34,7 +46,10 @@ afterAll(() => server.close())
 
 beforeEach(() => {
   reset.mockReset()
+  forgot.mockReset()
   navigate.mockReset()
+  router.search = 'token=test-reset-token'
+  router.state = null
 })
 
 afterEach(() => {
@@ -88,5 +103,53 @@ describe('ResetPasswordPage', () => {
     await user.click(screen.getByRole('button', { name: 'Actualizar contraseña' }))
 
     expect(screen.getByText('Las contraseñas no coinciden')).toBeInTheDocument()
+  })
+
+  it('restablece con el código y muestra el código local', async () => {
+    router.search = 'email=ana%40demo.dev'
+    router.state = { devCode: '123456', maskedEmail: 'an***@demo.dev', channel: 'email' }
+    const user = userEvent.setup()
+    reset.mockResolvedValue(undefined)
+
+    renderPage()
+
+    expect(screen.getByText('Restablece con un código')).toBeInTheDocument()
+    expect(screen.getByText('Escribe el código de 6 dígitos enviado a an***@demo.dev.')).toBeInTheDocument()
+    expect(screen.getByTestId('dev-code')).toHaveTextContent('123456')
+
+    await user.type(screen.getByLabelText('Código de verificación'), '123456')
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'NewPassword123!')
+    await user.type(screen.getByLabelText('Confirmar nueva contraseña'), 'NewPassword123!')
+    await user.click(screen.getByRole('button', { name: 'Actualizar contraseña' }))
+
+    expect(reset).toHaveBeenCalledWith({
+      email: 'ana@demo.dev',
+      code: '123456',
+      newPassword: 'NewPassword123!',
+    })
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith('/login', { replace: true, state: { passwordReset: true } }),
+    )
+  })
+
+  it('permite reenviar el código si no llegó', async () => {
+    router.search = 'email=ana%40demo.dev'
+    router.state = { devCode: '111111', maskedEmail: 'an***@demo.dev', channel: 'email' }
+    forgot.mockResolvedValue({
+      sent: true,
+      email: 'ana@demo.dev',
+      verificationChannel: 'email',
+      maskedEmail: 'an***@demo.dev',
+      devCode: '222222',
+    })
+    const user = userEvent.setup()
+
+    renderPage()
+
+    expect(screen.getByText('¿No recibiste el código?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Reenviar código' }))
+
+    expect(forgot).toHaveBeenCalledWith('ana@demo.dev')
+    await waitFor(() => expect(screen.getByTestId('dev-code')).toHaveTextContent('222222'))
   })
 })

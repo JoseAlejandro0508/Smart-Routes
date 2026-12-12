@@ -6,6 +6,7 @@
     <SpaRoot>..\..\frontend\</SpaRoot>
     <OpenApiDocumentsDirectory>./wwwroot/openapi/</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--file-name v1</OpenApiGenerateDocumentsOptions>
+    <UserSecretsId>ae2ebde5-d7ba-4c74-8a3c-d6c2d284f566</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

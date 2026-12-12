@@ -17,5 +17,17 @@ public class ApplicationUser : IdentityUser
     /// <summary>activo: users are never deleted, only deactivated (RF-01).</summary>
     public bool Active { get; set; } = true;
 
+    /// <summary>
+    /// Pide un código SMS después de la contraseña (segundo factor por teléfono). Se activa al
+    /// verificar el teléfono en el registro; los usuarios demo lo mantienen apagado.
+    /// </summary>
+    public bool SmsTwoFactorEnabled { get; set; }
+
+    /// <summary>
+    /// Último inicio de sesión completado. Mientras sea nulo la cuenta nunca se ha usado, así que
+    /// el login pide un código de verificación aunque el segundo factor esté apagado.
+    /// </summary>
+    public DateTimeOffset? LastLoginAt { get; set; }
+
 
 }

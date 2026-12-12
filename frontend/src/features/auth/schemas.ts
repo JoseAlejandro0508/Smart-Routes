@@ -5,6 +5,13 @@ import type { TFunction } from 'i18next'
 // ── Reglas de contraseña: compartidas entre esquema y UI ────
 // En Zod 4 los formatos de string viven en el nivel superior
 // (z.email(), no z.string().email() como en v3).
+/** Indica si un texto ya tiene forma de correo (para consultar disponibilidad en vivo). */
+export const isValidEmail = (value: string) => z.email().safeParse(value).success
+
+/** Indica si un teléfono tiene formato E.164 (lada internacional y 8-15 dígitos). */
+export const isValidPhone = (value: string) =>
+  /^\+[1-9]\d{7,14}$/.test(value.trim().replace(/[\s().-]/g, ''))
+
 /** Esquema de validación para el formulario de inicio de sesión. */
 export const loginSchema = z.object({
   email: z.email('Escribe un correo válido'),
@@ -42,6 +49,13 @@ export const registerSchema = z
   .object({
     name: z.string().min(2, 'Cuéntanos tu nombre (mín. 2 letras)'),
     email: z.email('Escribe un correo válido'),
+    phoneNumber: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value === '' || isValidPhone(value),
+        'Escribe un teléfono con lada internacional, p. ej. +52 55 1234 5678',
+      ),
     password: z.string().min(8, 'Mínimo 8 caracteres'),
     confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
     acceptTerms: z.boolean().refine((v) => v, 'Debes aceptar los términos'),
@@ -111,6 +125,26 @@ export type ChangePasswordValues = z.infer<typeof changePasswordSchema>
 /** Valores inferidos del formulario de restablecimiento de contraseña. */
 export type ResetValues = z.infer<typeof resetSchema>
 
+/** Esquema de restablecimiento con código SMS (modo sin enlace). */
+export const resetSmsSchema = z
+  .object({
+    code: z.string().regex(/^\d{6}$/, 'Escribe el código de 6 dígitos'),
+    password: z.string().min(8, 'Mínimo 8 caracteres'),
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+  })
+  .superRefine((v, ctx) => {
+    if (v.password !== v.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confirmPassword'],
+        message: 'Las contraseñas no coinciden',
+      })
+    }
+  })
+
+/** Valores inferidos del restablecimiento con código SMS. */
+export type ResetSmsValues = z.infer<typeof resetSmsSchema>
+
 // ── Fábricas i18n ───────────────────────────────────────────────
 // Los esquemas de arriba conservan los mensajes en español (los usan las
 // pruebas). Las pantallas usan estas fábricas para que los mensajes de
@@ -131,6 +165,10 @@ export function createRegisterSchema(t: TFunction) {
     .object({
       name: z.string().min(2, t('auth.validation.required')),
       email: z.email(t('auth.validation.invalidEmail')),
+      phoneNumber: z
+        .string()
+        .trim()
+        .refine((value) => value === '' || isValidPhone(value), t('auth.validation.invalidPhone')),
       password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
       confirmPassword: z.string().min(1, t('auth.validation.required')),
       acceptTerms: z.boolean().refine((v) => v, t('auth.validation.required')),
@@ -157,6 +195,25 @@ export function createForgotSchema(t: TFunction) {
 export function createResetSchema(t: TFunction) {
   return z
     .object({
+      password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
+      confirmPassword: z.string().min(1, t('auth.validation.required')),
+    })
+    .superRefine((v, ctx) => {
+      if (v.password !== v.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmPassword'],
+          message: t('auth.validation.passwordsMismatch'),
+        })
+      }
+    })
+}
+
+/** Crea el esquema de restablecimiento con código SMS en el idioma activo. */
+export function createResetSmsSchema(t: TFunction) {
+  return z
+    .object({
+      code: z.string().regex(/^\d{6}$/, t('auth.validation.codeLength', { count: 6 })),
       password: z.string().min(8, t('auth.validation.passwordMin', { count: 8 })),
       confirmPassword: z.string().min(1, t('auth.validation.required')),
     })

@@ -1,0 +1,128 @@
+/* Dock 3D de acciones del header.
+   Principio: una sola perspectiva, transiciones sobre transform/opacity y
+   profundidad por translateZ. Sin animaciones eternas ni colores fuertes. */
+
+.orbit-menu {
+  --orbit-size: 2.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  perspective: 600px;
+  transform-style: preserve-3d;
+}
+
+.orbit-menu__action {
+  position: relative;
+  display: flex;
+  height: var(--orbit-size);
+  width: var(--orbit-size);
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #404040;
+  cursor: pointer;
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 0.28s var(--ease-3d), background-color 0.18s ease, color 0.18s ease, box-shadow 0.28s var(--ease-3d);
+}
+
+.orbit-menu__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  transform: translateZ(0);
+  transition: transform 0.28s var(--ease-3d);
+}
+
+/* Ratón: la tecla se inclina y el icono sale del plano. */
+@media (hover: hover) and (pointer: fine) {
+  .orbit-menu__action:hover {
+    transform: translateZ(10px) rotateX(-6deg);
+    background-color: rgba(255, 255, 255, 0.55);
+    color: #171717;
+    box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .orbit-menu__action:hover .orbit-menu__icon {
+    transform: translateZ(8px) scale(1.05);
+  }
+
+  .orbit-menu__action--language:hover .orbit-menu__icon {
+    transform: translateZ(8px) rotate(-18deg);
+  }
+}
+
+/* Táctil: sin hover, la presión es la que da la profundidad. */
+.orbit-menu__action:active {
+  transform: translateZ(2px) scale(0.94);
+  transition-duration: 90ms;
+}
+
+/* El icono del tema se voltea como una tarjeta al cambiar. */
+.orbit-menu__flip {
+  display: flex;
+  transform-style: preserve-3d;
+  animation: orbit-menu-flip 0.45s var(--ease-3d) both;
+}
+
+@keyframes orbit-menu-flip {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+/* Anillo degradado animado alrededor de cada acción del header:
+   mismo lenguaje que las tarjetas, en pequeño y sin recortar nada. */
+.orbit-menu__action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #3b82f6, #8b5cf6, #f59e0b, #10b981, #3b82f6);
+  background-size: 300% 300%;
+  animation: orbit-ring-shift 9s linear infinite;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Desfase por botón: los tres anillos no laten sincronizados. */
+.orbit-menu__action--language::before { animation-delay: -2s; }
+.orbit-menu__action--theme::before { animation-delay: -5s; }
+.orbit-menu__action--profile::before { animation-delay: -7s; }
+
+.orbit-menu__action:hover::before { opacity: 1; }
+
+@keyframes orbit-ring-shift {
+  to { background-position: 300% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-menu__action::before { animation: none; }
+}
+
+/* Modo oscuro: iconos claros y un cristal tenue en lugar de blanco. */
+html.dark .orbit-menu__action {
+  color: #e5e5e5;
+}
+
+html.dark .orbit-menu__action::before {
+  opacity: 0.65;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.dark .orbit-menu__action:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+}

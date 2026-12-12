@@ -3,9 +3,9 @@
 **Proyecto:** Smart Routes  
 **Ubicación:** `frontend/Tasks_Folder/backend.md`  
 **Fecha:** 02/12/2026  
-**Última revisión:** 09/12/2026  
+**Última revisión:** 12/12/2026  
 **Objetivo:** documentar qué capacidades faltan en el backend para que el frontend pueda terminar sus tareas pendientes.  
-**Documento relacionado:** `docs/endpoints.md` (contrato verificado), `frontend/Tasks_Folder/tasklist.md`, `frontend/Tasks_Folder/PLAN_TERMINACION.md`.
+**Documento relacionado:** `docs/endpoints.md` (contrato verificado), `frontend/Tasks_Folder/tasklist.md`.
 
 ---
 
@@ -25,8 +25,8 @@ Además, existen brechas de contrato y permisos que impiden completar varias tar
 |----|--------|-----------|---------------------------|
 | R-02 | ~~Coordinador no puede leer centros/zonas~~ **Resuelto (2026-12-09)** | Alta | 11, 12 |
 | R-03 | ~~`RouteDto` no incluye estado de revisión~~ **Resuelto**: expone `status` (`RouteStatus` derivado de la última revisión) | Alta | 9 |
-| R-05 | Revisión usa `balanceCritertiaId` (errata); frontend envía `newBalanceCriterionId` | Alta | 10 |
-| R-07 | **Parcial**: el alta ya devuelve el ID; no acepta `coveredZoneIds` (se acordó la vía en dos pasos con `add-covered-zone`) | Media | 17 |
+| R-05 | Errata `balanceCritertiaId` en el contrato; el frontend envía ese nombre real (limpieza opcional) | Baja | 10 |
+| R-07 | **Resuelto por la vía en dos pasos**: el alta devuelve el ID y las zonas se asocian con `add-covered-zone` (CTR-06) | Media | 17 |
 | R-08 | ~~Filtro `supervisorId` ignorado por bug~~ **Resuelto (2026-12-09)** | Media | — |
 | R-09 | **Parcial**: alcance por coordinador resuelto (`VisibleTo`); `totalStops` sigue contando pedidos | Media | 5 |
 | R-10 | **Parcial**: nombre real del coordinador resuelto; `InProgress` no se asigna | Media | 18 |

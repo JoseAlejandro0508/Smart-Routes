@@ -319,7 +319,7 @@ export function PedidosPage() {
         <div className="flex flex-wrap gap-3 border-b border-neutral-200 p-4">
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">{t('orders.search')}</span>
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -462,7 +462,7 @@ export function PedidosPage() {
                   <button
                     type="button"
                     onClick={() => { setClassifyingOrderId(null); setClassifyError(''); setClassifyPayload({}) }}
-                    className="ml-auto rounded-lg hover:bg-neutral-100 text-neutral-400 hover:text-neutral-900 transition-colors"
+                    className="ml-auto rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition-colors"
                     aria-label={t('orders.close')}
                   >
                     <X className="h-4 w-4" />

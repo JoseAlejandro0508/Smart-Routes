@@ -79,6 +79,18 @@ npm run build    TypeScript + build de producción
 
 El flujo de integración continua de `.github/workflows/frontend-ci.yml` ejecuta estas tres comprobaciones en cada PR y en cada push a `develop`.
 
+### E2E (Playwright)
+
+La suite levanta un stack desechable (SQL Server temporal en Docker, la API y Vite) y corre contra una base nueva sembrada en cada ejecución:
+
+```bash
+npx playwright install chromium firefox   # solo la primera vez
+npm run e2e                              # Chromium + Firefox
+npm run e2e -- e2e/business.e2e.ts -g 'ruta'
+```
+
+Cubre la matriz rol × sección con los cuatro usuarios demo (incluido el 2FA de Sofía), responsive a 390/768/1440 px, drawer y menú de usuario en móvil, mapa, y los flujos de negocio: pedido, generación de ruta, aprobación/rechazo, entrega, incidencia, reportes con exportación PDF, reprogramación y administración de roles/centros. Las capturas por rol se generan en `e2e-report/captures`. Si ya hay un SQL Server escuchando en `E2E_DB_PORT`, `E2E_SKIP_DOCKER=1` lo reutiliza (así corre el job de CI `.github/workflows/e2e.yml`). En Development el límite de intentos de login se relaja en `appsettings.Development.json` para que la suite no choque con el 429.
+
   Configuración
 
 Usa `.env.example` como plantilla (git lo ignora — cópialo a `.env.development`):
@@ -101,7 +113,7 @@ El backend crea usuarios de demostración al arrancar en Development. La lista c
 
 Contraseña común: `Password!`.
 
-> Limitaciones actuales: `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor. El backend ya implementa el rate limiting (429) y la cookie `httpOnly` para el refresh token; el frontend sigue guardándolo en `localStorage` hasta adoptarla. El token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
+> Limitaciones actuales: `sofia@demo.dev` tiene 2FA habilitado para la demo (clave `JBSWY3DPEHPK3PXP`); el resto de usuarios demo entra sin segundo factor. El refresh token viaja en una cookie `httpOnly` (el access token es lo único que se guarda en `localStorage`). El token de recuperación de contraseña se escribe en el log del servidor, no en la consola del navegador.
 
   Arquitectura de autenticación
 

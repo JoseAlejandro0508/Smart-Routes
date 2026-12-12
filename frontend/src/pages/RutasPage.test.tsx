@@ -128,6 +128,9 @@ describe('RutasPage (supervisor)', () => {
 
     await screen.findByRole('heading', { name: 'Ruta #201' })
     await user.type(screen.getByPlaceholderText('Observaciones para la revisión o el rechazo'), 'Ajustar carga')
+    const criterion = screen.getByLabelText(/Criterio para re-confección/) as HTMLSelectElement
+    const option = Array.from(criterion.options).find((candidate) => candidate.value !== '')
+    await user.selectOptions(criterion, option!.value)
     await user.click(screen.getByRole('button', { name: 'Rechazar' }))
 
     await waitFor(() => expect(testDb.reviews[201]).toBe('Rejected'))

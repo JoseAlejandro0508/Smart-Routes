@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <p
             key={t.id}
             role="status"
-            className={`rounded-lg px-4 py-3 text-sm shadow-xl ring-1 ${
+            className={`toast-3d rounded-lg px-4 py-3 text-sm shadow-xl ring-1 ${
               t.tone === 'success'
                 ? 'bg-emerald-950 text-emerald-300 ring-emerald-800'
                 : 'bg-rose-950 text-rose-300 ring-rose-800'

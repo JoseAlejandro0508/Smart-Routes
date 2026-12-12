@@ -18,6 +18,16 @@ function unauthorizedError(message: string): AxiosError {
   })
 }
 
+function unconfirmedEmailError(): AxiosError {
+  return new AxiosError('Forbidden', 'ERR_BAD_REQUEST', undefined as any, undefined, {
+    status: 403,
+    statusText: 'Forbidden',
+    headers: {},
+    config: {} as any,
+    data: { title: 'Confirma tu correo electrónico antes de iniciar sesión', status: 403 },
+  })
+}
+
 const auth = vi.hoisted(() => ({
   user: null,
   isInitializing: false,
@@ -94,6 +104,23 @@ describe('LoginPage', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/', { replace: true }))
   })
 
+  it('lleva a verificar el correo cuando la cuenta no está confirmada (403)', async () => {
+    const user = userEvent.setup()
+    auth.login.mockRejectedValue(unconfirmedEmailError())
+
+    renderPage()
+
+    await user.type(screen.getByLabelText('Correo electrónico'), 'nueva@demo.dev')
+    await user.type(screen.getByLabelText('Contraseña'), 'Password123!')
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith('/verify-account?email=nueva%40demo.dev', {
+        state: { email: 'nueva@demo.dev' },
+      }),
+    )
+  })
+
   it('redirige a 2FA cuando el correo requiere segundo factor', async () => {
     const user = userEvent.setup()
     auth.login.mockResolvedValue({
@@ -109,7 +136,7 @@ describe('LoginPage', () => {
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith('/two-factor', {
-        state: { challengeToken: 'challenge-test-token' },
+        state: expect.objectContaining({ challengeToken: 'challenge-test-token' }),
       }),
     )
   })

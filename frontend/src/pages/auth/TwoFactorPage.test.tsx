@@ -37,7 +37,14 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => navigate,
-    useLocation: () => ({ state: { challengeToken: 'test-challenge-token' } }),
+    useLocation: () => ({
+      state: {
+        challengeToken: 'test-challenge-token',
+        channel: 'local',
+        email: 'nu***@demo.dev',
+        devCode: '123456',
+      },
+    }),
   }
 })
 
@@ -82,6 +89,7 @@ describe('TwoFactorPage', () => {
     renderPage()
     expect(screen.getByText('Verificación en dos pasos')).toBeInTheDocument()
     expect(screen.getByLabelText('Dígito 1 del código')).toBeInTheDocument()
+    expect(screen.getByTestId('dev-code')).toHaveTextContent('123456')
   })
 
   it('verifica el código exitosamente y redirige al inicio', async () => {

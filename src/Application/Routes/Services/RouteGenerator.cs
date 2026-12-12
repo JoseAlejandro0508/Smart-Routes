@@ -27,8 +27,9 @@ public sealed class RouteGenerator : IRouteGenerator
 {
     private readonly IApplicationDbContext _context;
     private readonly RouteOrderSelector _selector;
-    private readonly IRoadNetworkService _roadNetwork;
-    private readonly IGeocodingService _geocoding;
+    private readonly RouteCandidateLoader _candidateLoader;
+    private readonly StopLocator _stopLocator;
+    private readonly RouteItineraryPlanner _planner;
     private readonly IRowLock _rowLock;
     private readonly ILogger<RouteGenerator> _logger;
 
@@ -36,15 +37,17 @@ public sealed class RouteGenerator : IRouteGenerator
     public RouteGenerator(
         IApplicationDbContext context,
         RouteOrderSelector selector,
-        IRoadNetworkService roadNetwork,
-        IGeocodingService geocoding,
+        RouteCandidateLoader candidateLoader,
+        StopLocator stopLocator,
+        RouteItineraryPlanner planner,
         IRowLock rowLock,
         ILogger<RouteGenerator> logger)
     {
         _context = context;
         _selector = selector;
-        _roadNetwork = roadNetwork;
-        _geocoding = geocoding;
+        _candidateLoader = candidateLoader;
+        _stopLocator = stopLocator;
+        _planner = planner;
         _rowLock = rowLock;
         _logger = logger;
     }
@@ -65,7 +68,7 @@ public sealed class RouteGenerator : IRouteGenerator
             return;
         }
 
-        var candidates = await LoadCandidatesAsync(route, cancellationToken);
+        var candidates = await _candidateLoader.LoadAsync(route, cancellationToken);
         var selection = _selector.Select(candidates, route.BalanceCriterion.Parameters.ToList());
 
         if (selection.Selected.Count == 0)
@@ -107,9 +110,9 @@ public sealed class RouteGenerator : IRouteGenerator
             .Where(s => stopIds.Contains(s.Id))
             .ToListAsync(cancellationToken);
 
-        await LocateStopsAsync(stops, cancellationToken);
+        await _stopLocator.LocateAsync(stops, cancellationToken);
 
-        var visitOrder = await SequenceStopsAsync(route.DistributionCenter, stops, selection.Selected, cancellationToken);
+        var visitOrder = await _planner.PlanAsync(route.DistributionCenter, stops, selection.Selected, cancellationToken);
 
         var selectedIds = selection.Selected.Select(c => c.OrderId).ToHashSet();
         var orders = await _context.Orders
@@ -182,119 +185,5 @@ public sealed class RouteGenerator : IRouteGenerator
         await _context.SaveChangesAsync(cancellationToken);
 
         await GenerateAsync(reconfigured.Id, cancellationToken);
-    }
-
-    private async Task<List<RouteCandidate>> LoadCandidatesAsync(Route route, CancellationToken cancellationToken)
-    {
-        var coveredZoneIds = await _context.CenterZones
-            .Where(cz => cz.DistributionCenterId == route.DistributionCenterId)
-            .Select(cz => cz.ZoneId)
-            .ToListAsync(cancellationToken);
-
-        var scheduledDayStart = new DateTimeOffset(route.ScheduledDate.Date, route.ScheduledDate.Offset);
-
-        return await _context.Orders
-            .Where(o => o.DistributionCenterId == route.DistributionCenterId &&
-                        o.Status == OrderStatus.Pending &&
-                        // A rescheduled order can go out after its deadline; it will count as late (RF-15).
-                        (o.DeadlineAt >= scheduledDayStart ||
-                         o.RouteOrders.Any(ro => ro.Rescheduling != null && ro.Rescheduling.Status == ReschedulingStatus.Resolved)) &&
-                        coveredZoneIds.Contains(o.Stop.ZoneId) &&
-                        // Already delivered in some route.
-                        !o.RouteOrders.Any(ro => ro.DeliveryRecord != null && ro.DeliveryRecord.Result == DeliveryResult.Successful) &&
-                        // Single current order (3.2): not in another active route, that is, a route without reviews
-                        // or whose latest review is not a rejection, where it has no delivery record yet.
-                        // A resolved rescheduling also takes the order out of that route.
-                        !o.RouteOrders.Any(ro =>
-                            ro.RouteId != route.Id &&
-                            ro.DeliveryRecord == null &&
-                            (ro.Rescheduling == null || ro.Rescheduling.Status != ReschedulingStatus.Resolved) &&
-                            (!ro.Route.Reviews.Any() ||
-                             ro.Route.Reviews.OrderByDescending(r => r.Created).First().Decision != ReviewDecision.Rejected)))
-            .Select(o => new RouteCandidate(
-                o.Id,
-                o.StopId,
-                o.Stop.ZoneId,
-                o.WeightKg,
-                o.DeliveryType,
-                o.Priority,
-                o.DeadlineAt))
-            .ToListAsync(cancellationToken);
-    }
-
-    private async Task LocateStopsAsync(IEnumerable<Stop> stops, CancellationToken cancellationToken)
-    {
-        foreach (var stop in stops.Where(s => s.X is null || s.Y is null))
-        {
-            var point = await _geocoding.GeocodeAsync(stop.Address, cancellationToken);
-            if (point is null)
-            {
-                _logger.LogWarning("Stop {StopId} ({Address}) could not be located on the map.", stop.Id, stop.Address);
-                continue;
-            }
-
-            stop.X = point.Value.Longitude;
-            stop.Y = point.Value.Latitude;
-        }
-    }
-
-    private async Task<List<Stop>> SequenceStopsAsync(
-        DistributionCenter center,
-        IReadOnlyCollection<Stop> stops,
-        IReadOnlyCollection<RouteCandidate> selected,
-        CancellationToken cancellationToken)
-    {
-        var located = stops.Where(s => s.X is not null && s.Y is not null).ToList();
-
-        // Stops that could not be located go at the end, most urgent first.
-        var unlocated = stops
-            .Except(located)
-            .OrderByDescending(s => selected.Where(c => c.StopId == s.Id).Max(c => c.Priority))
-            .ThenBy(s => s.Id)
-            .ToList();
-
-        if (located.Count == 0)
-        {
-            return unlocated;
-        }
-
-        var depot = GeoPoint.From(center.X, center.Y);
-        var startsAtDepot = depot is not null;
-
-        // Without coordinates for the center, the route starts at the stop of the most urgent order.
-        if (!startsAtDepot)
-        {
-            var first = located
-                .OrderByDescending(s => selected.Where(c => c.StopId == s.Id).Max(c => c.Priority))
-                .ThenBy(s => selected.Where(c => c.StopId == s.Id).Min(c => c.DeadlineAt))
-                .First();
-            located.Remove(first);
-            located.Insert(0, first);
-        }
-
-        var points = new List<GeoPoint>();
-        if (startsAtDepot)
-        {
-            points.Add(depot!.Value);
-        }
-
-        points.AddRange(located.Select(s => new GeoPoint(s.X!.Value, s.Y!.Value)));
-
-        var matrix = await _roadNetwork.GetMatrixAsync(points, cancellationToken);
-        var order = StopSequencer.Sequence(matrix.DistancesMeters, returnToStart: startsAtDepot);
-
-        var sequenced = new List<Stop>();
-        if (startsAtDepot)
-        {
-            sequenced.AddRange(order.Select(index => located[index - 1]));
-        }
-        else
-        {
-            sequenced.Add(located[0]);
-            sequenced.AddRange(order.Select(index => located[index]));
-        }
-
-        sequenced.AddRange(unlocated);
-        return sequenced;
     }
 }

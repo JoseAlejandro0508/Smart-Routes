@@ -1,21 +1,42 @@
 // src/pages/DashboardPage.tsx
-// Home de la zona privada: resumen operativo adaptado al rol autenticado.
-import { useMemo } from 'react'
+// Inicio de la zona privada: una landing operativa con portada, KPIs, alertas,
+// accesos rápidos y widgets por rol. Todo dato viene de un endpoint real; si el
+// backend no responde se muestra un estado pendiente/error, nunca cifras falsas.
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Activity, CheckCircle2, ClipboardList, Clock3, RefreshCw } from 'lucide-react'
 import { backendCapabilities, isBackendPending } from '../api/capabilities'
 import { dashboardApi } from '../api/dashboard.api'
+import { StatCard } from '../components/ui/StatCard'
 import { useAuth } from '../features/auth/AuthProvider'
-import { NAV_ITEMS, ROLE_LABEL_KEYS } from '../components/layout/navConfig'
+import { CommandPalette } from '../features/dashboard/CommandPalette'
+import { DashboardHero } from '../features/dashboard/DashboardHero'
+import {
+  ActivityTimelineWidget,
+  AlertsWidget,
+  CenterReportsWidget,
+  DeadlineRiskWidget,
+  DeliveryPerformanceWidget,
+  DeliveryTypesWidget,
+  OrdersStatusWidget,
+  PriorityCorrelationWidget,
+  ReschedulingsWidget,
+  RoutesOverviewWidget,
+  SuccessRateCard,
+  TodayRouteWidget,
+  UrgentOrdersWidget,
+  WeeklyRoutesWidget,
+} from '../features/dashboard/DashboardWidgets'
+import { NAV_ITEMS } from '../components/layout/navConfig'
 import type { UserRole } from '../api/auth.api'
 
 const KPI_ITEMS = [
-  { key: 'totalOrders', labelKey: 'dashboard.kpis.totalOrders', icon: ClipboardList, tone: 'bg-blue-50 text-blue-700' },
-  { key: 'activeRoutes', labelKey: 'dashboard.kpis.activeRoutes', icon: Activity, tone: 'bg-amber-50 text-amber-700' },
-  { key: 'pendingDeliveries', labelKey: 'dashboard.kpis.pendingDeliveries', icon: Clock3, tone: 'bg-rose-50 text-rose-700' },
-  { key: 'completedDeliveries', labelKey: 'dashboard.kpis.completedDeliveries', icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-700' },
+  { key: 'totalOrders', labelKey: 'dashboard.kpis.totalOrders', icon: ClipboardList, tone: 'blue' },
+  { key: 'activeRoutes', labelKey: 'dashboard.kpis.activeRoutes', icon: Activity, tone: 'amber' },
+  { key: 'pendingDeliveries', labelKey: 'dashboard.kpis.pendingDeliveries', icon: Clock3, tone: 'rose' },
+  { key: 'completedDeliveries', labelKey: 'dashboard.kpis.completedDeliveries', icon: CheckCircle2, tone: 'emerald' },
 ] as const
 
 const VISIBLE_KPIS_BY_ROLE: Record<UserRole, Array<(typeof KPI_ITEMS)[number]['key']>> = {
@@ -25,10 +46,34 @@ const VISIBLE_KPIS_BY_ROLE: Record<UserRole, Array<(typeof KPI_ITEMS)[number]['k
   DeliveryPerson: ['activeRoutes', 'pendingDeliveries', 'completedDeliveries'],
 }
 
+/** Claves que refresca el botón de actualizar de la portada. */
+const REFRESH_KEYS = [
+  ['dashboard'],
+  ['dashboard-summary'],
+  ['reschedulings'],
+  ['delivery-reports-by-center'],
+  ['report'],
+  ['assigned-routes'],
+  ['route-map'],
+]
+
+function SectionHeading({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
+      <h2 className="text-base font-semibold tracking-tight text-neutral-900">{title}</h2>
+      {hint && <p className="text-xs text-neutral-500">{hint}</p>}
+    </div>
+  )
+}
+
 export function DashboardPage() {
   const { t, i18n } = useTranslation()
-  const { user } = useAuth()
   const locale = i18n.resolvedLanguage ?? 'es'
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  const isFetching = useIsFetching()
+  const [searchOpen, setSearchOpen] = useState(false)
+
   const dashboardAvailable = backendCapabilities.dashboardSummary
   const summary = useQuery({
     queryKey: ['dashboard-summary', user?.id],
@@ -49,42 +94,68 @@ export function DashboardPage() {
     [user],
   )
 
+  const isCoordinator = user?.role === 'LogisticsCoordinator'
+  const isDeliveryPerson = user?.role === 'DeliveryPerson'
+  const canSeeReports =
+    user?.role === 'Administrator' ||
+    user?.role === 'OperationsSupervisor' ||
+    user?.role === 'LogisticsCoordinator'
+
+  const apiState = summary.isError
+    ? 'error'
+    : summary.isPending && dashboardAvailable
+      ? 'pending'
+      : 'ok'
+
+  // Ctrl/Cmd+K abre el buscador global desde cualquier punto del inicio.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  function refresh() {
+    for (const queryKey of REFRESH_KEYS) {
+      void queryClient.invalidateQueries({ queryKey })
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          {t('dashboard.greeting', { name: firstName ? `, ${firstName}` : '' })}
-        </h1>
-        <p className="mt-1 text-sm text-neutral-500">{t('dashboard.subtitle')}</p>
-      </header>
+      <DashboardHero
+        firstName={firstName}
+        role={user?.role}
+        apiState={apiState}
+        lastUpdated={summary.data?.generatedAt}
+        refreshing={isFetching > 0}
+        onRefresh={refresh}
+        onSearch={() => setSearchOpen(true)}
+      />
 
-      <section aria-label={t('dashboard.ariaKpis')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {visibleItems.map(({ key, labelKey, icon: Icon, tone }, i) => (
-          <div
+      {/* KPIs del resumen del backend + tasa de éxito calculada de entregas reales */}
+      <section aria-label={t('dashboard.ariaKpis')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {visibleItems.map(({ key, labelKey, icon, tone }, i) => (
+          <StatCard
             key={key}
-            className="card-enter rounded-2xl border border-neutral-200 bg-white p-5"
-            style={{ animationDelay: `${i * 60}ms` } as React.CSSProperties}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-medium text-neutral-500">{t(labelKey)}</p>
-              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
-                <Icon className="h-5 w-5" />
-              </span>
-            </div>
-            {summaryPending ? (
-              <p className="mt-4 text-sm text-neutral-500">{t('dashboard.backendPending')}</p>
-            ) : summary.isPending ? (
-              <div className="mt-4 h-9 w-20 animate-pulse rounded-lg bg-neutral-100" />
-            ) : summary.isError ? (
-              <p className="mt-4 text-sm text-rose-600">{t('common.notAvailable')}</p>
-            ) : (
-              <p className="mt-3 text-3xl font-semibold tracking-tight text-neutral-900">
-                {summary.data[key].toLocaleString(locale)}
-              </p>
-            )}
-          </div>
+            label={t(labelKey)}
+            icon={icon}
+            tone={tone}
+            delay={i * 60}
+            loading={!summaryPending && summary.isPending}
+            empty={summaryPending ? t('dashboard.backendPending') : undefined}
+            error={!summaryPending && summary.isError ? t('common.notAvailable') : undefined}
+            value={summary.data?.[key]?.toLocaleString(locale)}
+          />
         ))}
+        <SuccessRateCard />
       </section>
+
+      <AlertsWidget role={user?.role} />
 
       {quickActions.length > 0 && (
         <section aria-label={t('dashboard.quickActions')}>
@@ -98,7 +169,7 @@ export function DashboardPage() {
                 key={to}
                 to={to}
                 aria-label={t('dashboard.openSection', { section: t(labelKey) })}
-                className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+                className="group lift-3d flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600 transition-colors group-hover:bg-neutral-900 group-hover:text-white">
                   <Icon className="h-5 w-5" />
@@ -130,25 +201,51 @@ export function DashboardPage() {
         </div>
       ) : null}
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">{t('dashboard.session')}</p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-neutral-900">{user?.email}</p>
-            {user && <p className="mt-1 text-sm text-neutral-500">{t(ROLE_LABEL_KEYS[user.role])}</p>}
+      <SectionHeading
+        title={t('dashboard.insights.sections.operations')}
+        hint={t('dashboard.insights.sections.operationsHint')}
+      />
+      <div className="grid gap-4 lg:grid-cols-2">
+        {isCoordinator && <OrdersStatusWidget />}
+        {isCoordinator && <UrgentOrdersWidget />}
+        {isCoordinator && <DeliveryTypesWidget />}
+        {isCoordinator && <DeadlineRiskWidget />}
+        <RoutesOverviewWidget />
+        <WeeklyRoutesWidget />
+        <ReschedulingsWidget />
+        <CenterReportsWidget />
+      </div>
+
+      {isDeliveryPerson && (
+        <>
+          <SectionHeading
+            title={t('dashboard.insights.sections.delivery')}
+            hint={t('dashboard.insights.sections.deliveryHint')}
+          />
+          <TodayRouteWidget />
+        </>
+      )}
+
+      {canSeeReports && backendCapabilities.reports && (
+        <>
+          <SectionHeading
+            title={t('dashboard.insights.sections.analytics')}
+            hint={t('dashboard.insights.sections.analyticsHint')}
+          />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <DeliveryPerformanceWidget />
+            <PriorityCorrelationWidget />
           </div>
-          {summary.data && (
-            <p className="text-xs text-neutral-400">
-              {t('dashboard.updatedAt', {
-                time: new Date(summary.data.generatedAt).toLocaleTimeString(locale, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }),
-              })}
-            </p>
-          )}
-        </div>
-      </section>
+        </>
+      )}
+
+      <SectionHeading
+        title={t('dashboard.insights.sections.activity')}
+        hint={t('dashboard.insights.sections.activityHint')}
+      />
+      <ActivityTimelineWidget />
+
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   )
 }

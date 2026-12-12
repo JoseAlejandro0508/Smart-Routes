@@ -64,7 +64,12 @@ export const authHandlers = [
   }),
 
   http.post('/api/auth/register', async ({ request }) => {
-    const body = (await request.json()) as { name: string; email: string; password: string }
+    const body = (await request.json()) as {
+      name: string
+      email: string
+      password: string
+      phoneNumber?: string
+    }
 
     if (!body.name || !body.email || !body.password) {
       return badRequest('Todos los campos son obligatorios.')
@@ -76,7 +81,56 @@ export const authHandlers = [
       })
     }
 
-    return HttpResponse.json({ id: 'u-new', ...body }, { status: 201 })
+    return HttpResponse.json(
+      {
+        id: 'u-new',
+        requiresVerification: true,
+        verificationChannel: 'local',
+        email: 'nu***@demo.dev',
+        phoneNumber: body.phoneNumber ? '+52••••5678' : null,
+        expiresInMinutes: 10,
+        devCode: '123456',
+      },
+      { status: 201 },
+    )
+  }),
+
+  http.post('/api/auth/register/verify', async ({ request }) => {
+    const body = (await request.json()) as { email: string; code: string }
+
+    if (body.code !== '123456') {
+      return HttpResponse.json(
+        { title: 'Código inválido o expirado', status: 400 },
+        { status: 400 },
+      )
+    }
+
+    return HttpResponse.json({ id: 'u-new' }, { status: 200 })
+  }),
+
+  http.post('/api/auth/register/resend', async ({ request }) => {
+    const body = (await request.json()) as { email: string }
+
+    if (!body.email) {
+      return badRequest('Escribe un correo válido.')
+    }
+
+    return HttpResponse.json(
+      { sent: true, verificationChannel: 'local', email: 'nu***@demo.dev', devCode: '123456' },
+      { status: 200 },
+    )
+  }),
+
+  http.get('/api/auth/email-available', ({ request }) => {
+    const email = new URL(request.url).searchParams.get('email')?.trim() ?? ''
+
+    if (!email) {
+      return badRequest('Escribe un correo válido.', {
+        Email: ['Escribe un correo válido.'],
+      })
+    }
+
+    return HttpResponse.json({ available: email !== 'ana@demo.dev' }, { status: 200 })
   }),
 
   http.post('/api/auth/forgot', async ({ request }) => {

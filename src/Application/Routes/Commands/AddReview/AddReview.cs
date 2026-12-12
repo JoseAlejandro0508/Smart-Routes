@@ -89,7 +89,7 @@ public class AddReviewCommandHandler : IRequestHandler<AddReviewCommand>
             {
                 // The supervisor defines a new criterion for the re-confection. It has no coordinator
                 // author, so it is stored like a predefined criterion and can be reused.
-                var newCriterion = BalanceCriterionBuilder.Build(
+                var newCriterion = BalanceCriterionFactory.Build(
                     request.BalanceCriteria.Name,
                     request.BalanceCriteria.Description,
                     request.BalanceCriteria.CustomBalancedParameters,

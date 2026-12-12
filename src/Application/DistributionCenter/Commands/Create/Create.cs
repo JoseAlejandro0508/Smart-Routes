@@ -9,7 +9,7 @@ namespace Smart_Routes.Application.DistributionCenters.Commands.Create;
 public class CreateCommand : IRequest<int>
 {
     public required string Name { get; init; }
-    public required string LogisticProgram { get; init; }
+    public required string LogisticsProgram { get; init; }
 
     /// <summary>Optional latitude of the center; routes start and end here when it is known.</summary>
     public double? Latitude { get; init; }
@@ -32,7 +32,7 @@ public class CreateCommandHandler:IRequestHandler<CreateCommand,int>
         var entity = new DistributionCenter
         {
             Name = request.Name,
-            LogisticsProgram=request.LogisticProgram,
+            LogisticsProgram=request.LogisticsProgram,
             X = request.Longitude,
             Y = request.Latitude,
         };

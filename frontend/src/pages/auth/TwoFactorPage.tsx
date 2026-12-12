@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { getApiErrorMessage } from '../../api/http'
-import { authApi } from '../../api/auth.api'
+import { authApi, type VerificationChannel } from '../../api/auth.api'
 import { useToast } from '../../components/ui/Toast'
 import { PrimaryButton } from '../../components/ui/PrimaryButton'
 
@@ -18,13 +18,25 @@ export function TwoFactorPage() {
   const location = useLocation()
 
   // El reto viajó desde el login en el state de navegación.
-  const challengeToken =
-    (location.state as { challengeToken?: string } | null)?.challengeToken
+  const info = location.state as {
+    challengeToken?: string
+    channel?: VerificationChannel | 'totp'
+    email?: string
+    phoneNumber?: string
+    devCode?: string | null
+  } | null
+  const challengeToken = info?.challengeToken
+  const channel = info?.channel
+  const isCode = channel === 'email' || channel === 'sms' || channel === 'local'
 
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''))
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
+  const [maskedEmail, setMaskedEmail] = useState(info?.email)
+  const [phoneNumber, setPhoneNumber] = useState(info?.phoneNumber)
+  // En modo local no se envía nada: el código se muestra aquí para poder probar.
+  const [devCode, setDevCode] = useState<string | null>(info?.devCode ?? null)
   const inputsRef = useRef<Array<HTMLInputElement | null>>([])
 
   // Defensa en profundidad: sin reto no hay nada que verificar.
@@ -43,7 +55,10 @@ export function TwoFactorPage() {
   async function handleResend() {
     if (!challengeToken) return
     try {
-      await authApi.resend2FA(challengeToken)
+      const result = await authApi.resend2FA(challengeToken)
+      setDevCode(result?.devCode ?? null)
+      setMaskedEmail(result?.email ?? maskedEmail)
+      setPhoneNumber(result?.phoneNumber ?? phoneNumber)
       notify(t('auth.twoFactor.resendSent'))
       setResendCooldown(60)
     } catch (err) {
@@ -118,9 +133,24 @@ export function TwoFactorPage() {
           {t('auth.twoFactor.title')}
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          {t('auth.twoFactor.subtitle')}
+          {channel === 'sms' && phoneNumber
+            ? t('auth.twoFactor.smsSubtitle', { phone: phoneNumber })
+            : channel === 'email' && maskedEmail
+              ? t('auth.twoFactor.emailSubtitle', { email: maskedEmail })
+              : channel === 'local' && maskedEmail
+                ? t('auth.twoFactor.localSubtitle', { email: maskedEmail })
+                : t('auth.twoFactor.subtitle')}
         </p>
       </header>
+
+      {devCode && (
+        <p
+          data-testid="dev-code"
+          className="rounded-lg bg-amber-50 px-3 py-2 text-center text-sm text-amber-800 ring-1 ring-amber-200"
+        >
+          {t('auth.twoFactor.devCode', { code: devCode })}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex justify-between gap-2">
@@ -140,14 +170,16 @@ export function TwoFactorPage() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={resendCooldown > 0 || isLoading}
-          className="self-start text-sm font-medium text-neutral-900 hover:underline disabled:opacity-50 disabled:no-underline"
-        >
-          {resendCooldown > 0 ? t('auth.twoFactor.resendIn', { seconds: resendCooldown }) : t('auth.twoFactor.resend')}
-        </button>
+        {isCode && (
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resendCooldown > 0 || isLoading}
+            className="self-start text-sm font-medium text-neutral-900 hover:underline disabled:opacity-50 disabled:no-underline"
+          >
+            {resendCooldown > 0 ? t('auth.twoFactor.resendIn', { seconds: resendCooldown }) : t('auth.twoFactor.resend')}
+          </button>
+        )}
 
         {error && (
           <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">

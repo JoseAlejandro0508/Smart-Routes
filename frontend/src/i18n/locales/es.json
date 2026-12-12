@@ -106,8 +106,8 @@
       "noAccount": "¿No tienes cuenta?",
       "register": "Regístrate",
       "registeredNotice": "Cuenta creada para {{email}}. Ahora inicia sesión.",
+      "verifiedNotice": "Correo {{email}} verificado. Ahora inicia sesión.",
       "passwordResetNotice": "Contraseña actualizada. Inicia sesión con la nueva.",
-      "socialDivider": "o continúa con tu correo",
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña"
     },
@@ -117,6 +117,9 @@
       "name": "Nombre completo",
       "namePlaceholder": "Ana Pérez",
       "email": "Correo electrónico",
+      "phone": "Teléfono (opcional)",
+      "phonePlaceholder": "+52 55 1234 5678",
+      "phoneHint": "Si lo indicas, también podremos enviarte códigos por SMS. Por defecto el código llega al correo.",
       "password": "Contraseña",
       "confirmPassword": "Confirmar contraseña",
       "submit": "Crear cuenta",
@@ -125,23 +128,45 @@
       "haveAccount": "¿Ya tienes cuenta?",
       "login": "Inicia sesión",
       "success": "Cuenta creada. Ahora inicia sesión.",
-      "terms": "Al registrarte aceptas los términos y la política de privacidad."
+      "codeSent": "Te enviamos un código de 6 dígitos a tu correo.",
+      "terms": "Al registrarte aceptas los términos y la política de privacidad.",
+      "emailChecking": "Comprobando disponibilidad…",
+      "emailAvailable": "Este correo está disponible.",
+      "emailTaken": "Este correo ya está registrado."
     },
     "forgot": {
       "title": "Recupera tu contraseña",
-      "subtitle": "Te enviaremos un enlace para restablecerla.",
+      "subtitle": "Te enviaremos un código y un enlace para restablecerla.",
       "email": "Correo electrónico",
-      "submit": "Enviar enlace",
+      "submit": "Enviar código",
       "submitting": "Enviando…",
-      "sent": "Si el correo existe, enviamos un enlace de restablecimiento.",
-      "checkTitle": "Revisa tu correo",
-      "checkBody": "Si {{email}} está registrado, te enviamos un enlace para restablecer la contraseña.",
-      "demoHint": "En esta demo, el enlace de restablecimiento se escribe en el log del servidor: busca el mensaje con el token allí.",
+      "sent": "Si el correo existe, enviamos un código y un enlace de restablecimiento.",
+      "checkTitle": "Revisa tu correo o tu teléfono",
+      "checkBody": "Si {{email}} está registrado, te enviamos un código y un enlace para restablecer la contraseña.",
+      "smsSentTo": "Enviamos el código por SMS a {{phone}}.",
+      "emailSentTo": "Enviamos el código a {{email}}.",
+      "devCode": "Servidor local (sin envío real): tu código es {{code}}.",
+      "useCode": "Escribir código",
+      "useLink": "Usar el enlace",
+      "noCode": "¿No recibiste el código? Puedes pedir uno nuevo.",
+      "resend": "Reenviar código",
+      "resendIn": "Reenviar en {{seconds}}s",
+      "resent": "Te enviamos un código nuevo.",
+      "demoHint": "En modo local el código y el enlace también se escriben en el log del servidor.",
       "backToLogin": "← Volver al login"
     },
     "reset": {
       "title": "Crea tu nueva contraseña",
       "subtitle": "Elige una contraseña fuerte que no uses en otros sitios.",
+      "smsTitle": "Restablece con un código",
+      "smsSubtitle": "Escribe el código de 6 dígitos enviado a {{phone}}.",
+      "emailSubtitle": "Escribe el código de 6 dígitos enviado a {{email}}.",
+      "code": "Código de verificación",
+      "devCode": "Servidor local (sin envío real): tu código es {{code}}.",
+      "noCode": "¿No recibiste el código?",
+      "resend": "Reenviar código",
+      "resendIn": "Reenviar en {{seconds}}s",
+      "codeResent": "Te enviamos un código nuevo.",
       "password": "Nueva contraseña",
       "confirmPassword": "Confirmar nueva contraseña",
       "submit": "Actualizar contraseña",
@@ -156,15 +181,32 @@
     "twoFactor": {
       "title": "Verificación en dos pasos",
       "subtitle": "Introduce el código de tu aplicación autenticadora.",
+      "smsSubtitle": "Introduce el código de 6 dígitos enviado por SMS a {{phone}}.",
+      "emailSubtitle": "Introduce el código de 6 dígitos enviado a {{email}}.",
+      "localSubtitle": "Introduce el código de 6 dígitos para {{email}}.",
+      "devCode": "Servidor local (sin envío real): tu código es {{code}}.",
       "code": "Código de verificación",
       "submit": "Verificar código",
       "submitting": "Verificando…",
       "resend": "Reenviar código",
       "resendIn": "Reenviar código en {{seconds}}s",
-      "resendSent": "Código reenviado. Revisa tu aplicación.",
+      "resendSent": "Código reenviado. Revisa tu correo o SMS.",
       "digitLabel": "Dígito {{index}} del código",
       "back": "Volver",
       "missingChallenge": "La sesión de verificación expiró. Inicia sesión de nuevo."
+    },
+    "verifyAccount": {
+      "title": "Verifica tu cuenta",
+      "emailSubtitle": "Enviamos un código de 6 dígitos a {{email}}.",
+      "smsSubtitle": "Enviamos un código de 6 dígitos por SMS a {{phone}}.",
+      "submit": "Verificar código",
+      "submitting": "Verificando…",
+      "resend": "Reenviar código",
+      "resendIn": "Reenviar en {{seconds}}s",
+      "resendSent": "Te enviamos un código nuevo.",
+      "success": "Cuenta verificada. Ahora inicia sesión.",
+      "devHint": "Servidor local (sin envío real): tu código es {{code}}.",
+      "backToLogin": "Volver a iniciar sesión"
     },
     "passwordChecks": {
       "minLength": "8+ caracteres",
@@ -175,6 +217,7 @@
     "validation": {
       "required": "Este campo es obligatorio",
       "invalidEmail": "Escribe un correo válido",
+      "invalidPhone": "Escribe un teléfono con lada internacional, p. ej. +52 55 1234 5678",
       "passwordMin": "La contraseña debe tener al menos {{count}} caracteres",
       "passwordsMismatch": "Las contraseñas no coinciden",
       "codeLength": "El código debe tener exactamente {{count}} dígitos",
@@ -202,7 +245,141 @@
     "ariaKpis": "Indicadores principales",
     "quickActions": "Accesos rápidos",
     "quickActionsHint": "Las secciones que más usas según tu rol.",
-    "openSection": "Abrir {{section}}"
+    "openSection": "Abrir {{section}}",
+    "insights": {
+      "hero": {
+        "label": "Bienvenida",
+        "search": "Buscar…",
+        "online": "En línea",
+        "updating": "Actualizando…",
+        "offline": "Sin conexión",
+        "refresh": "Actualizar datos"
+      },
+      "kpi": {
+        "successRate": "Tasa de éxito",
+        "noAttempts": "Sin intentos aún"
+      },
+      "sections": {
+        "operations": "Tu operación",
+        "operationsHint": "Lo que está pasando ahora mismo",
+        "delivery": "Tu reparto",
+        "deliveryHint": "Ruta asignada y mapa del día",
+        "analytics": "Analítica",
+        "analyticsHint": "Reportes del backend en formato compacto",
+        "activity": "Actividad y sesión",
+        "activityHint": "Lo último que se movió en el sistema"
+      },
+      "alerts": {
+        "title": "Alertas operativas",
+        "none": "Sin alertas pendientes: todo al día.",
+        "urgentOrders": "Pedidos urgentes sin ruta",
+        "pendingReschedulings": "Reprogramaciones abiertas",
+        "failedDeliveries": "Entregas fallidas",
+        "error": "No se pudieron cargar las alertas."
+      },
+      "orders": {
+        "title": "Pedidos por estado",
+        "viewAll": "Ver pedidos",
+        "empty": "Todavía no hay pedidos registrados.",
+        "error": "No se pudo cargar la distribución de pedidos."
+      },
+      "urgent": {
+        "title": "Urgentes sin ruta",
+        "subtitle": "Pedidos urgentes esperando ruta asignada",
+        "viewAll": "Revisar pedidos",
+        "empty": "No hay urgentes esperando ruta.",
+        "deadline": "Límite {{date}}",
+        "more": "+{{count}} más sin mostrar",
+        "error": "No se pudieron cargar los urgentes."
+      },
+      "deliveryTypes": {
+        "title": "Tipos de entrega",
+        "viewAll": "Ver pedidos",
+        "empty": "Todavía no hay pedidos registrados.",
+        "error": "No se pudo cargar el reparto por tipo."
+      },
+      "deadlines": {
+        "title": "Entregas por vencer",
+        "viewAll": "Ver pedidos",
+        "empty": "No hay pedidos pendientes.",
+        "overdue": "Vencido",
+        "today": "Vence hoy",
+        "days": "{{days}} d",
+        "error": "No se pudieron cargar las fechas límite."
+      },
+      "routes": {
+        "title": "Estado de rutas",
+        "viewAll": "Ver rutas",
+        "empty": "Todavía no hay rutas.",
+        "error": "No se pudieron cargar las rutas."
+      },
+      "weekly": {
+        "title": "Rutas de los últimos 7 días",
+        "total": "{{count}} rutas en la semana",
+        "empty": "Sin rutas esta semana.",
+        "day": "{{date}}: {{count}} rutas",
+        "error": "No se pudo cargar la actividad semanal."
+      },
+      "reports": {
+        "viewAll": "Ver reportes",
+        "empty": "El reporte no tiene datos todavía.",
+        "error": "No se pudo cargar el reporte."
+      },
+      "performance": {
+        "title": "Desempeño por repartidor"
+      },
+      "correlation": {
+        "title": "Prioridad vs tiempo de entrega"
+      },
+      "todayRoute": {
+        "title": "Tu ruta de hoy",
+        "viewAll": "Ver rutas",
+        "route": "Ruta #{{id}}",
+        "progress": "{{done}}/{{total}} entregas",
+        "empty": "No tienes ruta asignada hoy.",
+        "error": "No se pudo cargar tu ruta."
+      },
+      "reschedulings": {
+        "title": "Reprogramaciones",
+        "open": "abiertas",
+        "viewAll": "Ver reprogramaciones",
+        "error": "No se pudieron cargar las reprogramaciones."
+      },
+      "centers": {
+        "title": "Entregas por centro",
+        "successRate": "{{rate}}% éxito",
+        "successful": "Exitosas",
+        "failed": "Fallidas",
+        "pending": "Pendientes",
+        "empty": "Todavía no hay entregas registradas.",
+        "error": "No se pudieron cargar las entregas por centro."
+      },
+      "activity": {
+        "title": "Actividad reciente",
+        "route": "Ruta #{{id}}",
+        "rescheduling": "Reprogramación #{{id}}",
+        "empty": "Todavía no hay actividad registrada.",
+        "error": "No se pudo cargar la actividad."
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "loading": "Cargando…",
+        "empty": "Sin notificaciones pendientes."
+      },
+      "search": {
+        "title": "Buscar",
+        "placeholder": "Busca secciones o escribe un número de pedido o ruta…",
+        "empty": "Sin resultados.",
+        "close": "Cerrar buscador",
+        "go": "Abrir",
+        "order": "Pedido #{{id}}",
+        "route": "Ruta #{{id}}"
+      },
+      "session": {
+        "title": "Sesión actual",
+        "profile": "Ver perfil"
+      }
+    }
   },
   "profile": {
     "title": "Perfil",
@@ -265,15 +442,6 @@
     "avatarTooLarge": "La imagen es demasiado grande (máximo 2 MB).",
     "avatarUpdated": "Foto de perfil actualizada."
   },
-  "oauth": {
-    "continueWith": "Continuar con {{provider}}",
-    "google": "Google",
-    "facebook": "Facebook",
-    "apple": "Apple",
-    "unavailable": "Este método todavía no está configurado.",
-    "error": "No se pudo completar el inicio de sesión con {{provider}}.",
-    "cancelled": "Inicio de sesión cancelado."
-  },
   "notFound": {
     "title": "Esta página no existe",
     "subtitle": "La URL que buscas no coincide con ninguna ruta.",
@@ -285,11 +453,33 @@
     "subtitle": "Consulta, filtra y registra pedidos para la generación de rutas.",
     "new": "Nuevo pedido",
     "closeForm": "Cerrar formulario",
+    "close": "Cerrar",
     "createTitle": "Registrar pedido",
     "created": "Pedido registrado correctamente",
     "createError": "No se pudo registrar el pedido.",
     "duplicate": "Ya existe un pedido con datos equivalentes en el mismo centro. Revisa la información sin perder lo escrito.",
     "fields": {
+      "description": "Descripción",
+      "descriptionPlaceholder": "Ej. Caja de documentos",
+      "deliveryType": "Tipo de entrega",
+      "priority": "Prioridad",
+      "weight": "Peso (kg)",
+      "entryDate": "Fecha de entrada",
+      "deadline": "Fecha límite",
+      "center": "Centro de distribución",
+      "centerLoading": "Cargando centros…",
+      "centerUnavailable": "Centros no disponibles",
+      "centerSelect": "Selecciona un centro",
+      "centerForbidden": "No tienes permiso para consultar los centros.",
+      "stop": "Parada",
+      "existingStop": "Parada existente",
+      "newAddress": "Nueva dirección",
+      "address": "Dirección",
+      "zone": "Zona",
+      "zoneLoading": "Cargando zonas…",
+      "zoneUnavailable": "Zonas no disponibles",
+      "zoneSelect": "Selecciona una zona",
+      "zonesForbidden": "No tienes permiso para consultar las zonas.",
       "priorityKeep": "Mantener prioridad actual",
       "deliveryTypeKeep": "Mantener tipo actual",
       "stopSelect": "Seleccionar parada existente",
@@ -482,6 +672,9 @@
         "actions": "Acciones"
       },
       "noRole": "Sin rol",
+      "verified": "Verificado",
+      "pendingVerification": "Sin verificar",
+      "smsEnabled": "Código 2FA activo",
       "save": "Guardar",
       "removeRole": "Quitar rol",
       "newRoleFor": "Nuevo rol para {{name}}",
@@ -501,6 +694,7 @@
     "reviewCreated": "Revisión registrada correctamente",
     "reviewError": "No se pudo registrar la revisión.",
     "reviewObservationRequired": "Escribe una observación antes de rechazar la ruta.",
+    "reviewCriterionRequired": "Selecciona un criterio para reconfigurar la ruta antes de rechazarla.",
     "states": {
       "PendingApproval": "Pendiente de aprobación",
       "Approved": "Aprobada",
@@ -559,7 +753,7 @@
     "reviewTitle": "Revisión de la ruta",
     "observation": "Observación",
     "observationPlaceholder": "Observaciones para la revisión o el rechazo",
-    "reconfigCriterion": "Criterio para re-confección (opcional al rechazar)",
+    "reconfigCriterion": "Criterio para re-confección (obligatorio al rechazar)",
     "none": "Ninguno",
     "approve": "Aprobar",
     "reject": "Rechazar",
@@ -670,6 +864,7 @@
     "title": "Reportes",
     "subtitle": "Consulta resultados operativos, ordénalos y expórtalos para su revisión.",
     "export": "Exportar PDF",
+    "exportError": "No se pudo exportar el PDF.",
     "exporting": "Exportando…",
     "deliveryTitle": "Entregas por centro",
     "deliverySubtitle": "Resumen real de entregas registradas en rutas aprobadas.",

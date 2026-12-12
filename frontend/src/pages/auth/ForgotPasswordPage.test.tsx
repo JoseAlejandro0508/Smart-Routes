@@ -47,38 +47,91 @@ describe('ForgotPasswordPage', () => {
     const user = userEvent.setup()
     renderPage()
 
-    await user.click(screen.getByRole('button', { name: 'Enviar enlace' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }))
 
     expect(screen.getByText('Escribe un correo válido')).toBeInTheDocument()
   })
 
-  it('solicita el enlace y muestra pantalla de confirmacion', async () => {
+  it('solicita el código y muestra pantalla de confirmacion', async () => {
     const user = userEvent.setup()
-    forgot.mockResolvedValue(undefined)
+    forgot.mockResolvedValue({ sent: true })
 
     renderPage()
 
     await user.type(screen.getByLabelText('Correo electrónico'), 'ana@demo.dev')
-    await user.click(screen.getByRole('button', { name: 'Enviar enlace' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }))
 
     expect(forgot).toHaveBeenCalledWith('ana@demo.dev')
     await waitFor(() =>
-      expect(screen.getByText('Revisa tu correo')).toBeInTheDocument(),
+      expect(screen.getByText('Revisa tu correo o tu teléfono')).toBeInTheDocument(),
     )
-    expect(screen.getByText(/ana@demo\.dev/)).toBeInTheDocument()
+    expect(screen.getAllByText(/ana@demo\.dev/).length).toBeGreaterThan(0)
+  })
+
+  it('muestra el código local y los dos caminos de recuperación', async () => {
+    const user = userEvent.setup()
+    forgot.mockResolvedValue({
+      sent: true,
+      email: 'ana@demo.dev',
+      token: 'reset-token',
+      verificationChannel: 'email',
+      maskedEmail: 'an***@demo.dev',
+      devCode: '123456',
+    })
+
+    renderPage()
+
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@demo.dev')
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }))
+
+    await waitFor(() => expect(screen.getByTestId('dev-code')).toHaveTextContent('123456'))
+    expect(screen.getByText('Enviamos el código a an***@demo.dev.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Escribir código/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Usar el enlace/i })).toHaveAttribute(
+      'href',
+      '/reset-password?token=reset-token',
+    )
+  })
+
+  it('reenvía el código desde la pantalla de confirmación', async () => {
+    const user = userEvent.setup()
+    forgot
+      .mockResolvedValueOnce({
+        sent: true,
+        email: 'ana@demo.dev',
+        phoneNumber: '+52••••5678',
+        devCode: '111111',
+      })
+      .mockResolvedValueOnce({
+        sent: true,
+        email: 'ana@demo.dev',
+        phoneNumber: '+52••••5678',
+        devCode: '222222',
+      })
+
+    renderPage()
+
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@demo.dev')
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }))
+    await waitFor(() => expect(screen.getByTestId('dev-code')).toHaveTextContent('111111'))
+
+    await user.click(screen.getByRole('button', { name: 'Reenviar código' }))
+
+    expect(forgot).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(screen.getByTestId('dev-code')).toHaveTextContent('222222'))
   })
 
   it('responde siempre 200 generico sin revelar si el correo existe', async () => {
     const user = userEvent.setup()
-    forgot.mockResolvedValue(undefined)
+    forgot.mockResolvedValue({ sent: true })
 
     renderPage()
 
     await user.type(screen.getByLabelText('Correo electrónico'), 'inexistente@demo.dev')
-    await user.click(screen.getByRole('button', { name: 'Enviar enlace' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }))
 
     await waitFor(() =>
-      expect(screen.getByText('Revisa tu correo')).toBeInTheDocument(),
+      expect(screen.getByText('Revisa tu correo o tu teléfono')).toBeInTheDocument(),
     )
   })
 })

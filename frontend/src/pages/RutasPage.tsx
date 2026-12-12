@@ -153,6 +153,10 @@ function RoutePlanningPage() {
       setReviewError(t('routes.reviewObservationRequired'))
       return
     }
+    if (decision === 'Rejected' && !reconfigCriterionId) {
+      setReviewError(t('routes.reviewCriterionRequired'))
+      return
+    }
     addReview.mutate({
       routeId: selectedRoute.id,
       decision,
@@ -284,7 +288,7 @@ function RoutePlanningPage() {
           <aside className="rounded-2xl border border-neutral-200 bg-white p-5">
             {selectedRoute ? (
               <>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-400">{t('routes.detail')}</p><h2 className="mt-1 text-xl font-bold text-neutral-900">{t('routes.routePrefix', { id: selectedRoute.id })}</h2></div>{selectedRoute.status ? <StatusBadge state={selectedRoute.status} /> : <span>—</span>}</div>
+                <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{t('routes.detail')}</p><h2 className="mt-1 text-xl font-bold text-neutral-900">{t('routes.routePrefix', { id: selectedRoute.id })}</h2></div>{selectedRoute.status ? <StatusBadge state={selectedRoute.status} /> : <span>—</span>}</div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-neutral-50 p-3"><CalendarDays className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">{t('routes.scheduled')}</p><p className="mt-1 text-sm font-medium">{formatDate(selectedRoute.scheduledDate)}</p></div>
                   <div className="rounded-xl bg-neutral-50 p-3"><User className="h-4 w-4 text-neutral-500" /><p className="mt-2 text-xs text-neutral-500">{t('routes.deliveryPerson')}</p><p className="mt-1 text-sm font-medium break-all">{selectedRoute.deliveryPersonId || t('routes.unassigned')}</p></div>
@@ -340,7 +344,7 @@ function RoutePlanningPage() {
                     </label>
                     {reviewError && <p id="route-review-error" role="alert" className="mt-2 text-sm text-rose-600">{reviewError}</p>}
                     <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={addReview.isPending} onClick={() => submitReview('Approved')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" /> {t('routes.approve')}</button>
+                      <button type="button" disabled={addReview.isPending} onClick={() => submitReview('Approved')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" /> {t('routes.approve')}</button>
                       <button type="button" disabled={addReview.isPending} onClick={() => submitReview('Rejected')} className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">{t('routes.reject')}</button>
                     </div>
                   </div>

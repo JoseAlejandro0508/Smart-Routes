@@ -7,6 +7,8 @@ using Smart_Routes.Application.Common.Interfaces;
 using Smart_Routes.Infrastructure.Data;
 using Smart_Routes.Infrastructure.Identity;
 using Smart_Routes.Web.Auth;
+using Smart_Routes.Web.Email;
+using Smart_Routes.Web.Sms;
 using Smart_Routes.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -49,10 +51,34 @@ public static class DependencyInjection
 
         // JWT: el frontend guarda access/refresh tokens y los envía como Bearer.
         builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
-        builder.Services.Configure<OAuthOptions>(builder.Configuration.GetSection(OAuthOptions.SectionName));
         builder.Services.AddScoped<RefreshTokenStore>();
         builder.Services.AddSingleton<PasswordResetTokenStore>();
-        builder.Services.AddSingleton<OAuthStateStore>();
+        builder.Services.AddScoped<VerificationCodeService>();
+
+        // SMS: Log en local (sin coste) o Twilio cuando haya credenciales.
+        builder.Services.Configure<SmsOptions>(builder.Configuration.GetSection(SmsOptions.SectionName));
+        var smsOptions = builder.Configuration.GetSection(SmsOptions.SectionName).Get<SmsOptions>() ?? new SmsOptions();
+        if (smsOptions.UsesRealProvider)
+        {
+            builder.Services.AddSingleton<ISmsDelivery, TwilioSmsSender>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<ISmsDelivery, LogSmsSender>();
+        }
+
+        // Correo: Log en local (sin coste) o SMTP (Gmail) cuando haya credenciales.
+        builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+        var emailOptions = builder.Configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
+        if (emailOptions.UsesRealProvider)
+        {
+            builder.Services.AddSingleton<IEmailDelivery, SmtpEmailSender>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<IEmailDelivery, LogEmailSender>();
+        }
+
         builder.Services.AddHttpClient();
         builder.Services.AddScoped<TokenService>();
 

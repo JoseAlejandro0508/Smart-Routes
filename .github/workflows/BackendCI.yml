@@ -9,6 +9,10 @@ on:
   pull_request:
     branches: [ "main","develop" ]
 
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
@@ -25,4 +29,8 @@ jobs:
     - name: Build
       run: dotnet build --no-restore
     - name: Test
-      run: dotnet test --no-build --verbosity normal
+      # Web.AcceptanceTests drives the whole Aspire stack with Playwright: it
+      # needs Node, a SQL Server container and browser binaries. The E2E
+      # workflow already covers those browser flows, so here we run the unit,
+      # integration and functional suites only.
+      run: dotnet test --no-build --verbosity normal --filter "FullyQualifiedName!~Web.AcceptanceTests"

@@ -4,10 +4,6 @@ namespace Smart_Routes.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
-    DbSet<TodoList> TodoLists { get; }
-
-    DbSet<TodoItem> TodoItems { get; }
-
     DbSet<Administrator> Administrators { get; }
 
     DbSet<LogisticsCoordinator> LogisticsCoordinators { get; }

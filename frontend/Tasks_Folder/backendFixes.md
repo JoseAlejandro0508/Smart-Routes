@@ -33,3 +33,12 @@
 2.3 docs/endpoints.md: ORD-04 pasa de "No existe" a Implementado en la vista rápida, §6.1 y §15; nueva §6.5 con contrato y reglas; totales 59 endpoints de producto y 0 capacidades ausentes; §15.3 corregida (decía que el frontend tenía un botón "Clasificar" deshabilitado, falso: esa cadena no existe en frontend/src y el issue #35 [FE] 2.4 sigue abierto); R-01 marcado resuelto y decisión pendiente 5 tachada.
 2.3 El frontend NO se tocó: no se agregó el método a orders.api.ts ni se cambió capabilities.ts.
 2.3 Hallazgo para el PR: el issue #8 "Clasificación y Ciclo de Vida del Pedido (RF-06)" está CERRADO pero su checklist no se implementó. Quedó código muerto que no está en el DbContext: src/Domain/Entities/NewStop.cs, src/Domain/Entities/RouteStatus.cs y src/Domain/Entities/RouteOrdersStatus.cs (RouteOrderStatus). Además el issue cita RF-06, pero en el informe la clasificación es RF-07 (RF-06 es la ingesta de pedidos). Decidir con el equipo si se borra el código muerto y se corrige el issue.
+
+---
+
+## Cierre (2026-12-12)
+
+- Eliminadas las entidades muertas `NewStop.cs`, `RouteStatus.cs` y `RouteOrdersStatus.cs` (no estaban en el `DbContext`); `dotnet build` OK.
+- `ReportesPage` ya no recorta a 10 filas: los bloques de flota y correlación del reporte `priority-correlation` se muestran completos.
+- Clasificación de pedidos: el endpoint existe y `orders.api.ts` lo expone; la UI sigue sin mostrar la acción (decisión de producto registrada en `docs/Changes_BackLog.md`).
+- `run-e2e.sh` fija `TZ=UTC` y los proveedores de correo/SMS en modo Log para que la suite no dependa de la zona horaria del runner.
