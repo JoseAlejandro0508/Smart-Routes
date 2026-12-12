@@ -51,6 +51,27 @@ if [ "${E2E_SKIP_DOCKER:-0}" != "1" ]; then
 fi
 
 echo "==> Starting API on http://localhost:$API_PORT (database $DB_NAME)"
+
+# Refuse to reuse a port that is already taken: Vite would silently move to another
+# port while Playwright kept talking to the foreign server (wrong database, wrong
+# environment). Fail fast instead.
+port_in_use() {
+  local port="$1"
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$port$"
+  elif command -v lsof >/dev/null 2>&1; then
+    lsof -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1
+  else
+    curl -sf -o /dev/null --max-time 1 "http://localhost:$port" 2>/dev/null
+  fi
+}
+
+for port in "$API_PORT" "$WEB_PORT"; do
+  if port_in_use "$port"; then
+    echo "==> Port $port is already in use. Free it or set E2E_API_PORT/E2E_WEB_PORT." >&2
+    exit 1
+  fi
+done
 (
   cd "$ROOT_DIR"
   # OpenApiGenerateDocumentsOnBuild=false: the OpenAPI generator runs the app
@@ -60,6 +81,8 @@ echo "==> Starting API on http://localhost:$API_PORT (database $DB_NAME)"
     "ConnectionStrings__smart-routes-db=$CONNECTION_STRING" \
     OpenApiGenerateDocumentsOnBuild=false \
     Email__Provider=Log Sms__Provider=Log \
+    "Cors__AllowedOrigins__0=http://localhost:$WEB_PORT" \
+    "Cors__AllowedOrigins__1=http://127.0.0.1:$WEB_PORT" \
     dotnet run --project src/Web --no-launch-profile --urls "http://localhost:$API_PORT"
 ) &
 API_PID=$!
@@ -67,7 +90,7 @@ API_PID=$!
 echo "==> Starting Vite on http://localhost:$WEB_PORT"
 (
   cd "$FRONTEND_DIR"
-  PORT="$WEB_PORT" VITE_API_URL="http://localhost:$API_PORT/api" npm run dev
+  PORT="$WEB_PORT" VITE_API_URL="http://localhost:$API_PORT/api" npm run dev -- --strictPort
 ) &
 VITE_PID=$!
 
@@ -86,4 +109,6 @@ done
 
 echo "==> Running Playwright"
 cd "$FRONTEND_DIR"
+# Always target the Vite started above, even if someone overrode the port.
+export E2E_BASE_URL="http://localhost:$WEB_PORT"
 npx playwright test "$@"
