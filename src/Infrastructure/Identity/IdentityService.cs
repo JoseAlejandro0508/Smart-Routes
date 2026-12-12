@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespaceInfrastructure.Identity;
+namespace Infrastructure.Identity;
 
 public class IdentityService : IIdentityService
 {

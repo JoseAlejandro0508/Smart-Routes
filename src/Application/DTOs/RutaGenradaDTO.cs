@@ -15,6 +15,6 @@ public class RutaGeneradaDto
 
     public DateTime FechaCreacion { get; set; }
 
-    public List<ParametroCriterio> Parametros { get; set; } = new();
+    public List<Parametro> Parametros { get; set; } = new();
 
 }

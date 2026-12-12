@@ -1,7 +1,7 @@
 using Application.Common.Interfaces;
 using Domain.ValueObjects;
 
-namespaceApplication.TodoLists.Commands.UpdateTodoList;
+namespace Application.TodoLists.Commands.UpdateTodoList;
 
 public record UpdateTodoListCommand : IRequest
 {

@@ -6,7 +6,7 @@ public class TodoItem : BaseAuditableEntity
 
     public required string? Title { get; set; }
 
-    public required string? Note { get; set; }
+    public string? Note { get; set; }
 
     public PriorityLevel Priority { get; set; }
 

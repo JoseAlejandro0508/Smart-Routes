@@ -1,6 +1,6 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 
-namespaceApplication.TodoLists.Queries.GetTodos;
+namespace Application.TodoLists.Queries.GetTodos;
 
 public class TodoListDto
 {

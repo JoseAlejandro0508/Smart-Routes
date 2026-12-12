@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 
-namespaceApplication.TodoItems.Commands.DeleteTodoItem;
+namespace Application.TodoItems.Commands.DeleteTodoItem;
 
 public record DeleteTodoItemCommand(int Id) : IRequest;
 

@@ -1,7 +1,7 @@
-﻿using Domain.Events;
+using Domain.Events;
 using Microsoft.Extensions.Logging;
 
-namespaceApplication.TodoItems.EventHandlers;
+namespace Application.TodoItems.EventHandlers;
 
 public class LogTodoItemCompleted : INotificationHandler<TodoItemCompletedEvent>
 {

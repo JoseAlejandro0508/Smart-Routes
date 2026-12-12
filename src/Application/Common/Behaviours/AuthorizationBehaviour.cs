@@ -1,9 +1,9 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Application.Common.Security;
 
-namespaceApplication.Common.Behaviours;
+namespace Application.Common.Behaviours;
 
 public class AuthorizationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> 
     where TRequest : notnull

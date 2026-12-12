@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespaceWeb.Infrastructure;
+namespace Web.Infrastructure;
 
 public static class WebApplicationExtensions
 {

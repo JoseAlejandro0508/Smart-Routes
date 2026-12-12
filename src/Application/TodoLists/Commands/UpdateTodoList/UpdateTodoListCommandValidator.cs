@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 
-namespaceApplication.TodoLists.Commands.UpdateTodoList;
+namespace Application.TodoLists.Commands.UpdateTodoList;
 
 public class UpdateTodoListCommandValidator : AbstractValidator<UpdateTodoListCommand>
 {

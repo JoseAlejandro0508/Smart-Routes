@@ -1,6 +1,6 @@
-﻿using Application.Common.Models;
+using Application.Common.Models;
 
-namespaceApplication.TodoLists.Queries.GetTodos;
+namespace Application.TodoLists.Queries.GetTodos;
 
 public class TodosVm
 {

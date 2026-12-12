@@ -1,6 +1,9 @@
 using Azure.Identity;
 using Application.Common.Interfaces;
+using Application.Interfaces;
 using Infrastructure.Data;
+using SmartRoute.Application.Services;
+using SmartRoute.Infrastructure.Graph;
 using Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,6 +34,11 @@ public static class DependencyInjection
         });
 
         builder.Services.AddCors();
+
+        // Grafo de zonas: almacenamiento propio (JSON), independiente del esquema relacional.
+        var rutaGrafo = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+        builder.Services.AddSingleton<IGraphZonesRepository>(_ => new JsonGraphZonesRepository(rutaGrafo));
+        builder.Services.AddScoped<GrafoService>();
     }
 
     public static void AddKeyVaultIfConfigured(this IHostApplicationBuilder builder)

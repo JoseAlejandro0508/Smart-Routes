@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 
-namespaceApplication.TodoItems.Commands.UpdateTodoItem;
+namespace Application.TodoItems.Commands.UpdateTodoItem;
 
 public record UpdateTodoItemCommand : IRequest
 {

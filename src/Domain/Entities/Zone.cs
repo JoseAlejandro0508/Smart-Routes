@@ -1,23 +1,7 @@
-using Domain.Enums;
 namespace Domain.Entities;
 
-/// <summary>
-/// Zona de Smart_Routes. Puede modelarse embebida dentro del centro o como
-/// documento referenciado si se comparte entre centros.
-/// </summary>
-
-public class Zona
+/// <summary>Zona atendida por uno o más centros. Las vías entre zonas viven en el grafo externo.</summary>
+public class Zona : BaseEntity
 {
-
-public required string Id { get; set; }
-
-public required string Nombre { get; set; }
-
-public required string CodigoPostal { get; set; }
-
-public required string CentroDistribucionId { get; set; }   // Referencia al centro dueño
-
-public double Latitud { get; set; }
-
-public double Longitud { get; set; }
+    public string Nombre { get; set; } = string.Empty;
 }

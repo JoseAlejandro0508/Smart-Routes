@@ -1,7 +1,7 @@
 using Application.WeatherForecasts.Queries.GetWeatherForecasts;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespaceWeb.Endpoints;
+namespace Web.Endpoints;
 
 public class WeatherForecasts : IEndpointGroup
 {

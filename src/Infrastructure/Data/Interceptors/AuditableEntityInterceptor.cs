@@ -1,10 +1,10 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespaceInfrastructure.Data.Interceptors;
+namespace Infrastructure.Data.Interceptors;
 
 public class AuditableEntityInterceptor : SaveChangesInterceptor
 {

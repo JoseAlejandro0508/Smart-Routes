@@ -1,4 +1,4 @@
-﻿namespaceApplication.WeatherForecasts.Queries.GetWeatherForecasts;
+namespace Application.WeatherForecasts.Queries.GetWeatherForecasts;
 
 public record GetWeatherForecastsQuery : IRequest<IEnumerable<WeatherForecast>>;
 

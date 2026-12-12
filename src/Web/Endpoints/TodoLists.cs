@@ -4,7 +4,7 @@ using Application.TodoLists.Commands.UpdateTodoList;
 using Application.TodoLists.Queries.GetTodos;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespaceWeb.Endpoints;
+namespace Web.Endpoints;
 
 public class TodoLists : IEndpointGroup
 {

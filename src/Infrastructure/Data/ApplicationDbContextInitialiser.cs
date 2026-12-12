@@ -1,4 +1,4 @@
-﻿using Domain.Constants;
+using Domain.Constants;
 using Domain.Entities;
 using Domain.ValueObjects;
 using Infrastructure.Identity;
@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespaceInfrastructure.Data;
+namespace Infrastructure.Data;
 
 public static class InitialiserExtensions
 {
@@ -41,8 +41,7 @@ public class ApplicationDbContextInitialiser
     {
         try
         {
-            // See https://jasontaylor.dev/ef-core-database-initialisation-strategies
-            await _context.Database.EnsureDeletedAsync();
+            // No borrar la base de datos existente: EnsureCreated solo crea el esquema si falta.
             await _context.Database.EnsureCreatedAsync();
         }
         catch (Exception ex)

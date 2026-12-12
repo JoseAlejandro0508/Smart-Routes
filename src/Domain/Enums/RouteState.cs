@@ -1,22 +1,12 @@
 namespace Domain.Enums;
 
+/// <summary>Estado derivado de la última revisión (RF-12). No se almacena.</summary>
 public enum EstadoRuta
 {
-
-   Generada = 1,
-
-   EnValidacion = 2,
-
-   Aprobada = 3,
-
-   Rechazada = 4,
-
-   EnEjecucion = 5,
-
-   Finalizada = 6,
-
-   Cancelada = 7
-
+    PendienteAprobacion = 1,
+    Aprobada = 2,
+    Rechazada = 3,
+    EnModificacion = 4
 }
 
 public enum EstadoReprogramacion

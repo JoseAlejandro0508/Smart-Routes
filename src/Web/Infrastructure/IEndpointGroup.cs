@@ -1,4 +1,4 @@
-namespaceWeb.Infrastructure;
+namespace Web.Infrastructure;
 
 /// <summary>
 /// Defines a group of related Minimal API endpoints.

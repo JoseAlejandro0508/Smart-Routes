@@ -1,6 +1,6 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 
-namespaceApplication.Common.Models;
+namespace Application.Common.Models;
 
 public class LookupDto
 {

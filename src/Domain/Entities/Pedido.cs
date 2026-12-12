@@ -1,35 +1,28 @@
-
 namespace Domain.Entities;
 
 /// <summary>
-/// Pedido ingresado por un coordinador. Clasificado por zona, tipo de
-/// entrega y prioridad. Puede formar parte de una ruta.
+/// Pedido radicado en un centro (RF-05, RF-06). La pertenencia a rutas es N:M
+/// (RUTA_PEDIDO), porque un pedido puede aparecer en varias rutas (RI-02, RI-06).
 /// </summary>
-
-public class Pedido
+public class Pedido : BaseEntity
 {
-
-    public required string Id { get; set; }
-
-    public required string CentroDistribucionId { get; set; }
-
-    public required string ZonaId { get; set; }                  // Referencia a zona
-
-    public required string CoordinadorCreadorId { get; set; }    // Quién lo ingresó
-
+    public string Descripcion { get; set; } = string.Empty;
     public TipoEntrega TipoEntrega { get; set; }
 
+    /// <summary>Low = Baja, Medium = Media, High = Urgente.</summary>
     public PriorityLevel Prioridad { get; set; }
 
-    public required string Descripcion { get; set; }
+    public decimal PesoKg { get; set; }
+    public DateOnly FechaIngreso { get; set; }
+    public DateTime FechaHoraLimite { get; set; }
+    public EstadoPedido EstadoPedido { get; set; } = EstadoPedido.Pendiente;
 
-    public required string DireccionEntrega { get; set; }
+    public int CoordinadorIngresoId { get; set; }
+    public CoordinadorLogistico CoordinadorIngreso { get; set; } = null!;
 
-    public double PesoKg { get; set; }
+    public int CentroPedidoId { get; set; }
+    public CentroDistribucion CentroPedido { get; set; } = null!;
 
-    public DateTime FechaCreacion { get; set; }
-
-    public bool Duplicado { get; set; }                 // Control del admin
-
-    public required string? RutaId { get; set; }                 // Ruta a la que pertenece (null si libre)
+    public int ParadaId { get; set; }
+    public Parada Parada { get; set; } = null!;
 }

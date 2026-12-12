@@ -1,9 +1,9 @@
-﻿using Domain.Common;
+using Domain.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespaceInfrastructure.Data.Interceptors;
+namespace Infrastructure.Data.Interceptors;
 
 public class DispatchDomainEventsInterceptor : SaveChangesInterceptor
 {

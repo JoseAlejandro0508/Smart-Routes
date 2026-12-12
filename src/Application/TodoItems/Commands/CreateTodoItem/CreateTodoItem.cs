@@ -1,7 +1,7 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Domain.Entities;
 
-namespaceApplication.TodoItems.Commands.CreateTodoItem;
+namespace Application.TodoItems.Commands.CreateTodoItem;
 
 public record CreateTodoItemCommand : IRequest<int>
 {

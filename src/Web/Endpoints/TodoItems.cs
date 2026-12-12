@@ -4,7 +4,7 @@ using Application.TodoItems.Commands.UpdateTodoItem;
 using Application.TodoItems.Commands.UpdateTodoItemDetail;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespaceWeb.Endpoints;
+namespace Web.Endpoints;
 
 public class TodoItems : IEndpointGroup
 {

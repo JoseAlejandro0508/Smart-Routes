@@ -1,8 +1,8 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 
-namespaceApplication.Common.Behaviours;
+namespace Application.Common.Behaviours;
 
 public class LoggingBehaviour<TRequest> : IRequestPreProcessor<TRequest>
     where TRequest : notnull

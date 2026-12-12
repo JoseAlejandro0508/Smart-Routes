@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 
-namespaceInfrastructure.Identity;
+namespace Infrastructure.Identity;
 
 public class ApplicationUser : IdentityUser
 {

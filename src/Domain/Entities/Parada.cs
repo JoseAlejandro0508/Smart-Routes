@@ -1,28 +1,10 @@
-using Domain.Enums;
 namespace Domain.Entities;
 
-/// <summary>
-/// Parada dentro de una ruta. Contiene el pedido asociado y su estado
-/// de ejecución. Se modela embebida dentro de la ruta.
-/// </summary>
-/// 
-
-public class Parada
-
+/// <summary>Punto físico de entrega (RF-05). Su zona se deriva de LOCALIZADA_EN.</summary>
+public class Parada : BaseEntity
 {
+    public string Direccion { get; set; } = string.Empty;
 
-    public required string Id { get; set; }
-
-    public required string PedidoId { get; set; } // Referencia al pedido
-
-    public int Orden { get; set; } // Orden dentro de la ruta
-
-    public EstadoParada Estado { get; set; }
-
-    public DateTime? FechaHoraEstimada { get; set; }
-
-    public DateTime? FechaHoraReal { get; set; }
-
-    public required string? Observaciones { get; set; }
-
+    public int ZonaId { get; set; }
+    public Zona Zona { get; set; } = null!;
 }

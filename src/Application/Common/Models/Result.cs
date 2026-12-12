@@ -1,4 +1,4 @@
-﻿namespaceApplication.Common.Models;
+namespace Application.Common.Models;
 
 public class Result
 {
@@ -10,7 +10,7 @@ public class Result
 
     public bool Succeeded { get; init; }
 
-    public required string[] Errors { get; init; }
+    public string[] Errors { get; init; } = [];
 
     public static Result Success()
     {

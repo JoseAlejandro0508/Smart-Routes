@@ -1,43 +1,31 @@
-using Domain.Enums;
-
 namespace Domain.Entities;
 
-///<summary>
-/// Ruta de Smart_Routes generada automáticamente. Almacena los parámetros
-/// (criterios de equilibrio) utilizados en su generación y las paradas
-/// que la componen (embebidas).
+/// <summary>
+/// Ruta generada automáticamente (RF-07). El estado NO se almacena: se deriva
+/// de la última revisión y de la existencia de parámetros indicados (RF-12).
 /// </summary>
-
-public class Ruta
+public class Ruta : BaseEntity
 {
-
-    public required string Id { get; set; }
-
-    public required string CentroDistribucionId { get; set; }
-
-    public required string CoordinadorCreadorId { get; set; }    // Quién la generó
-
-    public required string? SupervisorValidadorId { get; set; }  // Quién la aprobó
-
-    public EstadoRuta Estado { get; set; }
-
     public DateTime FechaCreacion { get; set; }
+    public DateTime FechaProgramada { get; set; }
+    public decimal CapacidadVehiculoKg { get; set; }
 
-    public DateTime? FechaValidacion { get; set; }
+    public int CoordinadorGeneradorId { get; set; }
+    public CoordinadorLogistico CoordinadorGenerador { get; set; } = null!;
 
-    public string? ObservacionesValidacion { get; set; }
+    public int CentroRutaId { get; set; }
+    public CentroDistribucion CentroRuta { get; set; } = null!;
 
-    // Parámetros/criterios de equilibrio utilizados (embebidos junto a la ruta)
+    /// <summary>Se completa al asignar la ruta aprobada.</summary>
+    public int? RepartidorId { get; set; }
+    public Repartidor? Repartidor { get; set; }
 
-    public List<ParametroCriterio> ParametrosUtilizados { get; set; } = new();
+    /// <summary>Ruta reconfeccionada desde una revisión rechazada; único cuando no es nulo.</summary>
+    public int? RevisionOrigenId { get; set; }
+    public Revision? RevisionOrigen { get; set; }
 
-    // Paradas que componen la ruta (embebidas)
-
-    public List<Parada> Paradas { get; set; } = new();
-
-    // Repartidor asignado (referencia; control de doble asignación en servicio)
-
-    public required string? RepartidorAsignadoId { get; set; }
-
-    public DateTime? FechaAsignacion { get; set; }
+    public ICollection<Revision> Revisiones { get; set; } = new List<Revision>();
+    public ICollection<RutaParametro> ParametrosAplicados { get; set; } = new List<RutaParametro>();
+    public ICollection<RutaPedido> Pedidos { get; set; } = new List<RutaPedido>();
+    public ICollection<RutaParada> Paradas { get; set; } = new List<RutaParada>();
 }

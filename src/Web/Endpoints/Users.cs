@@ -1,9 +1,9 @@
-﻿using Infrastructure.Identity;
+using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespaceWeb.Endpoints;
+namespace Web.Endpoints;
 
 public class Users : IEndpointGroup
 {

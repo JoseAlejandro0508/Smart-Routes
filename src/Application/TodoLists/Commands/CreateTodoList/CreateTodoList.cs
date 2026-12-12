@@ -1,8 +1,8 @@
-﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces;
 using Domain.Entities;
 using Domain.ValueObjects;
 
-namespaceApplication.TodoLists.Commands.CreateTodoList;
+namespace Application.TodoLists.Commands.CreateTodoList;
 
 public record CreateTodoListCommand : IRequest<int>
 {
