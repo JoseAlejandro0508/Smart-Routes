@@ -25,7 +25,8 @@ test('registro con validación en vivo y login posterior', async ({ page }) => {
   await page.getByRole('button', { name: 'Crear cuenta' }).click()
 
   // El registro no inicia sesión: pide confirmar el teléfono con un código SMS.
-  await expect(page).toHaveURL(/\/verify-account$/)
+  // La URL lleva ?email= para que recargar no cierre el flujo, así que se compara la ruta.
+  await expect(page).toHaveURL((url) => url.pathname === '/verify-account')
   const hint = await page.getByTestId('dev-code').textContent()
   const code = hint?.match(/(\d{6})/)?.[1]
   expect(code, 'the development hint must expose the code').toBeTruthy()

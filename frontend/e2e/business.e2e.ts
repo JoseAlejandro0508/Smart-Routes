@@ -3,7 +3,10 @@ import { DEMO_USERS, login } from './support/auth'
 
 // Business flows against the real backend, in order because later flows reuse the
 // data created by earlier ones (a route to review, assigned stops to deliver).
-test.describe.configure({ mode: 'serial' })
+// No retries: a retry would rerun the group against the database left by the failed
+// attempt (the generated route has already consumed the pending orders), so it would
+// fail for reasons unrelated to the original one. Rerun the CI job for a fresh database.
+test.describe.configure({ mode: 'serial', retries: 0 })
 
 const pad = (value: number) => String(value).padStart(2, '0')
 const ymd = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
@@ -68,28 +71,26 @@ test('supervisor aprueba una ruta pendiente', async ({ page }) => {
   await page.goto('/rutas')
 
   await page.getByLabel('Estado').first().selectOption('PendingApproval')
-
-  const rows = page.locator('tbody tr')
-  await expect(rows.first()).toBeVisible()
+  await expect(page.locator('tbody tr').first()).toBeVisible()
 
   // A delivery person cannot have two approved routes on the same date, so try the
-  // pending routes until one is approvable.
-  const count = await rows.count()
+  // pending routes until one is approvable. The outcome is read from the API response:
+  // the conflict alert of one attempt stays on screen while the next one runs.
   let approved = false
 
-  for (let index = 0; index < count && !approved; index++) {
+  for (let index = 0; !approved; index++) {
+    // The list refreshes after each review, so the rows are queried again every time.
+    const rows = page.locator('tbody tr')
+    if (index >= (await rows.count())) break
+
     await rows.nth(index).click()
     await expect(page.getByRole('heading', { name: 'Revisión de la ruta' })).toBeVisible()
+
+    const review = page.waitForResponse(
+      (response) => response.url().includes('/routes/add-review') && response.request().method() === 'POST',
+    )
     await page.getByRole('button', { name: 'Aprobar' }).click()
-
-    const toast = page.getByText('Revisión registrada correctamente')
-    const conflict = page.locator('[role="alert"]').filter({ hasText: 'repartidor' })
-
-    const outcome = await Promise.race([
-      toast.waitFor({ state: 'visible', timeout: 15_000 }).then(() => 'approved').catch(() => 'timeout'),
-      conflict.waitFor({ state: 'visible', timeout: 15_000 }).then(() => 'conflict').catch(() => 'timeout'),
-    ])
-    approved = outcome === 'approved'
+    approved = (await review).ok()
   }
 
   expect(approved, 'no pending route could be approved').toBe(true)

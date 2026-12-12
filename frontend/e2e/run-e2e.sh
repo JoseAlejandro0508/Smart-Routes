@@ -6,6 +6,11 @@
 # Extra arguments are forwarded to `playwright test`.
 set -euo pipefail
 
+# The suite schedules routes "today", so run the whole stack in UTC like CI: with a
+# browser west of UTC (e.g. Havana) the local date can be a day behind the server's
+# UTC date and the route INSERT trips CK_Routes_ScheduledDate after 19:00 local.
+export TZ=UTC
+
 FRONTEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_DIR="$(cd "$FRONTEND_DIR/.." && pwd)"
 
@@ -54,6 +59,7 @@ echo "==> Starting API on http://localhost:$API_PORT (database $DB_NAME)"
   env ASPNETCORE_ENVIRONMENT=Development \
     "ConnectionStrings__smart-routes-db=$CONNECTION_STRING" \
     OpenApiGenerateDocumentsOnBuild=false \
+    Email__Provider=Log Sms__Provider=Log \
     dotnet run --project src/Web --no-launch-profile --urls "http://localhost:$API_PORT"
 ) &
 API_PID=$!
