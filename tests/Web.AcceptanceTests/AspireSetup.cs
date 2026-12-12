@@ -16,6 +16,10 @@ public class AspireSetup
         var cts = new CancellationTokenSource(DefaultTimeout);
         var cancellationToken = cts.Token;
 
+        // The frontend runs on a dynamic port under Aspire. A relative API URL makes it go through
+        // the Vite proxy, so the request comes from the same origin and CORS stays out of the way.
+        Environment.SetEnvironmentVariable("VITE_API_URL", "/api");
+
         Builder = await DistributedApplicationTestingBuilder
              .CreateAsync<Projects.AppHost>(
                 args: [],

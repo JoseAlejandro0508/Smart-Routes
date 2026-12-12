@@ -7,6 +7,7 @@ public class FunctionalTestSetup
 {
     internal static IServiceScopeFactory ScopeFactory { get; private set; } = null!;
     internal static DatabaseResetter? DbResetter { get; private set; }
+    internal static string ConnectionString { get; private set; } = null!;
 
     private static WebApiFactory? _factory;
     private static DistributedApplication? _app;
@@ -14,7 +15,9 @@ public class FunctionalTestSetup
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
-        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        // SQL Server needs around 80 seconds to accept connections on a cold start (it upgrades
+        // msdb on first boot), so the original 60-second budget aborted before it was healthy.
+        var cts = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         var cancellationToken = cts.Token;
 
         var builder = await DistributedApplicationTestingBuilder
@@ -39,6 +42,7 @@ public class FunctionalTestSetup
             Services.Database, cancellationToken);
 
         var connectionString = (await _app.GetConnectionStringAsync(Services.Database))!;
+        ConnectionString = connectionString;
 
         _factory = new WebApiFactory(connectionString);
         ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();

@@ -10,9 +10,14 @@ var databaseServer = builder
         container.WithLifetime(ContainerLifetime.Persistent))
     .AddDatabase(Services.Database);
 
+// Operational state (issue #19): delivery availability and stop status live here, not in SQL.
+var redis = builder.AddRedis(Services.Redis);
+
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
     .WithReference(databaseServer)
     .WaitFor(databaseServer)
+    .WithReference(redis)
+    .WaitFor(redis)
     .WithExternalHttpEndpoints()
     .WithAspNetCoreEnvironment()
     .WithUrlForEndpoint("http", url =>
@@ -23,11 +28,12 @@ var web = builder.AddProject<Projects.Web>(Services.WebApi)
 
 if (builder.ExecutionContext.IsRunMode)
 {
-    builder.AddJavaScriptApp(Services.WebFrontend, "./../Web/ClientApp")
-        .WithRunScript("start")
+    builder.AddJavaScriptApp(Services.WebFrontend, "../../frontend")
+        .WithRunScript("dev")
         .WithReference(web)
         .WaitFor(web)
-        .WithHttpEndpoint(env: "PORT")
+        // Puerto fijo: la app vive en localhost:5173 y el proxy de Vite apunta al API.
+        .WithHttpEndpoint(port: 5173, env: "PORT")
         .WithExternalHttpEndpoints();
 }
 

@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes list-enter {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter { animation: page-enter 160ms ease-out both; }
+.animate-modal-backdrop { animation: modal-backdrop-enter 120ms ease-out both; }
+.animate-modal-panel { animation: modal-panel-enter 160ms ease-out both; }
+.list-enter { animation: list-enter 140ms ease-out both; }
+
+/* --- Nuevas animaciones "al duro y sin guantes" --- */
+
+/* Entrada de cards: fade-up + scale */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card-enter { animation: card-enter 200ms ease-out both; }
+
+/* Bounce suave en hover de acciones rápidas */
+@keyframes bounce-small {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+.hover\:bounce-small:hover { animation: bounce-small 300ms ease-out both; }
+
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Ojos de la ilustración de auth ────────────────────────────────
+   Seguimiento del cursor: AuthIllustration escribe --pupil-dx / --pupil-dy
+   EN CADA .pupil (vector individual pupila→cursor, en coords del viewBox).
+   El estado "tapado" lo activa AuthLayout: cuando el foco cae en cualquier
+   input[type=password], el contenedor recibe data-eyes="cover".
+   Técnica de párpado deslizante (estándar en personajes SVG). */
+
+.auth-eyes .pupil {
+  transform: translate(var(--pupil-dx, 0px), var(--pupil-dy, 0px));
+  transition: transform 0.12s ease-out;
+}
+
+/* Contraseña enfocada → todos los ojos miran a otro lado:
+   a la IZQUIERDA en escritorio, hacia ARRIBA en móvil (< lg, el mismo
+   corte donde la ilustración pasa de franja a columna). La dirección
+   fija pisa las variables del seguimiento: dejan de seguirte. */
+[data-eyes="cover"] .pupil {
+  transform: translate(-4px, 0);
+  transition: transform 0.25s ease;
+}
+
+@media (max-width: 1023.98px) {
+  [data-eyes="cover"] .pupil {
+    transform: translate(0, -4px);
+  }
+}
+
+.auth-eyes .eyelid {
+  transform-box: fill-box;   /* los porcentajes se miden sobre el propio círculo */
+  transform-origin: center;
+  transform: translateY(-105%); /* reposo: escondido contra el cuerpo */
+  animation: parpadeo 5s infinite;
+  transition: transform 0.25s ease; /* apertura = el mismo gesto del pestañeo */
+}
+
+[data-eyes="cover"] .eyelid {
+  animation: none;           /* el parpadeo no pelea con el "tapado" */
+  transform: translateY(0);  /* baja recto hacia abajo y SE QUEDA cerrado */
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1); /* cierre lento y visible */
+}
+
+/* Pestañeo: baja recto (250ms), sube recto (250ms). Es VERTICAL
+   siempre — el párpado no gira hacia donde miran las pupilas. */
+@keyframes parpadeo {
+  0%, 90%, 100% { transform: translateY(-105%); }
+  95%           { transform: translateY(0); }
+}
+
+/* ─── Escena viva: viento, mecido y bocas ───────────────────────────
+   Patrón "hierba con viento": cada personaje rota ±1.4° desde sus pies
+   con duración y delay PROPIOS (inline en el SVG) → movimiento orgánico,
+   nadie se mece en fila. Las sombras quedan fuera del grupo. */
+
+.blob {
+  transform-box: fill-box;
+  transform-origin: bottom center; /* mecido desde los pies */
+  animation-name: mecer;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes mecer {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50%      { transform: rotate(1.4deg); }
+}
+
+/* Ráfagas de viento: cruzan el panel y se desvanecen (patrón "gust") */
+.rafaga {
+  animation-name: rafaga;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes rafaga {
+  0%   { transform: translateX(-80px); opacity: 0; }
+  12%  { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { transform: translateX(560px); opacity: 0; }
+}
+
+/* Bocas vivas: el mismo truco del parpadeo — quietas el 80% del ciclo,
+   acción breve, cada una con su ritmo (delays inline en el SVG) */
+.mouth-talk,
+.mouth-pop,
+.mouth-smile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.mouth-talk  { animation-name: murmurar; }  /* rects: murmuran (scaleY) */
+.mouth-pop   { animation-name: oh; }        /* círculo coral: "oh!" (scale) */
+.mouth-smile { animation-name: sonrisita; } /* sonrisa azul: se agranda */
+
+@keyframes murmurar {
+  0%, 72%, 100% { transform: scaleY(1); }
+  82%           { transform: scaleY(1.45); }
+  91%           { transform: scaleY(1); }
+}
+
+@keyframes oh {
+  0%, 80%, 100% { transform: scale(1); }
+  87%           { transform: scale(1.35); }
+}
+
+@keyframes sonrisita {
+  0%, 84%, 100% { transform: scaleX(1); }
+  91%           { transform: scaleX(1.2); }
+}
+
+/* Respeto por quienes prefieren menos animación: la escena queda
+   estática (las ráfagas ni siquiera aparecen: su opacity base es 0) */
+@media (prefers-reduced-motion: reduce) {
+  .auth-eyes .pupil,
+  .auth-eyes .eyelid,
+  .blob,
+  .rafaga,
+  .mouth-talk,
+  .mouth-pop,
+  .mouth-smile {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── Modo oscuro ───────────────────────────────────────────────────────────
+   Cuando <html> tiene la clase `dark` (gestionada por ThemeProvider), se
+   activan los colores oscuros de la app. Tailwind ya genera utilidades
+   `dark:*`; estas reglas cubren los elementos que no las usan directamente.
+   Respeta prefers-color-scheme si no hay preferencia guardada.
+   ─────────────────────────────────────────────────────────────────────────*/
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.dark .bg-white,
+html.dark .bg-neutral-50 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-amber-50,
+html.dark .bg-emerald-50 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-neutral-900 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-neutral-100 {
+  background-color: #334155 !important;
+}
+
+html.dark .bg-neutral-300 {
+  background-color: #334155 !important;
+}
+
+html.dark .text-neutral-900 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-neutral-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-neutral-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-neutral-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-neutral-400 {
+  color: #64748b !important;
+}
+
+html.dark .text-rose-700 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .border-neutral-200,
+html.dark .border-neutral-100,
+html.dark .border-neutral-300 {
+  border-color: #334155 !important;
+}
+
+html.dark .border-rose-200 {
+  border-color: #334155 !important;
+}
+
+html.dark .hover\:bg-neutral-100:hover,
+html.dark .hover\:bg-neutral-50:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:bg-neutral-700:hover {
+  background-color: #0f172a !important;
+}
+
+html.dark .shadow-lg {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark .bg-rose-500 {
+  background-color: #e11d48 !important;
+}
+
+html.dark .bg-orange-500 {
+  background-color: #f97316 !important;
+}
+
+html.dark .bg-yellow-400 {
+  background-color: #facc15 !important;
+}
+
+html.dark .ring-rose-200,
+html.dark .ring-emerald-200 {
+  box-shadow: 0 0 0 1px #334155 !important;
+}

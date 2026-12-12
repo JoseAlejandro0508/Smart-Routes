@@ -1,6 +1,8 @@
 using Smart_Routes.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Smart_Routes.Web.Infrastructure;
 
@@ -10,6 +12,11 @@ namespace Smart_Routes.Web.Infrastructure;
 /// <see cref="UnauthorizedAccessException"/> → 401, and <see cref="ForbiddenAccessException"/> → 403.
 /// Unrecognised exceptions are not handled and fall through to the default middleware.
 /// </summary>
+/// <remarks>
+/// Database errors raised by the integrity triggers or by the unique indexes become a 409 Conflict
+/// with the message of the trigger, so a rule enforced in SQL Server is reported like any other
+/// conflict instead of a 500.
+/// </remarks>
 public class ProblemDetailsExceptionHandler : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -21,6 +28,13 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
                 Status = StatusCodes.Status400BadRequest,
                 Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1"
             }),
+            // Some handlers throw FluentValidation's exception (it is a global using in Application);
+            // it is a validation error too, so it is a 400 and not an unhandled 500.
+            FluentValidation.ValidationException fve => (StatusCodes.Status400BadRequest, (ProblemDetails)new ValidationProblemDetails(ToErrors(fve))
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+            }),
             NotFoundException ne => (StatusCodes.Status404NotFound, new ProblemDetails
             {
                 Status = StatusCodes.Status404NotFound,
@@ -28,6 +42,31 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
                 Title = "The specified resource was not found.",
                 Detail = ne.Message
             }),
+            ConflictException ce => (StatusCodes.Status409Conflict, new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                Title = "Conflict",
+                Detail = ce.Message
+            }),
+            // Integrity trigger (report 3.1-3.3): THROW with a number from 50000 up.
+            DbUpdateException { InnerException: SqlException sql } when sql.Number >= 50000 =>
+                (StatusCodes.Status409Conflict, new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                    Title = "Conflict",
+                    Detail = sql.Message.Trim()
+                }),
+            // Unique index (duplicate prevention of orders, one record per order-in-route, ...).
+            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } } =>
+                (StatusCodes.Status409Conflict, new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                    Title = "Conflict",
+                    Detail = "Ya existe un registro con los mismos datos (restricción de unicidad)."
+                }),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, new ProblemDetails
             {
                 Status = StatusCodes.Status401Unauthorized,
@@ -46,7 +85,24 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
         if (problemDetails is null) return false;
 
         httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        // Serialized with its runtime type: as ProblemDetails, a ValidationProblemDetails would lose its "errors" list.
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, problemDetails.GetType(), cancellationToken);
         return true;
+    }
+
+    /// <summary>
+    /// Groups FluentValidation failures by property. An exception built only with a message
+    /// has no failures, so its message is returned under an empty key.
+    /// </summary>
+    private static IDictionary<string, string[]> ToErrors(FluentValidation.ValidationException exception)
+    {
+        if (!exception.Errors.Any())
+        {
+            return new Dictionary<string, string[]> { [string.Empty] = [exception.Message] };
+        }
+
+        return exception.Errors
+            .GroupBy(failure => failure.PropertyName, failure => failure.ErrorMessage)
+            .ToDictionary(group => group.Key, group => group.ToArray());
     }
 }
