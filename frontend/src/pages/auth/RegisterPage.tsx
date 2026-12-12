@@ -88,7 +88,8 @@ export function RegisterPage() {
       notify(t('auth.register.codeSent'))
 
       // La cuenta queda pendiente hasta confirmar el código enviado por correo o SMS.
-      navigate('/verify-account', {
+      // El correo va también en la URL para que una recarga no cierre la pantalla.
+      navigate(`/verify-account?email=${encodeURIComponent(values.email)}`, {
         replace: true,
         state: {
           email: values.email,

@@ -107,7 +107,7 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/verify-account', {
+      expect(navigate).toHaveBeenCalledWith('/verify-account?email=nueva%40demo.dev', {
         replace: true,
         state: {
           email: 'nueva@demo.dev',
@@ -140,7 +140,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(
-        '/verify-account',
+        '/verify-account?email=sintelfono%40demo.dev',
         expect.objectContaining({
           state: expect.objectContaining({ email: 'sintelfono@demo.dev', channel: 'local' }),
         }),

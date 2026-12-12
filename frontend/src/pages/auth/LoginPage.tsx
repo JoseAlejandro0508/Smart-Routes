@@ -86,7 +86,9 @@ export function LoginPage() {
 
       // Cuenta creada pero correo sin confirmar: seguir en la pantalla del código.
       if (isAxiosError(err) && err.response?.status === 403) {
-        navigate('/verify-account', { state: { email: values.email } })
+        navigate(`/verify-account?email=${encodeURIComponent(values.email)}`, {
+          state: { email: values.email },
+        })
         return
       }
 

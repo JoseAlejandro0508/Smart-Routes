@@ -27,16 +27,21 @@ afterEach(() => {
   server.resetHandlers()
 })
 
-function renderPage(state?: {
-  email?: string
-  maskedEmail?: string
-  phoneNumber?: string
-  channel?: 'email' | 'sms' | 'local'
-  devCode?: string
-}) {
+function renderPage(
+  state?: {
+    email?: string
+    maskedEmail?: string
+    phoneNumber?: string
+    channel?: 'email' | 'sms' | 'local'
+    devCode?: string
+  },
+  url = '/verify-account',
+) {
+  // Sin estado se entra por la URL tal cual (permite probar ?email=...).
+  const entry = state ? { pathname: url, state } : url
   return render(
     <ToastProvider>
-      <MemoryRouter initialEntries={[{ pathname: '/verify-account', state }]}>
+      <MemoryRouter initialEntries={[entry]}>
         <VerifyAccountPage />
       </MemoryRouter>
     </ToastProvider>,
@@ -55,6 +60,13 @@ describe('VerifyAccountPage', () => {
     renderPage()
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/register', { replace: true }))
+  })
+
+  it('mantiene el formulario al recargar si el correo viaja en la URL', () => {
+    renderPage(undefined, '/verify-account?email=nueva%40demo.dev')
+
+    expect(screen.getByRole('button', { name: 'Verificar código' })).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
   })
 
   it('muestra el código de desarrollo y lo canjea para ir al login', async () => {
