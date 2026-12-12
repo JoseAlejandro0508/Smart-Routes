@@ -1,0 +1,89 @@
+============================================================
+ VERIFICAR LA BASE DE DATOS - Smart Routes
+ (rama test / database)
+============================================================
+
+SHELL: PowerShell (Windows PowerShell 5.1 o PowerShell 7).
+Ejecutar desde la raiz del proyecto: D:\Proyectos\Smart-Routes
+
+NOTA SOBRE REM / #:
+REM es el comentario en CMD/batch (lo que sigue se ignora). Aqui se usa #,
+el comentario en PowerShell, para poder poner la explicacion al lado de cada
+comando. Los antiguos "REM --- 1)" solo separaban bloques y no hacian nada.
+
+============================================================
+1) COMANDOS A EJECUTAR (en orden)
+============================================================
+
+dotnet tool restore  # Instala dotnet-ef desde .config/dotnet-tools.json
+
+dotnet restore Smart-Routes.slnx -p:NuGetAudit=false  # Descarga paquetes sin que los avisos NU1902/NU1903/NU1904 se vuelvan error
+
+dotnet build src/Domain/Domain.csproj --no-restore -p:NuGetAudit=false  # Compila las entidades del modelo
+dotnet build src/Application/Application.csproj --no-restore -p:NuGetAudit=false  # Compila la capa de aplicacion
+dotnet build src/Infrastructure/Infrastructure.csproj --no-restore -p:NuGetAudit=false  # Compila el DbContext y las configuraciones EF
+dotnet build src/Web/Web.csproj --no-restore -p:NuGetAudit=false  # Compila la API que arranca la BD
+
+dotnet test tests/Infrastructure.IntegrationTests/Infrastructure.IntegrationTests.csproj -p:NuGetAudit=false  # Comprueba el modelo EF sin BD: 20 tablas, indices unicos y estado derivado
+dotnet test tests/Domain.UnitTests/Domain.UnitTests.csproj -p:NuGetAudit=false  # Comprueba la logica de dominio (6 tests)
+dotnet test tests/Application.UnitTests/Application.UnitTests.csproj -p:NuGetAudit=false  # Comprueba mapeos y validaciones (8 tests)
+
+docker --version  # Confirma que Docker Desktop esta instalado
+docker run hello-world  # Confirma que el motor de Docker arranca
+docker pull mcr.microsoft.com/mssql/server:2022-CU28  # Descarga la imagen de SQL Server que usa el AppHost
+
+dotnet run --project src/AppHost  # Arranca SQL Server en contenedor y crea el esquema con EnsureCreated
+
+dotnet test tests/Application.FunctionalTests/Application.FunctionalTests.csproj -p:NuGetAudit=false  # Prueba los endpoints contra la BD real (necesita Docker)
+
+docker ps  # Muestra el contenedor activo para copiar su nombre
+docker exec -it <NOMBRE_CONTENEDOR> /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<PASSWORD>" -C -Q "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES ORDER BY TABLE_NAME"  # Lista las tablas creadas
+docker exec -it <NOMBRE_CONTENEDOR> /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<PASSWORD>" -C -Q "SELECT NAME FROM sys.check_constraints ORDER BY NAME"  # Lista las restricciones CHECK
+docker exec -it <NOMBRE_CONTENEDOR> /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<PASSWORD>" -C -Q "SELECT TABLE_NAME, INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS WHERE INDEX_NAME LIKE 'UQ_%' ORDER BY TABLE_NAME"  # Lista los indices unicos
+
+dotnet ef migrations add InitialCreate --project src/Infrastructure --startup-project src/Web  # Opcional: crea la migracion inicial
+dotnet ef migrations script --project src/Infrastructure --startup-project src/Web  # Opcional: muestra el SQL generado para comparar con el informe
+
+powershell -ExecutionPolicy Bypass -File scripts/test.ps1  # Ejecuta TODOS los tests con la configuracion del repo
+powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -SoloUnitarios  # Solo los 3 proyectos que no necesitan Docker
+
+
+============================================================
+2) PROGRAMAS QUE HAY QUE TENER DESCARGADOS (en orden)
+   Tamano de DESCARGA (no es el espacio ocupado despues de instalar) (Para q no te pase como a mi y te quedes sin datos) 
+============================================================
+
+1. SDK de .NET 10.0.x ......................... ~0,2 GB 
+   (Ya esta en la maquina: 10.0.403. global.json pide 10.0.201 con rollForward latestFeature)
+
+2. Docker Desktop para Windows ................ ~0,6 GB 
+   (Instalador ~577-640 MB; instalado ocupa ~6 GB. Per-user se instala en %LOCALAPPDATA%)
+
+3. WSL2 / distro Ubuntu ....................... ~0,5-1 GB 
+   (Lo configura el propio instalador de Docker Desktop)
+
+4. Imagen SQL Server 2022 (2022-CU28) ......... ~0,47 GB 
+   (Comprimida; en disco ocupa ~2,2 GB)
+
+5. Chromium de Playwright (solo shell) ........ ~0,2 GB 
+   (Con --only-shell; el Chromium completo seria ~0,3-0,4 GB)
+
+6. Paquetes NuGet del proyecto ................ ~1-1,5 GB 
+   (Grpc.Tools, KubernetesClient, Aspire, y Microsoft.Playwright que solo ya son ~230 MB)
+
+7. dotnet-ef (local tool del repo) ............ ~0,02 GB 
+   (Se instala con 'dotnet tool restore' desde .config/dotnet-tools.json)
+
+------------------------------------------------------------
+DESCARGA TOTAL ................................. ~3,5 - 4,5 GB
+ESPACIO OCUPADO TOTAL .......................... ~11 - 14 GB
+------------------------------------------------------------
+
+PARA DEJARLO TODO EN EL DISCO D:
+setx NUGET_PACKAGES D:\SmartRoutes-tools\nuget  # Ruta de la caché de paquetes NuGet
+setx PLAYWRIGHT_BROWSERS_PATH D:\SmartRoutes-tools\pw-browsers  # Ruta de los navegadores de Playwright
+setx TMP D:\SmartRoutes-tools\tmp  # Archivos temporales
+setx TEMP D:\SmartRoutes-tools\tmp  # Archivos temporales (variable alternativa)
+Docker: Settings > Resources > Advanced > Disk image location -> D:\...  # Mueve el disco de contenedores
+WSL2:   wsl --export <distro> D:\SmartRoutes-tools\distro.tar  # Exporta la distro a D
+        wsl --import <distro> D:\SmartRoutes-tools\wsl D:\SmartRoutes-tools\distro.tar  # La vuelve a importar en D

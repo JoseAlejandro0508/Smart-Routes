@@ -113,5 +113,32 @@ To run the tests:
 dotnet test
 ```
 
+### Requisitos
+
+- **SDK .NET 10.0.x** (ver `global.json`).
+- **Docker** en marcha: el `AppHost` levanta SQL Server en contenedor y los tests funcionales/aceptación usan Aspire.
+- **Navegador de Playwright**: `pwsh tests/Web.AcceptanceTests/bin/Debug/net10.0/playwright.ps1 install chromium` (en Windows, `powershell` en lugar de `pwsh`).
+
+### Ejecutar por proyectos
+
+```powershell
+pwsh scripts/test.ps1               # todos los proyectos
+pwsh scripts/test.ps1 -SoloUnitarios  # sin Docker / sin navegador
+dotnet tool restore                # instala dotnet-ef desde .config/dotnet-tools.json
+```
+
+Si los paquetes siguen con avisos `NU1902/NU1903/NU1904` y `TreatWarningsAsErrors=true`, el script ya pasa `-p:NuGetAudit=false`. La solución definitiva es actualizar las versiones vulnerables en `Directory.Packages.props`.
+
+### Mover cachés a otro disco (opcional)
+
+```powershell
+setx NUGET_PACKAGES D:\SmartRoutes-tools\nuget
+setx PLAYWRIGHT_BROWSERS_PATH D:\SmartRoutes-tools\pw-browsers
+setx TMP D:\SmartRoutes-tools\tmp
+setx TEMP D:\SmartRoutes-tools\tmp
+```
+
+También está preparado un **devcontainer** (`mcr.microsoft.com/devcontainers/dotnet:10.0` + docker-in-docker) que instala las herramientas automáticamente al abrir el repo en VS Code.
+
 ## Help
 To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.
