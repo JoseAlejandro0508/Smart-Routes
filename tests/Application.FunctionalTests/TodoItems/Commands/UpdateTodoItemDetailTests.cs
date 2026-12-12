@@ -1,11 +1,11 @@
-﻿using Application.TodoItems.Commands.CreateTodoItem;
+using Application.TodoItems.Commands.CreateTodoItem;
 using Application.TodoItems.Commands.UpdateTodoItem;
 using Application.TodoItems.Commands.UpdateTodoItemDetail;
 using Application.TodoLists.Commands.CreateTodoList;
 using Domain.Entities;
 using Domain.Enums;
 
-namespaceApplication.FunctionalTests.TodoItems.Commands;
+namespace Application.FunctionalTests.TodoItems.Commands;
 
 public class UpdateTodoItemDetailTests : TestBase
 {

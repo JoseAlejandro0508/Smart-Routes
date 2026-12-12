@@ -1,6 +1,6 @@
 using Aspire.Hosting;
 
-namespaceWeb.AcceptanceTests;
+namespace Web.AcceptanceTests;
 
 [SetUpFixture]
 public class AspireSetup

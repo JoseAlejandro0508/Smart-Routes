@@ -1,4 +1,4 @@
-namespaceApplication.FunctionalTests.Infrastructure;
+namespace Application.FunctionalTests.Infrastructure;
 
 public abstract class TestBase
 {

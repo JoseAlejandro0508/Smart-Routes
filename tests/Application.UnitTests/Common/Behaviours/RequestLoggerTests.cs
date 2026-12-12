@@ -1,11 +1,11 @@
-﻿using Application.Common.Behaviours;
+using Application.Common.Behaviours;
 using Application.Common.Interfaces;
 using Application.TodoItems.Commands.CreateTodoItem;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespaceApplication.UnitTests.Common.Behaviours;
+namespace Application.UnitTests.Common.Behaviours;
 
 public class RequestLoggerTests
 {

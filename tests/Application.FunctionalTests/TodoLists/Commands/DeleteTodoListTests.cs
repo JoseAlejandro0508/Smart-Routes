@@ -1,8 +1,8 @@
-﻿using Application.TodoLists.Commands.CreateTodoList;
+using Application.TodoLists.Commands.CreateTodoList;
 using Application.TodoLists.Commands.DeleteTodoList;
 using Domain.Entities;
 
-namespaceApplication.FunctionalTests.TodoLists.Commands;
+namespace Application.FunctionalTests.TodoLists.Commands;
 
 public class DeleteTodoListTests : TestBase
 {

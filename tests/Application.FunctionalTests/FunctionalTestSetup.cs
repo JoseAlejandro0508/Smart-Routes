@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespaceApplication.FunctionalTests;
+namespace Application.FunctionalTests;
 
 [SetUpFixture]
 public class FunctionalTestSetup

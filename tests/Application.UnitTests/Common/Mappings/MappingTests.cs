@@ -6,7 +6,7 @@ using Domain.Entities;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
-namespaceApplication.UnitTests.Common.Mappings;
+namespace Application.UnitTests.Common.Mappings;
 
 public class MappingTests
 {

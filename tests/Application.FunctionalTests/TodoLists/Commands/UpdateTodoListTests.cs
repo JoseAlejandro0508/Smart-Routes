@@ -1,9 +1,9 @@
-﻿using Application.Common.Exceptions;
+using Application.Common.Exceptions;
 using Application.TodoLists.Commands.CreateTodoList;
 using Application.TodoLists.Commands.UpdateTodoList;
 using Domain.Entities;
 
-namespaceApplication.FunctionalTests.TodoLists.Commands;
+namespace Application.FunctionalTests.TodoLists.Commands;
 
 public class UpdateTodoListTests : TestBase
 {

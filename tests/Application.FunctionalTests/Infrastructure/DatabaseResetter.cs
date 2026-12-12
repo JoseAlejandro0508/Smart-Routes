@@ -2,7 +2,7 @@ using Microsoft.Data.SqlClient;
 using Respawn;
 using System.Data.Common;
 
-namespaceApplication.FunctionalTests.Infrastructure;
+namespace Application.FunctionalTests.Infrastructure;
 
 internal sealed class DatabaseResetter : IAsyncDisposable
 {

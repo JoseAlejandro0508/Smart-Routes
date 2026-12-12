@@ -1,9 +1,9 @@
-﻿using Application.Common.Exceptions;
+using Application.Common.Exceptions;
 using FluentValidation.Results;
 using NUnit.Framework;
 using Shouldly;
 
-namespaceApplication.UnitTests.Common.Exceptions;
+namespace Application.UnitTests.Common.Exceptions;
 
 public class ValidationExceptionTests
 {

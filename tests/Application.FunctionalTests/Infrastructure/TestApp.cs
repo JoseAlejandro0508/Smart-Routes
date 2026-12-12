@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespaceApplication.FunctionalTests.Infrastructure;
+namespace Application.FunctionalTests.Infrastructure;
 
 public static class TestApp
 {

@@ -1,4 +1,4 @@
-namespaceWeb.AcceptanceTests.Pages;
+namespace Web.AcceptanceTests.Pages;
 
 public abstract class BasePage(IPage page)
 {

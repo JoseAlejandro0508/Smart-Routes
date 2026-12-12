@@ -1,9 +1,9 @@
-﻿using Application.TodoItems.Commands.CreateTodoItem;
+using Application.TodoItems.Commands.CreateTodoItem;
 using Application.TodoItems.Commands.UpdateTodoItem;
 using Application.TodoLists.Commands.CreateTodoList;
 using Domain.Entities;
 
-namespaceApplication.FunctionalTests.TodoItems.Commands;
+namespace Application.FunctionalTests.TodoItems.Commands;
 
 public class UpdateTodoItemTests : TestBase
 {

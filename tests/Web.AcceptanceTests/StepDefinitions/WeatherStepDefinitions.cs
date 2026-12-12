@@ -1,4 +1,4 @@
-namespaceWeb.AcceptanceTests.StepDefinitions;
+namespace Web.AcceptanceTests.StepDefinitions;
 
 [Binding]
 public sealed class WeatherStepDefinitions(WeatherPage weatherPage)

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespaceWeb.AcceptanceTests;
+namespace Web.AcceptanceTests;
 
 [SetUpFixture]
 public class PlaywrightSetup

@@ -1,8 +1,8 @@
-﻿using Application.TodoLists.Queries.GetTodos;
+using Application.TodoLists.Queries.GetTodos;
 using Domain.Entities;
 using Domain.ValueObjects;
 
-namespaceApplication.FunctionalTests.TodoLists.Queries;
+namespace Application.FunctionalTests.TodoLists.Queries;
 
 public class GetTodosTests : TestBase
 {

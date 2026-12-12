@@ -1,4 +1,4 @@
-namespaceWeb.AcceptanceTests.Pages;
+namespace Web.AcceptanceTests.Pages;
 
 public class HomePage(IPage page) : BasePage(page)
 {

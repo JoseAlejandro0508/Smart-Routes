@@ -1,4 +1,4 @@
-namespaceWeb.AcceptanceTests.Pages;
+namespace Web.AcceptanceTests.Pages;
 
 public class LoginPage(IPage page) : BasePage(page)
 {
