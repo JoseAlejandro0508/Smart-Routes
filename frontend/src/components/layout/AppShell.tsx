@@ -8,11 +8,12 @@
 //  - Ocultar del menú NO basta: RequireRole (routes/guards.tsx) defiende
 //    las rutas si alguien escribe la URL a mano (defensa en profundidad).
 //  - Los textos salen de i18next: el shell cambia de idioma en caliente.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../features/auth/AuthProvider'
+import { useAvatar } from '../../hooks/useAvatar'
 import { OrbitMenu } from './OrbitMenu'
 import { NAV_ITEMS, ROLE_LABEL_KEYS } from './navConfig'
 
@@ -128,11 +129,35 @@ function SidebarContent({
 export function AppShell() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
+  const { avatar } = useAvatar()
   // Estado inicial leído UNA vez desde localStorage (preferencia persistente)
   const [colapsada, setColapsada] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
   const [drawerAbierto, setDrawerAbierto] = useState(false)
   const [menuUsuario, setMenuUsuario] = useState(false)
+  // Header que se esconde al bajar y reaparece al subir.
+  const [oculto, setOculto] = useState(false)
   const location = useLocation()
+
+  useEffect(() => {
+    let lastY = window.scrollY
+    let frame = 0
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const y = window.scrollY
+        if (y < 80) setOculto(false)
+        else if (y > lastY + 4) setOculto(true)
+        else if (y < lastY - 4) setOculto(false)
+        lastY = y
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
 
   function toggleColapso() {
     setColapsada((actual) => {
@@ -199,8 +224,13 @@ export function AppShell() {
           colapsada ? 'lg:pl-[68px]' : 'lg:pl-64'
         }`}
       >
-        {/* Header flotante de cristal: píldora sticky separada del borde. */}
-        <header className="glass-header sticky top-3 z-30 mx-3 flex h-14 shrink-0 items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3 shadow-lg shadow-neutral-900/5 backdrop-blur-xl transition-colors sm:mx-6 sm:h-16 sm:gap-3 sm:px-5 dark:border-white/10 dark:bg-neutral-900/60 dark:shadow-black/30">
+        {/* Header flotante de cristal: píldora sticky separada del borde.
+            Se oculta al bajar y vuelve al subir; nunca con el menú de usuario abierto. */}
+        <header
+          className={`glass-header sticky top-3 z-30 mx-3 flex h-14 shrink-0 items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3 shadow-lg shadow-neutral-900/5 backdrop-blur-xl transition-all duration-300 ease-out sm:mx-6 sm:h-16 sm:gap-3 sm:px-5 dark:border-white/10 dark:bg-neutral-900/60 dark:shadow-black/30 ${
+            oculto && !menuUsuario ? '-translate-y-[130%] opacity-0' : 'translate-y-0 opacity-100'
+          }`}
+        >
           <span className="glass-sheen" aria-hidden="true" />
           <button
             type="button"
@@ -227,8 +257,12 @@ export function AppShell() {
               onClick={() => setMenuUsuario((v) => !v)}
               className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-neutral-100"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white">
-                {iniciales}
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-xs font-semibold text-white">
+                {avatar ? (
+                  <img src={avatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  iniciales
+                )}
               </span>
               <ChevronDown className="h-4 w-4 text-neutral-500" />
             </button>

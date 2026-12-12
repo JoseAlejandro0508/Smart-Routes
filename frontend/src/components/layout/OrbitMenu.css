@@ -1,9 +1,9 @@
 /* From Uiverse.io by GreyD097 - https://uiverse.io/GreyD097/spicy-ape-9
    MIT License, Copyright (c) GreyD097
 
-   Base del dial original conservada (geometría, colores y transiciones).
-   Las clases se renombran con el prefijo `orbit-menu__` para no chocar con
-   estilos de la app. */
+   Base del dial original conservada (geometría, colores y transiciones) más
+   profundidad 3D (perspective + preserve-3d + translateZ). Las clases van
+   prefijadas con `orbit-menu__` para no chocar con estilos de la app. */
 
 .orbit-menu {
   --orbit-size: 2.3rem;
@@ -13,6 +13,8 @@
   justify-content: center;
   height: 2.8rem;
   width: 8rem;
+  perspective: 700px;
+  transition: transform 0.3s ease;
 }
 
 /* Tercios invisibles que capturan el hover en escritorio.
@@ -41,6 +43,13 @@
   opacity: 0.85;
   box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.4);
   transition: 0.3s;
+  transform-style: preserve-3d;
+}
+
+.orbit-menu__flip {
+  display: flex;
+  transform-style: preserve-3d;
+  animation: orbit-menu-flip 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .orbit-menu__icon {
@@ -49,6 +58,7 @@
   color: #fff;
   opacity: 0.7;
   transition: 0.25s;
+  transform: translateZ(14px); /* el icono flota sobre la cara del botón */
 }
 
 .orbit-menu__action--language {
@@ -74,41 +84,45 @@
   animation: orbit-menu-spin 2.2s linear infinite;
 }
 
-/* Solo con ratón: en pantallas táctiles el dial quedaría abierto o muerto. */
+/* Solo con ratón: en táctil no existe hover y manda el toque. */
 @media (hover: hover) and (pointer: fine) {
+  .orbit-menu:hover {
+    transform: rotateX(6deg); /* el dial se inclina hacia ti */
+  }
+
   .orbit-menu:hover .orbit-menu__action--language,
   .orbit-menu:focus-within .orbit-menu__action--language {
     opacity: 1;
-    transform: translate(-150%, -50%) rotate(0deg);
+    transform: translate(-150%, -50%) rotate(0deg) translateZ(26px);
   }
 
   .orbit-menu:hover .orbit-menu__action--theme,
   .orbit-menu:focus-within .orbit-menu__action--theme {
     opacity: 1;
-    transform: translate(60%, -50%) rotate(0deg);
+    transform: translate(60%, -50%) rotate(0deg) translateZ(26px);
   }
 
   .orbit-menu:hover .orbit-menu__action--profile,
   .orbit-menu:focus-within .orbit-menu__action--profile {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg) translateZ(26px);
   }
 
   .orbit-menu:hover .orbit-menu__action--language .orbit-menu__icon {
     animation-duration: 4s;
   }
 
-  /* El tercio señalado agranda su botón, como en el original. */
+  /* El tercio señalado agranda su botón y lo acerca, como en el original. */
   .orbit-menu__zone--left:hover ~ .orbit-menu__action--language {
-    transform: translate(-150%, -50%) rotate(0deg) scale(1.08);
+    transform: translate(-150%, -50%) rotate(0deg) translateZ(38px) scale(1.08);
   }
 
   .orbit-menu__zone--middle:hover ~ .orbit-menu__action--profile {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
+    transform: translate(-50%, -50%) rotate(0deg) translateZ(38px) scale(1.08);
   }
 
   .orbit-menu__zone--right:hover ~ .orbit-menu__action--theme {
-    transform: translate(60%, -50%) rotate(0deg) scale(1.08);
+    transform: translate(60%, -50%) rotate(0deg) translateZ(38px) scale(1.08);
   }
 
   .orbit-menu__zone--left:hover ~ .orbit-menu__action--language .orbit-menu__icon,
@@ -119,49 +133,57 @@
   }
 
   .orbit-menu__zone--left:active ~ .orbit-menu__action--language {
-    transform: translate(-150%, -50%) rotate(0deg) scale(0.92);
+    transform: translate(-150%, -50%) rotate(0deg) translateZ(20px) scale(0.92);
   }
 
   .orbit-menu__zone--middle:active ~ .orbit-menu__action--profile {
-    transform: translate(-50%, -50%) rotate(0deg) scale(0.92);
+    transform: translate(-50%, -50%) rotate(0deg) translateZ(20px) scale(0.92);
   }
 
   .orbit-menu__zone--right:active ~ .orbit-menu__action--theme {
-    transform: translate(60%, -50%) rotate(0deg) scale(0.92);
+    transform: translate(60%, -50%) rotate(0deg) translateZ(20px) scale(0.92);
   }
 }
 
-/* Táctil / pantalla pequeña: sin hover, los tres botones en fila y directos. */
+/* Táctil: sin hover. El primer toque abre el abanico (clase --open) y el
+   segundo ejecuta la acción; tocar el fondo lo cierra. */
 @media (hover: none), (pointer: coarse) {
-  .orbit-menu {
-    width: auto;
-    height: auto;
-    gap: 0.3rem;
-  }
-
   .orbit-menu__zone {
     display: none;
   }
 
-  .orbit-menu__action {
-    position: static;
-    height: 1.85rem;
-    width: 1.85rem;
-    transform: none;
+  .orbit-menu--open .orbit-menu__action--language {
+    opacity: 1;
+    transform: translate(-150%, -50%) rotate(0deg) translateZ(20px);
   }
 
-  .orbit-menu__action--language .orbit-menu__icon {
-    animation: none;
+  .orbit-menu--open .orbit-menu__action--theme {
+    opacity: 1;
+    transform: translate(60%, -50%) rotate(0deg) translateZ(20px);
   }
 
-  .orbit-menu__icon {
-    width: 0.95rem;
-    height: 0.95rem;
+  .orbit-menu--open .orbit-menu__action--profile {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) translateZ(20px);
   }
 }
 
 @keyframes orbit-menu-spin {
+  from {
+    transform: translateZ(14px) rotate(0deg);
+  }
   to {
-    transform: rotate(360deg);
+    transform: translateZ(14px) rotate(360deg);
+  }
+}
+
+@keyframes orbit-menu-flip {
+  from {
+    transform: rotateY(-90deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateY(0deg);
+    opacity: 1;
   }
 }

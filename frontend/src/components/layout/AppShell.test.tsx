@@ -45,6 +45,14 @@ describe('AppShell', () => {
     expect(screen.getByText('Contenido protegido')).toBeInTheDocument()
   })
 
+  it('muestra la foto de perfil en el header cuando existe', () => {
+    localStorage.setItem('smart-routes.avatar', 'data:image/png;base64,abc')
+    renderShell('Administrator')
+
+    const menuButton = screen.getByRole('button', { name: 'Menú de usuario' })
+    expect(menuButton.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,abc')
+  })
+
   it('expone el estado del menú de usuario y permite cerrar sesión', async () => {
     const user = userEvent.setup()
     renderShell('Administrator')

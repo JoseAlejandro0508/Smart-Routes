@@ -31,9 +31,9 @@ import { useAuth } from '../features/auth/AuthProvider'
 import { useTheme } from '../features/theme/ThemeProvider'
 import { useLanguage } from '../features/i18n/LanguageProvider'
 import { ROLE_LABEL_KEYS } from '../components/layout/navConfig'
+import { useAvatar } from '../hooks/useAvatar'
 import { LANGUAGES, LANGUAGE_LABELS, type Language } from '../i18n'
 
-const AVATAR_KEY = 'smart-routes.avatar'
 const NOTIFICATIONS_KEY = 'smart-routes.notifications'
 
 interface NotificationPrefs {
@@ -59,7 +59,7 @@ export function ProfilePage() {
   const { theme, toggleTheme } = useTheme()
   const { language, setLanguage } = useLanguage()
   const [showPassword, setShowPassword] = useState(false)
-  const [avatar, setAvatar] = useState<string | null>(() => localStorage.getItem(AVATAR_KEY))
+  const { avatar, setAvatar } = useAvatar()
   const [notifications, setNotifications] = useState<NotificationPrefs>(loadNotifications)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
@@ -97,16 +97,13 @@ export function ProfilePage() {
     }
     const reader = new FileReader()
     reader.onload = () => {
-      const url = String(reader.result)
-      localStorage.setItem(AVATAR_KEY, url)
-      setAvatar(url)
+      setAvatar(String(reader.result))
       notify(t('profile.avatarUpdated'))
     }
     reader.readAsDataURL(file)
   }
 
   function removeAvatar() {
-    localStorage.removeItem(AVATAR_KEY)
     setAvatar(null)
     if (fileRef.current) fileRef.current.value = ''
   }
