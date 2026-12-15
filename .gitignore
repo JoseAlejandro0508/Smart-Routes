@@ -494,3 +494,8 @@ $RECYCLE.BIN/
 
 # Agent Teams Lite local artifacts
 /.atl/
+
+# Aspire publish artifacts (docker-compose.yaml, Dockerfiles, .env con valores)
+# No se commitean: el .env lleva credenciales y el compose se regenera con aspire publish.
+# (Alternativa documentada: commitear artefactos para detectar drift del modelo.)
+/aspire-output/

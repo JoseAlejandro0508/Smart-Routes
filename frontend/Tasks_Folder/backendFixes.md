@@ -42,3 +42,20 @@
 - `ReportesPage` ya no recorta a 10 filas: los bloques de flota y correlación del reporte `priority-correlation` se muestran completos.
 - Clasificación de pedidos: el endpoint existe y `orders.api.ts` lo expone; la UI sigue sin mostrar la acción (decisión de producto registrada en `docs/Changes_BackLog.md`).
 - `run-e2e.sh` fija `TZ=UTC` y los proveedores de correo/SMS en modo Log para que la suite no dependa de la zona horaria del runner.
+
+
+---
+
+## Deployment: aspire publish a Docker Compose (2026-12-14)
+
+Objetivo: demo de la materia en un VPS propio, docker-compose, por IP sin TLS ni dominio. Rama `feature/aspire-compose-publish`.
+
+- `src/AppHost/Program.cs`: reemplazado `AddAzureContainerAppEnvironment("aca-env")` (Azure descartado) por `AddDockerComposeEnvironment("compose-env")`. En publish mode todos los recursos se serializan como servicios de compose; `aspire publish` genera `docker-compose.yaml`, `Dockerfile`(s) y `.env` (placeholders sin completar) en `aspire-output/`.
+- SQL: `AddAzureSqlServer(...).RunAsContainer(...)` publicaba Azure SQL real (imposible de emitir por el publisher de compose, verificado en la doc oficial). Cambiado a `AddSqlServer` contenedor plano con `WithDataVolume()` + `WithLifetime(ContainerLifetime.Persistent)`; mismo nombre de recurso, mismo contenedor persistente local. Redis sin cambios (`AddRedis` ya publica como contenedor).
+- Frontend en publish mode: antes vivia solo dentro de `if (IsRunMode)` (el publish no lo incluia). Ahora la rama publish usa `AddDockerfileBuilder`: stage build (node:22-alpine, `npm ci`, `npm run build`) y stage runtime (nginx:alpine) sirviendo `/dist`, con `frontend/nginx.conf` copiado a `/etc/nginx/conf.d/default.conf`. El nginx proxyea `/api`, `/openapi` y `/scalar` al servicio `webapi:8080`, el MISMO contrato que el proxy de Vite en dev (verificado `http.ts:34`: `baseURL: VITE_API_URL ?? '/api'`, rutas relativas): el frontend no necesita cambios ni CORS.
+- Migraciones/seed: `Web/Program.cs` solo ejecuta `InitialiseDatabaseAsync()` en Development, y en Production forzaria `UseHttpsRedirection` (rompe la demo por HTTP). Resuelto en el modelo, no en la Web: la rama publish setea `web.WithAspNetCoreEnvironment("Development")` con comentario. Para un despliegue real: migraciones como paso del deploy + TLS.
+- Cookies de refresh seguras para HTTP: verificado `RefreshCookie.cs:32` (`Secure = context.Request.IsHttps`): por IP sin TLS la cookie no se marca Secure y el flujo R-13 funciona.
+- `/health`: ya existia via `MapDefaultEndpoints()` de ServiceDefaults (Web/Program.cs:53); no se toco la Web.
+- Paquetes: `Aspire.Hosting.Docker` y `Aspire.Hosting.SqlServer` 13.6.5 agregados a `Directory.Packages.props` + `AppHost.csproj`.
+- `.gitignore`: `/aspire-output/` ignorado (el `.env` generado lleva credenciales; el compose se regenera con `aspire publish`).
+- La Web (backend de negocio) NO se toco: cero cambios en Domain/Application/Infrastructure/Web.
