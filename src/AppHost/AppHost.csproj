@@ -5,6 +5,8 @@
     <RootNamespace>Smart_Routes.AppHost</RootNamespace>
     <AssemblyName>Smart_Routes.AppHost</AssemblyName>
     <UserSecretsId>8f68bd85-ccdf-47a8-adc9-ca2b28d2396b</UserSecretsId>
+    <!-- AddDockerfileBuilder (publish del frontend a compose) es API experimental en Aspire 13.x -->
+    <NoWarn>$(NoWarn);ASPIREDOCKERFILEBUILDER001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

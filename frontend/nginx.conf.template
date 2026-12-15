@@ -1,0 +1,38 @@
+# Reverse proxy equivalente al dev-server de Vite (vite.config.ts):
+# /api, /openapi y /scalar van al backend; el resto sirve el SPA con
+# fallback a index.html para el client-side routing.
+#
+# Plantilla envsubst de nginx: ${WEBAPI_HTTP} la inyecta el compose
+# (WithReference(web) => http://webapi:${WEBAPI_PORT}), asi el puerto
+# del backend puede cambiar en .env sin tocar esta config.
+# nginx:alpine la procesa de /etc/nginx/templates/ a conf.d al arrancar.
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/ {
+        proxy_pass ${WEBAPI_HTTP};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /openapi/ {
+        proxy_pass ${WEBAPI_HTTP};
+        proxy_set_header Host $host;
+    }
+
+    location /scalar {
+        proxy_pass ${WEBAPI_HTTP};
+        proxy_set_header Host $host;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

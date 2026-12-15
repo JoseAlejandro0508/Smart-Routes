@@ -48,7 +48,9 @@ else
     // arrancar (Program.cs de la Web solo inicializa en Development) y no
     // fuerza la redirección HTTPS que rompería el acceso por HTTP.
     // Para un despliegue real: migrar como paso del deploy y servir detrás de TLS.
-    web.WithAspNetCoreEnvironment("Development");
+    // (WithAspNetCoreEnvironment() es parameterless: copia el entorno del AppHost,
+    // que en publish es Production; por eso el override explícito va con WithEnvironment.)
+    web.WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development");
 
     // Publish mode: el SPA compila a estáticos y nginx los sirve, proxyando
     // /api, /openapi y /scalar al webapi — el mismo contrato que el proxy de
@@ -63,7 +65,7 @@ else
             .Run("npm run build");
 
         var runtime = context.Builder.From("nginx:alpine", "runtime");
-        runtime.Copy("nginx.conf", "/etc/nginx/conf.d/default.conf")
+        runtime.Copy("nginx.conf.template", "/etc/nginx/templates/default.conf.template")
             .CopyFrom("build", "/app/dist", "/usr/share/nginx/html")
             .Expose(80);
 
