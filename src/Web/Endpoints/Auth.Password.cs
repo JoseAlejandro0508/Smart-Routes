@@ -59,7 +59,10 @@ public partial class Auth
         var user = await users.FindByEmailAsync(request.Email?.Trim() ?? string.Empty);
         if (user is null || !user.Active)
         {
-            return TypedResults.Ok(new { sent = true });
+            return TypedResults.Problem(
+                title: "Correo no registrado",
+                detail: "El correo electrónico no tiene una cuenta asociada o está inactiva.",
+                statusCode: StatusCodes.Status404NotFound);
         }
 
         // Enlace clásico: el token de Identity sigue disponible para /reset-password?token=...

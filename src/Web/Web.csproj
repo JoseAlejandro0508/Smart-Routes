@@ -6,6 +6,10 @@
     <SpaRoot>..\..\frontend\</SpaRoot>
     <OpenApiDocumentsDirectory>./wwwroot/openapi/</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--file-name v1</OpenApiGenerateDocumentsOptions>
+    <!-- La generación del documento OpenAPI en build arranca la app entera: sin
+         connection string (producción) el registro del DbContext falla. El documento
+         se sirve en runtime con MapOpenApi, así que no hace falta generarlo aquí. -->
+    <OpenApiGenerateDocuments>false</OpenApiGenerateDocuments>
     <UserSecretsId>ae2ebde5-d7ba-4c74-8a3c-d6c2d284f566</UserSecretsId>
   </PropertyGroup>
 
