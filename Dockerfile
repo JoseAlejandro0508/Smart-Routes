@@ -20,6 +20,13 @@ RUN dotnet restore src/Web/Web.csproj
 # El frontend ya está compilado: se sirve desde wwwroot y se salta el target
 # PublishRunWebpack (que exigiría Node dentro de la imagen del SDK).
 COPY --from=frontend /app/dist ./src/Web/wwwroot
+
+# GenerateOpenApiDocuments arranca la app durante el publish y necesita una
+# cadena de conexión para construir el DbContext (no llega a conectarse: en
+# Production no se migra al inicio). Es solo del stage de build; la imagen
+# final no la hereda.
+ENV ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres"
+
 RUN dotnet publish src/Web/Web.csproj -c Release -o /out --no-restore -p:SkipSpaBuild=true
 
 # ---------- Runtime ----------
