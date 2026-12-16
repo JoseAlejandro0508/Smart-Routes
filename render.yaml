@@ -24,7 +24,9 @@ services:
       # Ponlo en "false" cuando la base ya esté inicializada.
       - key: Database__MigrateOnStartup
         value: "true"
-      - key: ConnectionStrings__smart-routes-db
+      # Sin guiones en el nombre: Render no entrega al contenedor las env vars
+      # cuyo nombre contiene un guion (ConnectionStrings__smart-routes-db se perdía).
+      - key: ConnectionStrings__DefaultConnection
         fromDatabase:
           name: smart-routes-db
           property: connectionString

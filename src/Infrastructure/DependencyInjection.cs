@@ -22,8 +22,12 @@ public static class DependencyInjection
 {
     public static void AddInfrastructureServices(this IHostApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString(Services.Database);
-        Guard.Against.Null(connectionString, message: $"Connection string '{Services.Database}' not found.");
+        // Algunas nubes (Render, Azure App Service) no entregan env vars con guiones en el
+        // nombre, así que producción define DefaultConnection y local/Aspire usa el nombre
+        // del recurso (smart-routes-db).
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+            ?? builder.Configuration.GetConnectionString(Services.Database);
+        Guard.Against.Null(connectionString, message: $"Connection string 'DefaultConnection' or '{Services.Database}' not found.");
         connectionString = NormalizePostgresConnectionString(connectionString);
 
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();

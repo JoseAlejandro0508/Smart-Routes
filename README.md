@@ -150,7 +150,7 @@ render services create --name smart-routes --type web_service \
   --runtime docker --region oregon --plan free \
   --env-var ASPNETCORE_ENVIRONMENT=Production \
   --env-var Database__MigrateOnStartup=true \
-  --env-var "ConnectionStrings__smart-routes-db=<cadena de la base>" \
+  --env-var "ConnectionStrings__DefaultConnection=<cadena de la base>" \
   --env-var "Jwt__Key=<secreto largo>"
 ```
 
