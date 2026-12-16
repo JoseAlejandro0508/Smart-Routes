@@ -43,7 +43,7 @@ public class DeliveryPersonConfiguration : UserProfileConfiguration<DeliveryPers
 
         // edad >= 18 (informe 3.2), checked on the birth date when the row is inserted or updated.
         builder.ToTable(t => t.HasCheckConstraint(
-            "CK_DeliveryPersons_Adult", "DATEADD(year, 18, [DateOfBirth]) <= CAST(GETDATE() AS date)"));
+            "CK_DeliveryPersons_Adult", "\"DateOfBirth\" <= CURRENT_DATE - INTERVAL '18 years'"));
     }
 }
 

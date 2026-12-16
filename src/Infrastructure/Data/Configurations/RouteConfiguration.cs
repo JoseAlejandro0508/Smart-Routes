@@ -49,9 +49,9 @@ public class RouteConfiguration : IEntityTypeConfiguration<Route>
         {
 
             // CreationDate was replaced by the audit column Created, so the check compares with it (3.3).
-            t.HasCheckConstraint("CK_Routes_ScheduledDate", "CAST([ScheduledDate] AS date) >= CAST([Created] AS date)");
+            t.HasCheckConstraint("CK_Routes_ScheduledDate", "CAST(\"ScheduledDate\" AS date) >= CAST(\"Created\" AS date)");
 
-            // Multi-table rules (3.1-3.3) enforced by SQL Server triggers: a reconfigured route must
+            // Multi-table rules (3.1-3.3) enforced by PostgreSQL triggers: a reconfigured route must
             // be of the same center as the reviewed one and apply the criterion of its review (#15).
             // EF must know the trigger to use OUTPUT INTO when it reads back the identity.
             t.HasTrigger("TR_Routes_ReconfiguredFromReview");
@@ -123,7 +123,7 @@ public class RouteStopConfiguration : IEntityTypeConfiguration<RouteStop>
         builder.HasIndex(rs => new { rs.RouteId, rs.VisitOrder })
             .IsUnique();
 
-        builder.ToTable(t => t.HasCheckConstraint("CK_RouteStops_VisitOrder", "[VisitOrder] >= 1"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_RouteStops_VisitOrder", "\"VisitOrder\" >= 1"));
     }
 }
 
@@ -159,7 +159,7 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
         {
             t.HasCheckConstraint(
                 "CK_Reviews_Observations",
-                $"[Decision] <> {(int)ReviewDecision.Rejected} OR [Observations] IS NOT NULL");
+                $"\"Decision\" <> {(int)ReviewDecision.Rejected} OR \"Observations\" IS NOT NULL");
             t.HasCheckConstraint(
                 "CK_Reviews_Decision", DomainCheckConstraints.InEnum<ReviewDecision>("Decision"));
 
@@ -274,8 +274,8 @@ public class BalanceParameterConfiguration : IEntityTypeConfiguration<BalancePar
         {
             t.HasCheckConstraint(
                 "CK_BalanceParameters_TargetDeliveryType",
-                $"([Metric] = {proportion} AND [TargetDeliveryType] IS NOT NULL) OR " +
-                $"([Metric] <> {proportion} AND [TargetDeliveryType] IS NULL)");
+                $"(\"Metric\" = {proportion} AND \"TargetDeliveryType\" IS NOT NULL) OR " +
+                $"(\"Metric\" <> {proportion} AND \"TargetDeliveryType\" IS NULL)");
             t.HasCheckConstraint(
                 "CK_BalanceParameters_Metric", DomainCheckConstraints.InEnum<BalanceMetric>("Metric"));
             t.HasCheckConstraint(
@@ -288,7 +288,7 @@ public class BalanceParameterConfiguration : IEntityTypeConfiguration<BalancePar
             // in this table, so the rule no longer needs a trigger.
             t.HasCheckConstraint(
                 "CK_BalanceParameters_ProportionRange",
-                $"[Metric] <> {proportion} OR ([AppliedValue] >= 0 AND [AppliedValue] <= 1)");
+                $"\"Metric\" <> {proportion} OR (\"AppliedValue\" >= 0 AND \"AppliedValue\" <= 1)");
         });
     }
 }

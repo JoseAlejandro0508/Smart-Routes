@@ -10,6 +10,7 @@ import { Activity, CheckCircle2, ClipboardList, Clock3, RefreshCw } from 'lucide
 import { backendCapabilities, isBackendPending } from '../api/capabilities'
 import { dashboardApi } from '../api/dashboard.api'
 import { StatCard } from '../components/ui/StatCard'
+import { FlipCard } from '../components/ui/FlipCard'
 import { useAuth } from '../features/auth/AuthProvider'
 import { CommandPalette } from '../features/dashboard/CommandPalette'
 import { DashboardHero } from '../features/dashboard/DashboardHero'
@@ -136,6 +137,11 @@ export function DashboardPage() {
         onRefresh={refresh}
         onSearch={() => setSearchOpen(true)}
       />
+
+      {/* Card de cambio: elemento interactivo de bienvenida al inicio. */}
+      <section aria-label={t('dashboard.flipCard.label')} className="flex justify-center sm:justify-start">
+        <FlipCard front={t('dashboard.flipCard.front')} back={t('dashboard.flipCard.back')} />
+      </section>
 
       {/* KPIs del resumen del backend + tasa de éxito calculada de entregas reales */}
       <section aria-label={t('dashboard.ariaKpis')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

@@ -91,6 +91,13 @@
     "dark": "Dark mode",
     "light": "Light mode"
   },
+  "music": {
+    "mute": "Mute music",
+    "unmute": "Unmute music",
+    "previous": "Previous song",
+    "next": "Next song",
+    "volume": "Volume"
+  },
   "auth": {
     "login": {
       "title": "Welcome back.",
@@ -230,6 +237,11 @@
     "greeting": "Hello{{name}}",
     "greetingName": ", {{name}}",
     "subtitle": "This is your Smart Routes operations summary.",
+    "flipCard": {
+      "label": "Welcome card",
+      "front": "Smart Routes",
+      "back": "Routes live"
+    },
     "kpis": {
       "totalOrders": "Registered orders",
       "activeRoutes": "Active routes",

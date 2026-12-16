@@ -19,8 +19,8 @@ internal static class DomainCheckConstraints
     public static string InEnum<TEnum>(string column, bool nullable = false) where TEnum : struct, Enum
     {
         var values = string.Join(", ", Enum.GetValues<TEnum>().Select(v => Convert.ToInt32(v)));
-        var condition = $"[{column}] IN ({values})";
-        return nullable ? $"[{column}] IS NULL OR {condition}" : condition;
+        var condition = $"\"{column}\" IN ({values})";
+        return nullable ? $"\"{column}\" IS NULL OR {condition}" : condition;
     }
 
     /// <summary>
@@ -31,6 +31,6 @@ internal static class DomainCheckConstraints
     /// <param name="latitudeColumn">Latitude column, without brackets.</param>
     /// <returns>The SQL condition for <c>HasCheckConstraint</c>.</returns>
     public static string Coordinates(string longitudeColumn, string latitudeColumn) =>
-        $"([{longitudeColumn}] IS NULL AND [{latitudeColumn}] IS NULL) OR " +
-        $"([{longitudeColumn}] BETWEEN -180 AND 180 AND [{latitudeColumn}] BETWEEN -90 AND 90)";
+        $"(\"{longitudeColumn}\" IS NULL AND \"{latitudeColumn}\" IS NULL) OR " +
+        $"(\"{longitudeColumn}\" BETWEEN -180 AND 180 AND \"{latitudeColumn}\" BETWEEN -90 AND 90)";
 }

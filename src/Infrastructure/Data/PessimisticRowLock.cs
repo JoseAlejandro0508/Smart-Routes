@@ -1,17 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using Smart_Routes.Application.Common.Exceptions;
 using Smart_Routes.Application.Common.Interfaces;
 
 namespace Smart_Routes.Infrastructure.Data;
 
 /// <summary>
-/// SQL Server pessimistic row locks for the assignment operations (issue #9, #11, #14-#18).
+/// PostgreSQL pessimistic row locks for the assignment operations (issue #9, #11, #14-#18).
 /// </summary>
 /// <remarks>
-/// Every key is locked one by one in ascending primary-key order. UPDLOCK keeps other writers out and
-/// HOLDLOCK makes the lock last until the transaction ends. NOWAIT makes a taken resource answer at
-/// once with a 409 Conflict instead of waiting: the loser of a race never duplicates the assignment.
+/// Every key is locked one by one in ascending primary-key order. FOR UPDATE keeps other writers out
+/// until the transaction ends. NOWAIT makes a taken resource answer at once with a 409 Conflict
+/// instead of waiting: the loser of a race never duplicates the assignment.
 /// </remarks>
 public sealed class PessimisticRowLock : IRowLock
 {
@@ -54,17 +54,17 @@ public sealed class PessimisticRowLock : IRowLock
 
         foreach (var key in keys)
         {
-            var sql = "SELECT 1 FROM [" + table + "] WITH (UPDLOCK, HOLDLOCK, NOWAIT) WHERE [" + keyColumn + "] = @p0";
+            var sql = "SELECT 1 FROM \"" + table + "\" WHERE \"" + keyColumn + "\" = @p0 FOR UPDATE NOWAIT";
             try
             {
                 await _context.Database.ExecuteSqlRawAsync(
                     sql,
-                    [new SqlParameter("@p0", key)],
+                    [new NpgsqlParameter("@p0", key)],
                     cancellationToken);
             }
-            catch (SqlException exception) when (exception.Number == 1222)
+            catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.LockNotAvailable)
             {
-                // Lock request timeout: another transaction already holds the row.
+                // NOWAIT: another transaction already holds the row.
                 throw new ConflictException(
                     $"El recurso de {table} ya está siendo modificado por otra operación; reintente.");
             }

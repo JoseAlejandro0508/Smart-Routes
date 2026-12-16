@@ -59,8 +59,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_Orders_WeightKg", "[WeightKg] > 0");
-            t.HasCheckConstraint("CK_Orders_DeadlineAt", "CAST([DeadlineAt] AS date) >= [EntryDate]");
+            t.HasCheckConstraint("CK_Orders_WeightKg", "\"WeightKg\" > 0");
+            t.HasCheckConstraint("CK_Orders_DeadlineAt", "CAST(\"DeadlineAt\" AS date) >= \"EntryDate\"");
             t.HasCheckConstraint("CK_Orders_DeliveryType", DomainCheckConstraints.InEnum<DeliveryType>("DeliveryType"));
             t.HasCheckConstraint("CK_Orders_Priority", DomainCheckConstraints.InEnum<OrderPriority>("Priority"));
             t.HasCheckConstraint("CK_Orders_Status", DomainCheckConstraints.InEnum<OrderStatus>("Status"));
@@ -124,11 +124,11 @@ public class ReschedulingConfiguration : IEntityTypeConfiguration<Rescheduling>
         {
             t.HasCheckConstraint(
                 "CK_Reschedulings_Resolution",
-                $"([Status] = {resolved} AND [ManualResult] IS NOT NULL AND [ResolutionDate] IS NOT NULL) OR " +
-                $"([Status] <> {resolved} AND [ManualResult] IS NULL AND [ResolutionDate] IS NULL)");
+                $"(\"Status\" = {resolved} AND \"ManualResult\" IS NOT NULL AND \"ResolutionDate\" IS NOT NULL) OR " +
+                $"(\"Status\" <> {resolved} AND \"ManualResult\" IS NULL AND \"ResolutionDate\" IS NULL)");
             t.HasCheckConstraint(
                 "CK_Reschedulings_ResolutionDate",
-                "[ResolutionDate] IS NULL OR [ResolutionDate] > [RequestDate]");
+                "\"ResolutionDate\" IS NULL OR \"ResolutionDate\" > \"RequestDate\"");
             t.HasCheckConstraint(
                 "CK_Reschedulings_Status", DomainCheckConstraints.InEnum<ReschedulingStatus>("Status"));
             t.HasCheckConstraint(

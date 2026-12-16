@@ -1,0 +1,32 @@
+# Plan de despliegue en Render (Blueprint):
+#   render.com → New → Blueprint → conecta el repo y esta rama.
+# El servicio web compila el Dockerfile de la raíz y la base de datos
+# PostgreSQL se aprovisiona aparte y se enlaza por ConnectionStrings.
+databases:
+  - name: smart-routes-db
+    plan: free
+    databaseName: smartroutes
+    user: smartroutes
+    region: oregon
+
+services:
+  - type: web
+    name: smart-routes
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Aplica migraciones y siembra los usuarios demo al arrancar.
+      # Ponlo en "false" cuando la base ya esté inicializada.
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: ConnectionStrings__smart-routes-db
+        fromDatabase:
+          name: smart-routes-db
+          property: connectionString
+      - key: Jwt__Key
+        generateValue: true

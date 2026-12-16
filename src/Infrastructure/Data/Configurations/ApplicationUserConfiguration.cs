@@ -14,6 +14,6 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         // Email is unique because it is used as the login credential (3.1).
         builder.HasIndex(u => u.Email)
             .IsUnique()
-            .HasFilter("[Email] IS NOT NULL");
+            .HasFilter("\"Email\" IS NOT NULL");
     }
 }

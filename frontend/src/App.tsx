@@ -7,6 +7,8 @@ import { ToastProvider } from './components/ui/Toast'
 import { ThemeProvider } from './features/theme/ThemeProvider'
 import { LanguageProvider } from './features/i18n/LanguageProvider'
 import { AuthProvider } from './features/auth/AuthProvider'
+import { MusicProvider } from './features/music/MusicProvider'
+import { MusicPlayer } from './features/music/MusicPlayer'
 import { RequireAuth, RequireGuest, RequireRole } from './routes/guards'
 import { AuthLayout } from './pages/auth/AuthLayout'
 import { AppShell } from './components/layout/AppShell'
@@ -55,6 +57,7 @@ export default function App() {
             <LanguageProvider>
               <BrowserRouter>
                 <AuthProvider>
+                <MusicProvider>
                 <Suspense fallback={<div className="p-8 text-center text-sm text-neutral-500" role="status">{t('common.loadingPage')}</div>}>
                 <Routes>
                   <Route element={<AuthLayout />}>
@@ -101,6 +104,8 @@ export default function App() {
                   </Route>
                 </Routes>
                 </Suspense>
+                <MusicPlayer />
+                </MusicProvider>
                 </AuthProvider>
               </BrowserRouter>
             </LanguageProvider>

@@ -1177,3 +1177,26 @@ html.dark .ring-rose-200,
 html.dark .ring-emerald-200 {
   box-shadow: 0 0 0 1px #334155 !important;
 }
+
+/* Ecualizador del reproductor de música */
+@keyframes music-eq {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+.music-eq__bar {
+  height: 30%;
+  animation: music-eq 800ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-eq__bar {
+    height: 60%;
+    animation: none;
+  }
+}

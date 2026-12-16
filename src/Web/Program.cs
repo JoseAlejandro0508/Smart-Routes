@@ -1,5 +1,6 @@
 using Smart_Routes.Infrastructure.Data;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,20 @@ builder.AddWebServices();
 
 var app = builder.Build();
 
+// Render terminates TLS and forwards the request over HTTP, so the original scheme
+// arrives in X-Forwarded-Proto. Without trusting it, UseHttpsRedirection would loop
+// and the refresh cookie would not be marked Secure.
+if (!app.Environment.IsDevelopment())
+{
+    var forwardedHeaders = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    };
+    forwardedHeaders.KnownIPNetworks.Clear();
+    forwardedHeaders.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwardedHeaders);
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -23,6 +38,13 @@ else
     app.UseHttpsRedirection();
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+
+    // Containers have no developer machine to run `dotnet ef database update`: the flag applies
+    // the pending migrations and seeds the demo data on startup (Render sets it).
+    if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+    {
+        await app.InitialiseDatabaseAsync();
+    }
 }
 
 

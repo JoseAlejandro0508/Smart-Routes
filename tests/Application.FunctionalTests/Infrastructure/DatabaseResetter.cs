@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using Respawn;
 using System.Data.Common;
 
@@ -17,7 +17,7 @@ internal sealed class DatabaseResetter : IAsyncDisposable
 
     public static async Task<DatabaseResetter> CreateAsync(string connectionString)
     {
-        var connection = new SqlConnection(connectionString);
+        var connection = new NpgsqlConnection(connectionString);
 
         await connection.OpenAsync();
         var respawner = await Respawner.CreateAsync(connection);

@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Smart_Routes.Application.Common.Exceptions;
@@ -12,7 +12,7 @@ using Smart_Routes.Infrastructure.Data;
 namespace Smart_Routes.Application.FunctionalTests.Integrity;
 
 /// <summary>
-/// The multi-table rules of the report (3.1-3.3) live in SQL Server triggers, so only a real
+/// The multi-table rules of the report (3.1-3.3) live in PostgreSQL triggers, so only a real
 /// database proves them: each test inserts a row that breaks one rule with direct SQL and checks
 /// that the trigger of that rule rejects it (issues #9, #11, #14-#18).
 /// </summary>
@@ -112,10 +112,10 @@ public class MultiTableTriggerTests : TestBase
     {
         var secondRoute = await AddRouteAsync(_deliveryPersonId);
 
-        var error = await RawInsertFailsAsync($"INSERT INTO RouteOrders (RouteId, OrderId) VALUES ({secondRoute}, {_orderId})");
+        var error = await RawInsertFailsAsync($"INSERT INTO \"RouteOrders\" (\"RouteId\", \"OrderId\") VALUES ({secondRoute}, {_orderId})");
 
-        error.Number.ShouldBe(50100);
-        error.Message.ShouldContain("vigente");
+        error.SqlState.ShouldBe("SR100");
+        error.MessageText.ShouldContain("vigente");
     }
 
     [Test]
@@ -126,17 +126,17 @@ public class MultiTableTriggerTests : TestBase
         var uncoveredStop = new Stop { Address = "Fuera del centro", ZoneId = uncoveredZone.Id };
         await TestApp.AddAsync(uncoveredStop);
 
-        var error = await RawInsertFailsAsync($"INSERT INTO RouteStops (RouteId, StopId, VisitOrder) VALUES ({_routeId}, {uncoveredStop.Id}, 99)");
+        var error = await RawInsertFailsAsync($"INSERT INTO \"RouteStops\" (\"RouteId\", \"StopId\", \"VisitOrder\") VALUES ({_routeId}, {uncoveredStop.Id}, 99)");
 
-        error.Number.ShouldBe(50101);
+        error.SqlState.ShouldBe("SR101");
     }
 
     [Test]
     public async Task AStopWithoutOrdersInTheRouteCannotBeAdded()
     {
-        var error = await RawInsertFailsAsync($"INSERT INTO RouteStops (RouteId, StopId, VisitOrder) VALUES ({_routeId}, {_secondStopId}, 98)");
+        var error = await RawInsertFailsAsync($"INSERT INTO \"RouteStops\" (\"RouteId\", \"StopId\", \"VisitOrder\") VALUES ({_routeId}, {_secondStopId}, 98)");
 
-        error.Number.ShouldBe(50102);
+        error.SqlState.ShouldBe("SR102");
     }
 
     [Test]
@@ -145,10 +145,10 @@ public class MultiTableTriggerTests : TestBase
         var earlier = _routeCreated.AddMinutes(-1).ToString("O");
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Reviews (Decision, SupervisorId, RouteId, Created, LastModified) " +
-            $"VALUES (0, '{_supervisorId}', {_routeId}, '{earlier}', SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reviews\" (\"Decision\", \"SupervisorId\", \"RouteId\", \"Created\", \"LastModified\") " +
+            $"VALUES (0, '{_supervisorId}', {_routeId}, '{earlier}', now())");
 
-        error.Number.ShouldBe(50107);
+        error.SqlState.ShouldBe("SR107");
     }
 
     [Test]
@@ -157,10 +157,10 @@ public class MultiTableTriggerTests : TestBase
         await ApproveAsync(_routeId, _routeCreated.AddMinutes(1));
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Reviews (Decision, SupervisorId, RouteId, Created, LastModified) " +
-            $"VALUES (0, '{_supervisorId}', {_routeId}, '{_routeCreated.AddMinutes(1):O}', SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reviews\" (\"Decision\", \"SupervisorId\", \"RouteId\", \"Created\", \"LastModified\") " +
+            $"VALUES (0, '{_supervisorId}', {_routeId}, '{_routeCreated.AddMinutes(1):O}', now())");
 
-        error.Number.ShouldBe(50108);
+        error.SqlState.ShouldBe("SR108");
     }
 
     [Test]
@@ -169,10 +169,10 @@ public class MultiTableTriggerTests : TestBase
         var route = await AddRouteAsync(_otherDeliveryPersonId);
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Reviews (Decision, SupervisorId, RouteId, Created, LastModified) " +
-            $"VALUES (0, '{_supervisorId}', {route}, '{DateTimeOffset.UtcNow.AddMinutes(1):O}', SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reviews\" (\"Decision\", \"SupervisorId\", \"RouteId\", \"Created\", \"LastModified\") " +
+            $"VALUES (0, '{_supervisorId}', {route}, '{DateTimeOffset.UtcNow.AddMinutes(1):O}', now())");
 
-        error.Number.ShouldBe(50105);
+        error.SqlState.ShouldBe("SR105");
     }
 
     [Test]
@@ -182,10 +182,10 @@ public class MultiTableTriggerTests : TestBase
         var secondRoute = await AddRouteAsync(_deliveryPersonId);
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Reviews (Decision, SupervisorId, RouteId, Created, LastModified) " +
-            $"VALUES (0, '{_supervisorId}', {secondRoute}, '{DateTimeOffset.UtcNow.AddMinutes(2):O}', SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reviews\" (\"Decision\", \"SupervisorId\", \"RouteId\", \"Created\", \"LastModified\") " +
+            $"VALUES (0, '{_supervisorId}', {secondRoute}, '{DateTimeOffset.UtcNow.AddMinutes(2):O}', now())");
 
-        error.Number.ShouldBe(50106);
+        error.SqlState.ShouldBe("SR106");
     }
 
     [Test]
@@ -206,21 +206,21 @@ public class MultiTableTriggerTests : TestBase
         await TestApp.AddAsync(otherCriterion);
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Routes (ScheduledDate, GeneratorCoordinatorId, DistributionCenterId, DeliveryPersonId, BalanceCriterionId, OriginReviewId, Created, LastModified) " +
-            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_centerId}, '{_deliveryPersonId}', {otherCriterion.Id}, {review.Id}, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Routes\" (\"ScheduledDate\", \"GeneratorCoordinatorId\", \"DistributionCenterId\", \"DeliveryPersonId\", \"BalanceCriterionId\", \"OriginReviewId\", \"Created\", \"LastModified\") " +
+            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_centerId}, '{_deliveryPersonId}', {otherCriterion.Id}, {review.Id}, now(), now())");
 
-        error.Number.ShouldBe(50103);
+        error.SqlState.ShouldBe("SR103");
 
         // A different center is rejected too.
         var centerError = await RawInsertFailsAsync(
-            $"INSERT INTO Routes (ScheduledDate, GeneratorCoordinatorId, DistributionCenterId, DeliveryPersonId, BalanceCriterionId, OriginReviewId, Created, LastModified) " +
-            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_otherCenterId}, '{_deliveryPersonId}', {_criterionId}, {review.Id}, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())");
-        centerError.Number.ShouldBe(50103);
+            $"INSERT INTO \"Routes\" (\"ScheduledDate\", \"GeneratorCoordinatorId\", \"DistributionCenterId\", \"DeliveryPersonId\", \"BalanceCriterionId\", \"OriginReviewId\", \"Created\", \"LastModified\") " +
+            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_otherCenterId}, '{_deliveryPersonId}', {_criterionId}, {review.Id}, now(), now())");
+        centerError.SqlState.ShouldBe("SR103");
 
         // The same center and the criterion of the review are accepted.
         await RawExecuteAsync(
-            $"INSERT INTO Routes (ScheduledDate, GeneratorCoordinatorId, DistributionCenterId, DeliveryPersonId, BalanceCriterionId, OriginReviewId, Created, LastModified) " +
-            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_centerId}, '{_deliveryPersonId}', {_criterionId}, {review.Id}, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Routes\" (\"ScheduledDate\", \"GeneratorCoordinatorId\", \"DistributionCenterId\", \"DeliveryPersonId\", \"BalanceCriterionId\", \"OriginReviewId\", \"Created\", \"LastModified\") " +
+            $"VALUES ('{Tomorrow:O}', '{_coordinatorId}', {_centerId}, '{_deliveryPersonId}', {_criterionId}, {review.Id}, now(), now())");
     }
 
     [Test]
@@ -230,10 +230,10 @@ public class MultiTableTriggerTests : TestBase
         await ApproveAsync(_routeId, approvedAt);
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO DeliveryRecords (DeliveredAt, Result, RouteId, OrderId, Created, LastModified) " +
-            $"VALUES ('{approvedAt.AddMinutes(-1):O}', 0, {_routeId}, {_orderId}, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"DeliveryRecords\" (\"DeliveredAt\", \"Result\", \"RouteId\", \"OrderId\", \"Created\", \"LastModified\") " +
+            $"VALUES ('{approvedAt.AddMinutes(-1):O}', 0, {_routeId}, {_orderId}, now(), now())");
 
-        error.Number.ShouldBe(50109);
+        error.SqlState.ShouldBe("SR109");
     }
 
     [Test]
@@ -243,10 +243,10 @@ public class MultiTableTriggerTests : TestBase
         await ApproveAsync(_routeId, approvedAt);
 
         var error = await RawInsertFailsAsync(
-            $"INSERT INTO Reschedulings (RequestDate, Reason, Status, RouteId, OrderId, ResolverCoordinatorId, Created, LastModified) " +
-            $"VALUES ('{approvedAt.AddMinutes(-1):O}', 'Calle cerrada', 0, {_routeId}, {_orderId}, '{_coordinatorId}', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reschedulings\" (\"RequestDate\", \"Reason\", \"Status\", \"RouteId\", \"OrderId\", \"ResolverCoordinatorId\", \"Created\", \"LastModified\") " +
+            $"VALUES ('{approvedAt.AddMinutes(-1):O}', 'Calle cerrada', 0, {_routeId}, {_orderId}, '{_coordinatorId}', now(), now())");
 
-        error.Number.ShouldBe(50111);
+        error.SqlState.ShouldBe("SR111");
     }
 
     [Test]
@@ -255,7 +255,7 @@ public class MultiTableTriggerTests : TestBase
         using var lockedScope = FunctionalTestSetup.ScopeFactory.CreateScope();
         var lockedContext = lockedScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await using var transaction = await lockedContext.Database.BeginTransactionAsync();
-        var lockSql = "SELECT 1 FROM Routes WITH (UPDLOCK, HOLDLOCK) WHERE Id = " + _routeId;
+        var lockSql = "SELECT 1 FROM \"Routes\" WHERE \"Id\" = " + _routeId + " FOR UPDATE";
         await lockedContext.Database.ExecuteSqlRawAsync(lockSql);
 
         try
@@ -315,8 +315,8 @@ public class MultiTableTriggerTests : TestBase
 
     private Task ApproveAsync(int routeId, DateTimeOffset created) =>
         RawExecuteAsync(
-            $"INSERT INTO Reviews (Decision, SupervisorId, RouteId, Created, LastModified) " +
-            $"VALUES (0, '{_supervisorId}', {routeId}, '{created:O}', SYSDATETIMEOFFSET())");
+            $"INSERT INTO \"Reviews\" (\"Decision\", \"SupervisorId\", \"RouteId\", \"Created\", \"LastModified\") " +
+            $"VALUES (0, '{_supervisorId}', {routeId}, '{created:O}', now())");
 
     private static async Task RawExecuteAsync(string sql)
     {
@@ -325,7 +325,7 @@ public class MultiTableTriggerTests : TestBase
         await context.Database.ExecuteSqlRawAsync(sql);
     }
 
-    private static async Task<SqlException> RawInsertFailsAsync(string sql)
+    private static async Task<PostgresException> RawInsertFailsAsync(string sql)
     {
         using var scope = FunctionalTestSetup.ScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -334,13 +334,13 @@ public class MultiTableTriggerTests : TestBase
         {
             await context.Database.ExecuteSqlRawAsync(sql);
         }
-        catch (SqlException exception)
+        catch (PostgresException exception)
         {
             return exception;
         }
-        catch (DbUpdateException exception) when (exception.InnerException is SqlException sqlException)
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgresException)
         {
-            return sqlException;
+            return postgresException;
         }
 
         throw new AssertionException($"The insert did not fail: {sql}");

@@ -494,3 +494,6 @@ $RECYCLE.BIN/
 
 # Agent Teams Lite local artifacts
 /.atl/
+
+# API keys y secretos locales (Render, etc.)
+.secrets/

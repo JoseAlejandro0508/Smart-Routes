@@ -15,6 +15,20 @@ public class FunctionalTestSetup
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
+        // Escape hatch: when a PostgreSQL connection string is provided, the tests use it
+        // directly instead of starting the Aspire TestAppHost (useful when DCP cannot run,
+        // for example on a CI machine without the Aspire container runtime).
+        var providedConnectionString = Environment.GetEnvironmentVariable("SMART_ROUTES_TEST_DB");
+
+        if (!string.IsNullOrWhiteSpace(providedConnectionString))
+        {
+            ConnectionString = providedConnectionString;
+            _factory = new WebApiFactory(ConnectionString);
+            ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
+            DbResetter = await DatabaseResetter.CreateAsync(ConnectionString);
+            return;
+        }
+
         // SQL Server needs around 80 seconds to accept connections on a cold start (it upgrades
         // msdb on first boot), so the original 60-second budget aborted before it was healthy.
         var cts = new CancellationTokenSource(TimeSpan.FromMinutes(4));

@@ -91,6 +91,13 @@
     "dark": "Modo oscuro",
     "light": "Modo claro"
   },
+  "music": {
+    "mute": "Silenciar música",
+    "unmute": "Activar música",
+    "previous": "Canción anterior",
+    "next": "Siguiente canción",
+    "volume": "Volumen"
+  },
   "auth": {
     "login": {
       "title": "Bienvenido de nuevo.",
@@ -230,6 +237,11 @@
     "greeting": "Hola{{name}}",
     "greetingName": ", {{name}}",
     "subtitle": "Este es tu resumen operativo de Smart Routes.",
+    "flipCard": {
+      "label": "Tarjeta de bienvenida",
+      "front": "Smart Routes",
+      "back": "Rutas en vivo"
+    },
     "kpis": {
       "totalOrders": "Pedidos registrados",
       "activeRoutes": "Rutas activas",

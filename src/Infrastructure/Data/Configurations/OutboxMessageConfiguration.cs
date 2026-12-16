@@ -24,6 +24,6 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
 
         // The worker only reads pending rows, oldest first.
         builder.HasIndex(message => new { message.ProcessedOn, message.OccurredOn })
-            .HasFilter("[ProcessedOn] IS NULL");
+            .HasFilter("\"ProcessedOn\" IS NULL");
     }
 }

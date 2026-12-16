@@ -1,8 +1,8 @@
 using Smart_Routes.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Smart_Routes.Web.Infrastructure;
 
@@ -14,7 +14,7 @@ namespace Smart_Routes.Web.Infrastructure;
 /// </summary>
 /// <remarks>
 /// Database errors raised by the integrity triggers or by the unique indexes become a 409 Conflict
-/// with the message of the trigger, so a rule enforced in SQL Server is reported like any other
+/// with the message of the trigger, so a rule enforced in PostgreSQL is reported like any other
 /// conflict instead of a 500.
 /// </remarks>
 public class ProblemDetailsExceptionHandler : IExceptionHandler
@@ -49,17 +49,17 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
                 Title = "Conflict",
                 Detail = ce.Message
             }),
-            // Integrity trigger (report 3.1-3.3): THROW with a number from 50000 up.
-            DbUpdateException { InnerException: SqlException sql } when sql.Number >= 50000 =>
+            // Integrity trigger (report 3.1-3.3): RAISE EXCEPTION in PL/pgSQL with an "SR" SQLSTATE.
+            DbUpdateException { InnerException: PostgresException pg } when pg.SqlState.StartsWith("SR", StringComparison.Ordinal) =>
                 (StatusCodes.Status409Conflict, new ProblemDetails
                 {
                     Status = StatusCodes.Status409Conflict,
                     Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
                     Title = "Conflict",
-                    Detail = sql.Message.Trim()
+                    Detail = pg.MessageText.Trim()
                 }),
             // Unique index (duplicate prevention of orders, one record per order-in-route, ...).
-            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } } =>
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                 (StatusCodes.Status409Conflict, new ProblemDetails
                 {
                     Status = StatusCodes.Status409Conflict,

@@ -44,7 +44,7 @@ public sealed class OutboxDispatcher
     /// <returns>Number of messages processed (applied or failed).</returns>
     public async Task<int> ProcessPendingAsync(CancellationToken cancellationToken)
     {
-        // SQL Server retries transient failures, so the batch transaction must run inside the
+        // PostgreSQL retries transient failures, so the batch transaction must run inside the
         // execution strategy. With a non-relational store the strategy just runs the operation.
         var strategy = _context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(() => ProcessBatchAsync(cancellationToken));
@@ -107,8 +107,8 @@ public sealed class OutboxDispatcher
     }
 
     /// <summary>
-    /// Takes a batch of pending messages. On SQL Server the rows keep an update lock until the
-    /// transaction ends, and READPAST lets other workers take different rows.
+    /// Takes a batch of pending messages. In PostgreSQL the rows keep a FOR UPDATE lock until the
+    /// transaction ends, and SKIP LOCKED lets other workers take different rows.
     /// </summary>
     private async Task<List<OutboxMessage>> ClaimAsync(CancellationToken cancellationToken)
     {
@@ -116,8 +116,8 @@ public sealed class OutboxDispatcher
         {
             return await _context.OutboxMessages
                 .FromSqlRaw(
-                    "SELECT TOP ({0}) * FROM [OutboxMessages] WITH (UPDLOCK, ROWLOCK, READPAST) " +
-                    "WHERE [ProcessedOn] IS NULL ORDER BY [OccurredOn]",
+                    "SELECT * FROM \"OutboxMessages\" WHERE \"ProcessedOn\" IS NULL " +
+                    "ORDER BY \"OccurredOn\" FOR UPDATE SKIP LOCKED LIMIT {0}",
                     _options.BatchSize)
                 .ToListAsync(cancellationToken);
         }

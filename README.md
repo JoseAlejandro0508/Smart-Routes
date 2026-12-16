@@ -113,5 +113,56 @@ To run the tests:
 dotnet test
 ```
 
+## Despliegue en Render (rama `PostGreeSQL`)
+
+Render no ofrece SQL Server, así que esta rama usa **PostgreSQL** (Npgsql) y deja todo listo para desplegar:
+
+- `Dockerfile`: compila el frontend (Vite) y el backend (.NET 10) en una sola imagen; el API sirve la SPA desde `wwwroot`.
+- `render.yaml`: Blueprint con un servicio web Docker y una base PostgreSQL, ambos en plan free.
+- `Database__MigrateOnStartup=true`: al arrancar aplica las migraciones y siembra los datos demo.
+
+### Desde el dashboard
+
+1. En [render.com](https://render.com): **New → Blueprint** y conecta el repo `JoseAlejandro0508/Smart-Routes` en la rama `PostGreeSQL`.
+2. Render lee `render.yaml`, crea la base y el servicio, y lanza el primer deploy.
+3. Abre la URL del servicio: `/` es la app y `/scalar` la referencia de la API.
+
+### Desde el CLI
+
+```bash
+# Instalación (Linux/macOS)
+curl -fsSL https://raw.githubusercontent.com/render-oss/cli/refs/heads/main/bin/install.sh | sh
+
+# La API key se genera en Dashboard → Account Settings → API Keys
+export RENDER_API_KEY=rnd_...
+render workspace set
+
+# Validar el blueprint
+render blueprints validate render.yaml
+
+# Base de datos (misma versión que se probó localmente)
+render pg create --name smart-routes-db --plan free --region oregon --version 17 --confirm
+render pg get smart-routes-db --include-sensitive-connection-info
+
+# Servicio web Docker desde el repo
+render services create --name smart-routes --type web_service \
+  --repo https://github.com/JoseAlejandro0508/Smart-Routes --branch PostGreeSQL \
+  --runtime docker --region oregon --plan free \
+  --env-var ASPNETCORE_ENVIRONMENT=Production \
+  --env-var Database__MigrateOnStartup=true \
+  --env-var "ConnectionStrings__smart-routes-db=<cadena de la base>" \
+  --env-var "Jwt__Key=<secreto largo>"
+```
+
+Con el servicio ya creado:
+
+```bash
+render services                        # lista los recursos y sus IDs
+render deploys create <srv-id> --wait  # despliega y espera el resultado
+render logs -r <srv-id> --tail         # logs en vivo
+```
+
+> Notas del plan free: el servicio web se duerme tras 15 minutos sin uso (el primer arranque tarda ~1 minuto) y la base PostgreSQL gratuita expira a los 30 días de creada. Para la entrega del proyecto alcanza; para uso continuo hay que pasar a un plan pago.
+
 ## Help
 To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.

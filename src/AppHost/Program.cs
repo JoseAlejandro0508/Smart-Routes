@@ -5,9 +5,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 builder.AddAzureContainerAppEnvironment("aca-env");
 
 var databaseServer = builder
-    .AddAzureSqlServer(Services.DatabaseServer)
-    .RunAsContainer(container => 
-        container.WithLifetime(ContainerLifetime.Persistent))
+    .AddPostgres(Services.DatabaseServer)
     .AddDatabase(Services.Database);
 
 // Operational state (issue #19): delivery availability and stop status live here, not in SQL.

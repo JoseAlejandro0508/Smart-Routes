@@ -1,0 +1,15 @@
+# Contexto de build mínimo: lo que no entra al contenedor.
+.git
+.github
+.devcontainer
+.aspire
+.vscode
+artifacts
+docs
+tests
+**/bin
+**/obj
+**/node_modules
+frontend/dist
+*.md
+!frontend/public/music/README.md
