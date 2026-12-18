@@ -80,9 +80,6 @@ done
   env ASPNETCORE_ENVIRONMENT=Development \
     "ConnectionStrings__smart-routes-db=$CONNECTION_STRING" \
     OpenApiGenerateDocumentsOnBuild=false \
-    Email__Provider=Log Sms__Provider=Log \
-    "Cors__AllowedOrigins__0=http://localhost:$WEB_PORT" \
-    "Cors__AllowedOrigins__1=http://127.0.0.1:$WEB_PORT" \
     dotnet run --project src/Web --no-launch-profile --urls "http://localhost:$API_PORT"
 ) &
 API_PID=$!
