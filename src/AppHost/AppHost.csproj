@@ -5,6 +5,8 @@
     <RootNamespace>Smart_Routes.AppHost</RootNamespace>
     <AssemblyName>Smart_Routes.AppHost</AssemblyName>
     <UserSecretsId>8f68bd85-ccdf-47a8-adc9-ca2b28d2396b</UserSecretsId>
+    <!-- AddDockerfileBuilder (publish del frontend a compose) es API experimental en Aspire 13.x -->
+    <NoWarn>$(NoWarn);ASPIREDOCKERFILEBUILDER001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +15,8 @@
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Aspire.Hosting.Azure.Sql" />
     <PackageReference Include="Aspire.Hosting.Redis" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <PackageReference Include="Aspire.Hosting.Docker" />
     <PackageReference Include="MessagePack" />
   </ItemGroup>
 
