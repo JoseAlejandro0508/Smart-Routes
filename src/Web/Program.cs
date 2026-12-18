@@ -1,11 +1,28 @@
 using Smart_Routes.Infrastructure.Data;
+using Smart_Routes.Web.DataProtection;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.AddServiceDefaults();
+
+// DataProtection: si se define DATA_PROTECTION_MASTER_KEY en Render, las claves de
+// protección se cifran con ella y sobreviven a un redeploy (sin ella, se generan
+// de nuevo en cada contenedor e invalidan cookies/sesiones).
+var dataProtectionMasterKey = builder.Configuration["DATA_PROTECTION_MASTER_KEY"];
+builder.Services.AddDataProtection()
+    .SetApplicationName("SmartRoutes")
+    .SetDefaultKeyLifetime(TimeSpan.FromDays(90));
+
+if (!string.IsNullOrWhiteSpace(dataProtectionMasterKey))
+{
+    builder.Services.Configure<KeyManagementOptions>(options =>
+        options.XmlEncryptor = new EnvironmentVariableXmlEncryptor());
+}
 
 builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
