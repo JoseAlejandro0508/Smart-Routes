@@ -2,6 +2,34 @@
 
 The project was generated using the [Clean.Architecture.Solution.Template](https://github.com/jasontaylordev/CleanArchitecture) version 10.8.0.
 
+## Online deployment and test accounts
+
+The deployed application is available at <https://smart-routes-8nik.onrender.com>. Both database
+seeders run on startup in every environment, so the online instance already contains the demo
+accounts listed below and a reviewer can sign in directly without registering.
+
+| Email | Password | Role | Second factor |
+|---|---|---|---|
+| `carlos@demo.dev` | `Password123!` | Administrador | None |
+| `ana@demo.dev` | `Password123!` | Coordinador Logístico | None |
+| `sofia@demo.dev` | `Password123!` | Supervisor de Operaciones | TOTP, authenticator key `JBSWY3DPEHPK3PXP` |
+| `marco@demo.dev` | `Password123!` | Repartidor | None |
+| `pedro@demo.dev` | `Password123!` | Coordinador Logístico | None |
+| `raul@demo.dev` | `Password123!` | Supervisor de Operaciones | None |
+| `laura@demo.dev` | `Password123!` | Repartidor | None |
+| `diego@demo.dev` | `Password123!` | Repartidor | None |
+| `elena@demo.dev` | `Password123!` | Repartidor | None |
+| `admin@smartroutes.dev` | `Admin123!` | Administrador | One-time SMS code (phone `+52 55 0000 0001`) |
+
+Sign-in behavior of the demo accounts:
+
+- The nine `@demo.dev` accounts are pre-verified and sign in with email and password only. The
+  exception is `sofia@demo.dev`, which additionally asks for a TOTP code that any authenticator
+  app generates from the key above.
+- `admin@smartroutes.dev` asks for a one-time code after the password. When no SMTP or Twilio
+  credentials are configured, the delivery provider falls back to log mode and the code is
+  shown on the verification screen, so the account remains usable by reviewers.
+
 ## Build
 
 Run `dotnet build` to build the solution.
