@@ -1,0 +1,9 @@
+# Artefactos de compilación de LaTeX
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+main.pdf
