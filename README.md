@@ -2,6 +2,34 @@
 
 The project was generated using the [Clean.Architecture.Solution.Template](https://github.com/jasontaylordev/CleanArchitecture) version 10.8.0.
 
+## Online deployment and test accounts
+
+The deployed application is available at <https://smart-routes-8nik.onrender.com>. Both database
+seeders run on startup in every environment, so the online instance already contains the demo
+accounts listed below and a reviewer can sign in directly without registering.
+
+| Email | Password | Role | Second factor |
+|---|---|---|---|
+| `carlos@demo.dev` | `Password123!` | Administrador | None |
+| `ana@demo.dev` | `Password123!` | Coordinador Logístico | None |
+| `sofia@demo.dev` | `Password123!` | Supervisor de Operaciones | TOTP, authenticator key `JBSWY3DPEHPK3PXP` |
+| `marco@demo.dev` | `Password123!` | Repartidor | None |
+| `pedro@demo.dev` | `Password123!` | Coordinador Logístico | None |
+| `raul@demo.dev` | `Password123!` | Supervisor de Operaciones | None |
+| `laura@demo.dev` | `Password123!` | Repartidor | None |
+| `diego@demo.dev` | `Password123!` | Repartidor | None |
+| `elena@demo.dev` | `Password123!` | Repartidor | None |
+| `admin@smartroutes.dev` | `Admin123!` | Administrador | One-time SMS code (phone `+52 55 0000 0001`) |
+
+Sign-in behavior of the demo accounts:
+
+- The nine `@demo.dev` accounts are pre-verified and sign in with email and password only. The
+  exception is `sofia@demo.dev`, which additionally asks for a TOTP code that any authenticator
+  app generates from the key above.
+- `admin@smartroutes.dev` asks for a one-time code after the password. When no SMTP or Twilio
+  credentials are configured, the delivery provider falls back to log mode and the code is
+  shown on the verification screen, so the account remains usable by reviewers.
+
 ## Build
 
 Run `dotnet build` to build the solution.
@@ -112,6 +140,33 @@ To run the tests:
 ```bash
 dotnet test
 ```
+
+### Requisitos
+
+- **SDK .NET 10.0.x** (ver `global.json`).
+- **Docker** en marcha: el `AppHost` levanta SQL Server en contenedor y los tests funcionales/aceptación usan Aspire.
+- **Navegador de Playwright**: `pwsh tests/Web.AcceptanceTests/bin/Debug/net10.0/playwright.ps1 install chromium` (en Windows, `powershell` en lugar de `pwsh`).
+
+### Ejecutar por proyectos
+
+```powershell
+pwsh scripts/test.ps1               # todos los proyectos
+pwsh scripts/test.ps1 -SoloUnitarios  # sin Docker / sin navegador
+dotnet tool restore                # instala dotnet-ef desde .config/dotnet-tools.json
+```
+
+Si los paquetes siguen con avisos `NU1902/NU1903/NU1904` y `TreatWarningsAsErrors=true`, el script ya pasa `-p:NuGetAudit=false`. La solución definitiva es actualizar las versiones vulnerables en `Directory.Packages.props`.
+
+### Mover cachés a otro disco (opcional)
+
+```powershell
+setx NUGET_PACKAGES D:\SmartRoutes-tools\nuget
+setx PLAYWRIGHT_BROWSERS_PATH D:\SmartRoutes-tools\pw-browsers
+setx TMP D:\SmartRoutes-tools\tmp
+setx TEMP D:\SmartRoutes-tools\tmp
+```
+
+También está preparado un **devcontainer** (`mcr.microsoft.com/devcontainers/dotnet:10.0` + docker-in-docker) que instala las herramientas automáticamente al abrir el repo en VS Code.
 
 ## Help
 To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.

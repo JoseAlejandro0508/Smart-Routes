@@ -1,0 +1,1866 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Paquetes
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,backgrounds,fit}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlength{\parskip}{0.4em}
+
+% ------------------------------------------------------------
+% Datos del proyecto (editar aquí)
+% ------------------------------------------------------------
+\newcommand{\NombreSistema}{Smart Routes}
+\newcommand{\NombreEquipo}{Digimons}
+\newcommand{\IntegranteA}{José Alejandro Albanés Febles}
+\newcommand{\IntegranteB}{Manuel Enrique Cardoso Martínez}
+\newcommand{\IntegranteC}{Jorge Luis Herrera Cecilia}
+\newcommand{\IntegranteD}{Leonardo Peláez Ascención}
+\newcommand{\IntegranteE}{Karla Díaz Saura}
+\newcommand{\Repositorio}{https://github.com/JoseAlejandro0508/Smart\_Routes}
+\newcommand{\Despliegue}{https://smart-routes-8nik.onrender.com}
+
+% ------------------------------------------------------------
+% Estilos
+% ------------------------------------------------------------
+\definecolor{azul}{RGB}{31,78,121}
+\definecolor{gris}{RGB}{110,110,110}
+\definecolor{fondo}{RGB}{246,246,246}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Informe Técnico de Software}
+\fancyhead[R]{\small\color{gris}\NombreSistema{} v1.0}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Columnas y utilidades para tablas
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\ubrk}{\textunderscore\allowbreak}
+\newcommand{\campo}[1]{\textnormal{\ttfamily\let\_\ubrk #1}}
+\newcommand{\tabla}[1]{\textsf{\bfseries\let\_\ubrk #1}}
+\renewcommand{\arraystretch}{1.3}
+
+% Estilo de listados
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{fondo},
+  breaklines=true,
+  frame=single,
+  framerule=0pt,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+% ------------------------------------------------------------
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \vspace*{1.2cm}
+    {\color{gris}\large Documento Técnico}\\[0.4cm]
+    {\color{azul}\Huge \textbf{Informe Técnico de Software}}\\[1.2cm]
+    {\color{azul}\rule{\textwidth}{1pt}}\\[0.8cm]
+    {\Large \textbf{Proyecto: \NombreSistema{} v1.0}}\\[0.4cm]
+    {\Large Gestión para la generación automática de rutas de reparto}\\[0.8cm]
+    {\color{azul}\rule{\textwidth}{1pt}}\\[1.0cm]
+
+    \begin{tabular}{ll}
+      \textbf{Organización:} & Universidad de La Habana \\
+                             & Facultad de Matemática y Computación (MATCOM) \\
+      \textbf{Asignaturas:}  & Ingeniería de Software · Bases de Datos II \\
+      \textbf{Curso:}        & 2026--2027 \\
+      \textbf{Equipo:}       & \NombreEquipo \\
+      \textbf{Fecha:}        & 17 de diciembre de 2026 \\
+      \textbf{Clasificación:} & Público \\
+    \end{tabular}
+
+    \vspace{1.4cm}
+    \begin{tabular}{l}
+      \textbf{Integrantes:}\\[0.3em]
+      \IntegranteA\\
+      \IntegranteB\\
+      \IntegranteC\\
+      \IntegranteD\\
+      \IntegranteE\\
+    \end{tabular}
+
+    \vfill
+    \begin{tabular}{ll}
+      \textbf{Repositorio:} & \campo{github.com/JoseAlejandro0508/Smart\_Routes} \\
+      \textbf{Despliegue:}  & \campo{smart-routes-8nik.onrender.com} \\
+    \end{tabular}
+  \end{center}
+\end{titlepage}
+
+% ============================================================
+% ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ============================================================
+% CONTROL DE VERSIONES
+% ============================================================
+\section*{Control de Versiones}
+\addcontentsline{toc}{section}{Control de Versiones}
+
+Cada cambio significativo del documento se registra con numeración semántica
+\campo{MAJOR.MINOR.PATCH}, con autor, fecha y descripción. La trazabilidad del
+código fuente se mantiene en el repositorio de Git mediante la convención de
+\emph{Conventional Commits} y revisiones obligatorias por \emph{pull requests}.
+
+\begin{table}[h]
+\centering
+\caption{Historial de cambios del documento}
+\begin{tabularx}{\textwidth}{lllY}
+\toprule
+\textbf{Versión} & \textbf{Fecha} & \textbf{Autor} & \textbf{Descripción del cambio} \\
+\midrule
+1.0.0 & 17/12/2026 & Equipo \NombreEquipo{} & Emisión inicial del informe técnico
+correspondiente a la versión 1.0 del sistema. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 1. RESUMEN EJECUTIVO
+% ============================================================
+\section{Resumen Ejecutivo}
+
+\NombreSistema{} es una aplicación web que resuelve la gestión de la generación
+automática de rutas de reparto para una empresa de logística de última milla.
+El sistema administra los pedidos y sus paradas de destino, los centros de
+distribución con sus zonas y programas logísticos, la clasificación de los
+pedidos por zona, tipo de entrega y prioridad, y el ciclo completo de la ruta:
+generación automática conforme a criterios de equilibrio parametrizables,
+revisión y aprobación por el supervisor de operaciones, ejecución por los
+repartidores y registro de entregas, reprogramaciones y reportes analíticos.
+
+La solución se construyó sobre una arquitectura limpia (\emph{Clean
+Architecture}) en \texttt{.NET~10} con \texttt{ASP.NET Core}, organizada en las
+capas de dominio, aplicación, infraestructura y presentación, con
+dependencias dirigidas hacia el dominio. El \emph{frontend} es una aplicación
+de página única (\emph{SPA}) en \texttt{React~19} con \texttt{TypeScript},
+generada por \texttt{Vite}. La persistencia relacional reside en
+\texttt{SQL Server} bajo un esquema validado en tercera forma normal con
+pérdida-less join (PLJ) y preservación de dependencias funcionales (PPDF),
+mientras que el estado operativo transitorio ---disponibilidad de repartidores
+y estado de paradas en curso--- se mantiene en un almacén clave-valor
+\texttt{Redis} con actualizaciones atómicas. En cumplimiento del enunciado, la
+red de zonas y conexiones no se modela como una tabla del esquema relacional:
+se materializa como un grafo dirigido ponderado en la memoria del proceso,
+navegable mediante algoritmos de camino más corto y de $k$ caminos
+alternativos.
+
+El proyecto se encuentra en etapa de evaluación: está desplegado en la
+plataforma Render (\href{\Despliegue}{\campo{smart-routes-8nik.onrender.com}})
+con una base de datos inicializada de forma idempotente y cuentas de prueba
+precargadas para cada uno de los cuatro roles del sistema. La API expone 61
+\emph{endpoints} de producto autenticados con \texttt{JWT}, y la calidad se
+sostiene sobre una pirámide de pruebas automatizadas ---unitarias, de
+integración, funcionales y de aceptación BDD--- ejecutadas en pipelines de
+integración continua mediante \texttt{GitHub Actions}.
+
+% ============================================================
+% 2. ALCANCE Y OBJETIVOS
+% ============================================================
+\section{Alcance y Objetivos}
+
+\subsection{Propósito del sistema}
+
+La necesidad de negocio que atiende el sistema es la operación diaria de una
+empresa de logística de última milla: convertir un banco de pedidos disperso
+en rutas de reparto ejecutables, bajo criterios verificables de equilibrio
+(capacidad del vehículo, tipo de entrega, cobertura de zonas y cantidad total
+de pedidos), con control de calidad por parte de un supervisor y trazabilidad
+completa de cada decisión. El contexto organizacional es académico: el
+desarrollo tributa a las asignaturas Ingeniería de Software y Bases de Datos II
+de la Facultad de Matemática y Computación de la Universidad de La Habana,
+durante el curso 2026--2027, y el enunciado oficial del problema
+(\emph{Gestión para la generación automática de rutas de reparto}) define los
+requerimientos que la solución debe cumplir.
+
+La visión de la solución es una aplicación web multiplataforma que integra en
+un mismo sistema a los cuatro roles operativos ---administrador, coordinador
+logístico, supervisor de operaciones y repartidor--- con una base de datos
+relacional normalizada, un almacén de estado transitorio de baja latencia y
+una capa de reportes con exportación a PDF.
+
+\subsection{Alcance del proyecto}
+
+\textbf{Alcance incluido.} El sistema entrega:
+
+\begin{itemize}
+  \item Gestión de datos maestros: centros de distribución con zonas cubiertas,
+        coordinadores logísticos autorizados por centro, supervisores con área
+        de control, repartidores con flota y centros asignados, y paradas
+        georreferenciadas por zona.
+  \item Ciclo completo del pedido: ingreso por el coordinador autorizado,
+        clasificación por zona, tipo de entrega (paquetería, documentos,
+        perecederos) y prioridad (baja, media, urgente).
+  \item Generación automática de rutas a partir de pedidos seleccionados, con
+        orden de visita de paradas, capacidad de vehículo y criterios de
+        equilibrio parametrizables, definibles en tiempo de ejecución y
+        almacenados con los valores aplicados junto a cada ruta.
+  \item Flujo de aprobación: revisión del supervisor con historial, aprobación,
+        rechazo con observaciones obligatorias y solicitud de re-confección
+        bajo nuevos parámetros.
+  \item Ejecución: consulta de rutas asignadas, registro del resultado de cada
+        entrega, solicitud virtual de reprogramación con coordinador resolutor
+        y registro del resultado manual.
+  \item Red de zonas navegable como grafo, con sugerencia de trayectos
+        alternativos cuando una entrega no puede completarse según lo previsto.
+  \item Reportes analíticos que responden las seis demandas del enunciado
+        (sección~\ref{sec:rf}), presentados en tablas y gráficos, con
+        ordenamiento por columna y exportación a PDF para todo tipo de usuario.
+  \item Autenticación con verificación de cuenta, segundo factor (TOTP y
+        código de un solo uso), recuperación de contraseña y administración de
+        usuarios y roles.
+\end{itemize}
+
+\textbf{Alcance excluido.} Quedan deliberadamente fuera del proyecto: la
+integración con pasarelas de pago, la telemetría vehicular en tiempo real
+(GPS), las notificaciones \emph{push}, la aplicación móvil nativa, el modo de
+operación sin conexión y la operación multiempresa (\emph{multi-tenant}).
+
+\textbf{Supuestos.} Se considera verdadero para la planificación que: existe
+conectividad HTTPS permanente entre clientes y API; cada coordinador logístico
+está autorizado para al menos un centro de distribución; los pesos de los
+pedidos y la capacidad de los vehículos se declaran en kilogramos; y los datos
+de demostración son deterministas, generados por la inicialización.
+
+\textbf{Restricciones.} El desarrollo se circunscribe al calendario académico
+del curso 2026--2027, con un equipo de cinco estudiantes y presupuesto nulo:
+los servicios externos de correo y SMS operan en modo local (registro del
+backend) cuando no existen credenciales de proveedor.
+
+% ============================================================
+% 3. REQUISITOS DEL SISTEMA
+% ============================================================
+\section{Requisitos del Sistema}
+\label{sec:rf}
+
+\subsection{Requisitos funcionales}
+
+Los requisitos funcionales se derivan del enunciado oficial del proyecto y de
+su reformulación analítica en el informe de diseño de la base de datos
+(documento interno del proyecto). Cada requisito es verificable y se le asigna
+una prioridad: \emph{Crítica}, \emph{Alta}, \emph{Media} o \emph{Baja}.
+
+\begin{longtable}{P{1.4cm}P{11.2cm}P{2.2cm}}
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Prioridad} \\
+\midrule
+\endhead
+
+RF-01 & El sistema debe autenticar a los usuarios mediante correo y
+contraseña, con verificación de cuenta previa por código de un solo uso. &
+Crítica \\
+RF-02 & El sistema debe soportar un segundo factor de autenticación: TOTP con
+aplicación autenticadora y código de un solo uso por correo o SMS. & Alta \\
+RF-03 & El sistema debe permitir recuperar la contraseña mediante código de un
+solo uso o enlace de restablecimiento, con caducidad y límite de intentos. &
+Alta \\
+RF-04 & El sistema debe permitir al administrador gestionar usuarios y roles
+desde un panel de administración. & Crítica \\
+RF-05 & El sistema debe registrar de cada centro de distribución su
+identificador, nombre, programa logístico y las zonas que cubre. & Alta \\
+RF-06 & El sistema debe registrar de cada coordinador logístico su
+identificador, nombre, especialidad y los centros para los que está
+autorizado. & Alta \\
+RF-07 & El sistema debe registrar de cada repartidor su identificador, nombre,
+edad, flota y los centros de distribución a los que está asignado. & Alta \\
+RF-08 & El sistema debe registrar de cada supervisor de operaciones su
+identificador, nombre y área de control. & Alta \\
+RF-09 & El sistema debe permitir al coordinador logístico registrar pedidos y
+paradas en su centro autorizado, con descripción, peso, fecha de ingreso,
+límite de entrega y parada de destino. & Crítica \\
+RF-10 & El sistema debe permitir a cada coordinador clasificar los pedidos que
+él mismo ingresó por zona, prioridad (Baja, Media, Urgente) y tipo de entrega
+(Paquetería, Documentos, Perecederos). & Alta \\
+RF-11 & El sistema debe permitir generar rutas de forma automática a partir de
+los pedidos seleccionados, respetando la capacidad del vehículo, el tipo de
+entrega y la distribución por zonas, y fijando el orden de visita. & Crítica \\
+RF-12 & El sistema debe permitir definir nuevos criterios de equilibrio
+compuestos por parámetros (proporción por tipo de entrega, cobertura de
+zonas, cantidad total de pedidos), registrando el autor y almacenando los
+valores aplicados junto a cada ruta. & Alta \\
+RF-13 & El sistema debe permitir al coordinador consultar las rutas creadas
+por otros coordinadores de su mismo centro de distribución. & Media \\
+RF-14 & El sistema debe permitir al supervisor de operaciones revisar las
+rutas generadas, aprobarlas o rechazarlas con observaciones obligatorias en el
+rechazo, conservando el historial completo de revisiones. & Crítica \\
+RF-15 & El sistema debe permitir al supervisor, al rechazar una ruta, indicar
+la confección de otra bajo sus criterios, vinculando la nueva ruta a la
+revisión que la originó. & Alta \\
+RF-16 & El sistema debe mostrar el estado de cada ruta (Pendiente de
+Aprobación, Aprobada, Rechazada, En Modificación), determinado por su última
+revisión. & Alta \\
+RF-17 & El sistema debe permitir al repartidor consultar las rutas aprobadas
+que tiene asignadas y registrar el resultado, fecha, hora y observaciones de
+cada entrega. & Crítica \\
+RF-18 & El sistema debe permitir al repartidor solicitar de forma virtual la
+reprogramación de una entrega, indicando el motivo y el coordinador encargado
+de resolverla. & Alta \\
+RF-19 & El sistema debe registrar el proceso y el resultado manual de la
+reprogramación (reasignado, reprogramado o devuelto al almacén), sin perder la
+historia del pedido. & Alta \\
+RF-20 & El sistema debe recorrer la red de conexiones entre zonas para sugerir
+paradas o trayectos alternativos cuando una entrega no pueda completarse según
+lo previsto. & Alta \\
+RF-21 & El sistema debe impedir el registro de pedidos duplicados, la
+asignación de una misma ruta a varios repartidores y que un repartidor tenga
+dos rutas aprobadas para la misma jornada. & Crítica \\
+RF-22 & El sistema debe responder las seis demandas analíticas del enunciado:
+rutas generadas por centro; pedidos más gestionados en rutas finales;
+historial de validaciones por supervisor; desempeño de repartidores por
+prioridad; comparación de rutas entre centros con verificación de criterios;
+y correlación prioridad-rendimiento con los diez pedidos de mayor tasa de
+incumplimiento y comparación de reprogramados frente al promedio de su flota. &
+Crítica \\
+RF-23 & El sistema debe presentar los resultados de los reportes en tablas y
+gráficos interactivos. & Alta \\
+RF-24 & El sistema debe permitir a todo tipo de usuario exportar la información
+mostrada a ficheros con formato PDF. & Crítica \\
+RF-25 & El sistema debe permitir ordenar de forma ascendente o descendente cada
+columna de las tablas de resultados. & Alta \\
+\bottomrule
+\caption{Requisitos funcionales}
+\end{longtable}
+
+\subsection{Requisitos no funcionales}
+
+Los requisitos no funcionales se clasifican conforme a las categorías de
+calidad de ISO/IEC~25010 y se expresan con métricas verificables. Para las
+métricas de rendimiento, los valores se declaran como objetivos de nivel de
+servicio (SLO) de la etapa de evaluación.
+
+\begin{longtable}{P{1.4cm}P{2.1cm}P{6.6cm}P{3.5cm}}
+\toprule
+\textbf{ID} & \textbf{Categoría} & \textbf{Descripción} & \textbf{Métrica objetivo} \\
+\midrule
+\endhead
+
+RNF-01 & Rendimiento & Las consultas de disponibilidad de repartidores y
+estado de paradas se sirven desde el almacén clave-valor en memoria, sin
+acceder al modelo relacional. & Latencia p95 inferior a 200~ms por consulta. \\
+RNF-02 & Rendimiento & La red de zonas se navega como grafo residente en la
+memoria del proceso; ninguna consulta de trayecto genera E/S relacional por
+arista. & Navegación sin acceso a la base de datos. \\
+RNF-03 & Seguridad & Los tokens de acceso son de corta vida (15 minutos) y los
+tokens de actualización rotan en cada canje con detección de reutilización. &
+Vida útil de 15~min (acceso) y 7 días (actualización). \\
+RNF-04 & Seguridad & La autenticación limita la tasa de intentos por IP:
+login 5 por minuto y operaciones de código 20 por minuto, con respuesta 429. &
+5 intentos/min en \campo{login}; 20/min en 2FA. \\
+RNF-05 & Fiabilidad & La sesión persiste ante reinicios de la API: los tokens
+de actualización y los códigos de verificación se almacenan en la base de
+datos. & Sesión activa tras reinicio del proceso. \\
+RNF-06 & Escalabilidad & El estado transitorio se accede por un puerto con dos
+adaptadores (memoria y Redis); la instancia Redis habilita réplica horizontal
+de la API sin cambiar el contrato. & Contrato único de \campo{IOperationalStateStore}. \\
+RNF-07 & Mantenibilidad & Las dependencias del código apuntan hacia el dominio
+(Clean Architecture); cada capa se prueba de forma aislada en la integración
+continua. & Compilación sin dependencias inversas. \\
+RNF-08 & Usabilidad & La interfaz es adaptativa (\emph{responsive}) para
+escritorio y móvil, con internacionalización preparada por \texttt{i18next}. &
+Operable en pantallas desde 360~px. \\
+RNF-09 & Portabilidad & El sistema es multiplataforma: se ejecuta sobre
+navegadores modernos y se orquesta con contenedores en desarrollo y
+plataforma administrada en evaluación. & Navegadores basados en Chromium,
+Firefox y WebKit. \\
+\bottomrule
+\caption{Requisitos no funcionales (ISO/IEC 25010)}
+\end{longtable}
+
+\subsection{Requisitos de entorno}
+
+\begin{table}[h]
+\centering
+\caption{Requisitos de entorno}
+\begin{tabularx}{\textwidth}{P{3.2cm}YY}
+\toprule
+\textbf{Componente} & \textbf{Desarrollo (local)} & \textbf{Evaluación (Render)} \\
+\midrule
+Ejecución & \texttt{.NET Aspire} (AppHost) orquesta API, \texttt{SQL Server}
+y \texttt{Redis} en contenedores, y el servidor de desarrollo \texttt{Vite}. &
+Servicio web administrado por la plataforma. \\
+Base de datos & \texttt{SQL Server} en contenedor Docker, migrado y
+poblado en el arranque. & Instancia administrada desde la configuración de la
+plataforma; misma inicialización idempotente. \\
+Caché / estado & \texttt{Redis} en contenedor; sin Redis configurado se usa
+el adaptador en memoria con el mismo contrato. & Caché de la plataforma o
+adaptador en memoria. \\
+Red & \campo{http://localhost:5173} con perfil \campo{http} (la API usa el
+puerto que el proxy de Vite espera). & HTTPS público en
+\campo{smart-routes-8nik.onrender.com}. \\
+Correo / SMS & Proveedores en modo registro (\campo{Log}): el código se
+escribe en el log del backend y se muestra en la pantalla de verificación. &
+Modo registro mientras no se configuren credenciales SMTP o Twilio. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Matriz de trazabilidad de requisitos}
+
+La matriz vincula cada requisito con su caso de uso, el componente que lo
+implementa y el nivel de prueba que lo verifica. Se muestra un extracto
+representativo; la correspondencia completa sigue el mismo patrón por módulo.
+
+\begin{table}[h]
+\centering
+\caption{Matriz de trazabilidad (extracto)}
+\small
+\begin{tabularx}{\textwidth}{P{1.3cm}P{3.4cm}P{2.2cm}YP{2.6cm}}
+\toprule
+\textbf{ID} & \textbf{Descripción} & \textbf{Caso de uso} & \textbf{Componente} &
+\textbf{Prueba} \\
+\midrule
+RF-01 & Autenticación con verificación de cuenta & CU-01 &
+\campo{src/Web} (endpoints de autenticación, JWT) & Funcionales y de aceptación \\
+RF-11 & Generación automática de rutas & CU-03 &
+\campo{src/Application} (comandos de rutas) + \campo{src/Domain} (grafo) &
+Unitarias y funcionales \\
+RF-14 & Revisión y aprobación de rutas & CU-04 &
+\campo{src/Application} (revisiones) & Funcionales \\
+RF-17 & Registro de entregas & CU-05 &
+\campo{src/Web} (módulo de entregas) & Aceptación BDD \\
+RF-21 & Antiduplicados (pedidos y rutas) & CU-03 &
+\campo{src/Domain} + \campo{src/Infrastructure} (restricciones) & Integración \\
+RF-22 & Demandas analíticas RI-01 a RI-06 & CU-06 &
+\campo{src/Application} (consultas y reportes) & Funcionales \\
+RF-24 & Exportación a PDF & CU-06 &
+\campo{frontend} (\campo{jsPDF}, \campo{html2canvas-pro}) & E2E \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 4. CONTEXTO Y CASOS DE USO
+% ============================================================
+\section{Contexto y Casos de Uso}
+
+\subsection{Descripción del sistema}
+
+El nombre completo del sistema es \NombreSistema{} (sigla informal del
+dominio de rutas inteligentes de reparto), versión 1.0. Es una aplicación web
+de tipo SPA (\emph{Single Page Application}) que consume una API REST propia;
+funciona en los navegadores modernos de escritorio y móvil, por lo que es
+multiplataforma desde el punto de vista del usuario final. El modelo de
+negocio es interno: da servicio a la operación logística de una única empresa,
+con control de acceso por roles. La versión de evaluación está desplegada en
+\href{\Despliegue}{\campo{smart-routes-8nik.onrender.com}}.
+
+\subsection{Usuarios objetivo}
+
+El sistema distingue cuatro perfiles operativos, alineados con los roles de la
+orden de creación del proyecto:
+
+\begin{itemize}
+  \item \textbf{Administrador.} Responsable de la gobernanza del sistema:
+        gestiona usuarios y roles, y vela por evitar pedidos duplicados y la
+        asignación doble de rutas a repartidores. Necesita visibilidad global
+        del estado de las cuentas.
+  \item \textbf{Coordinador logístico.} Ingresa y clasifica pedidos y
+        paradas del centro al que está autorizado, define criterios de
+        equilibrio, genera rutas de forma automática y consulta las rutas de
+        los demás coordinadores de su centro. Necesita agilidad en la captura
+        y confianza en la clasificación.
+  \item \textbf{Supervisor de operaciones.} Revisa las rutas generadas, las
+        aprueba o rechaza con observaciones, y puede indicar la re-confección
+        de una ruta bajo sus propios parámetros. Necesita el historial
+        completo de revisiones para auditar decisiones.
+  \item \textbf{Repartidor.} Consulta las rutas aprobadas asignadas, registra
+        el resultado de cada entrega, solicita reprogramaciones virtuales y
+        consulta sus reportes de entrega por centro. Necesita una interfaz
+        directa y de baja fricción durante la jornada.
+\end{itemize}
+
+\subsection{Diagrama de casos de uso}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  uc/.style={ellipse, draw=azul, thick, fill=fondo, minimum width=4.6cm,
+             minimum height=1.0cm, align=center, font=\small},
+  sysbox/.style={draw=gris, thick, rounded corners=2pt},
+  lbl/.style={font=\scriptsize\itshape, color=gris}
+]
+
+% Caja del sistema
+\draw[sysbox] (2.6,0.8) rectangle (11.2,-13.6);
+\node[lbl] at (6.9,0.4) {\NombreSistema{}};
+
+% Actor: persona
+\newcommand{\actor}[3]{%
+  \begin{scope}[shift={(#1,#2)}, thick]
+    \draw (0,0.55) circle (0.16);
+    \draw (0,0.39) -- (0,-0.12);
+    \draw (-0.3,0.22) -- (0.3,0.22);
+    \draw (0,-0.12) -- (-0.24,-0.5);
+    \draw (0,-0.12) -- (0.24,-0.5);
+    \node[below, font=\small\bfseries, align=center] at (0,-0.62) {#3};
+  \end{scope}
+}
+
+% Actores
+\actor{-0.6}{-2.2}{Coordinador\\Logístico}
+\actor{-0.6}{-9.0}{Supervisor de\\Operaciones}
+\actor{14.4}{-2.6}{Administrador}
+\actor{14.4}{-10.0}{Repartidor}
+
+% Casos de uso del coordinador
+\node[uc] (uc01) at (6.9,-1.2) {Ingresar y clasificar pedidos};
+\node[uc] (uc02) at (6.9,-2.4) {Generar rutas\\automáticamente};
+\node[uc] (uc03) at (6.9,-3.6) {Definir criterios\\de equilibrio};
+\node[uc] (uc04) at (6.9,-4.8) {Consultar rutas\\del centro};
+
+% Casos de uso del supervisor
+\node[uc] (uc05) at (6.9,-7.6) {Revisar y aprobar rutas};
+\node[uc] (uc06) at (6.9,-8.8) {Indicar re-confección\\de rutas};
+
+% Casos de uso compartidos
+\node[uc] (uc07) at (6.9,-10.6) {Consultar reportes\\y exportar a PDF};
+
+% Casos de uso del repartidor
+\node[uc] (uc08) at (6.9,-12.0) {Registrar entregas};
+\node[uc] (uc09) at (6.9,-13.2) {Solicitar reprogramación};
+
+% Caso de uso del administrador
+\node[uc] (uc10) at (9.6,-5.8) {Administrar usuarios y roles};
+
+% Asociaciones
+\draw (-0.3,-2.6) -- (uc01);
+\draw (-0.3,-2.8) -- (uc02);
+\draw (-0.3,-3.0) -- (uc03);
+\draw (-0.3,-3.2) -- (uc04);
+\draw (-0.3,-9.2) -- (uc05);
+\draw (-0.3,-9.4) -- (uc06);
+\draw (14.1,-3.0) -- (uc10);
+\draw (14.1,-10.2) -- (uc08);
+\draw (14.1,-10.4) -- (uc09);
+\draw (14.1,-10.0) -- (uc07);
+
+% Generalización de reportes
+\draw[gray, dashed] (uc01) -- (uc07);
+\draw[gray, dashed] (uc08) -- (uc07);
+\draw[gray, dashed] (uc10) -- (uc07);
+
+\end{tikzpicture}
+\caption{Diagrama de casos de uso de \NombreSistema{}}
+\end{figure}
+
+\subsection{Especificación de casos de uso principales}
+
+\textbf{CU-01 Autenticación de usuario}
+
+\begin{itemize}[leftmargin=2.2em, labelsep=0.6em]
+  \item[\textbf{Actores:}] Usuario (primario); sistema de autenticación
+        (secundario).
+  \item[\textbf{Precondiciones:}] El usuario posee una cuenta registrada y
+        verificada.
+  \item[\textbf{Flujo normal:}]
+  \begin{enumerate}[leftmargin=1.6em, itemsep=0.1em]
+    \item El usuario introduce su correo y contraseña.
+    \item El sistema valida el formato de los datos y verifica las
+          credenciales contra el almacén de identidades.
+    \item El sistema evalúa el segundo factor configurado de la cuenta.
+    \item El sistema emite el token de acceso (y el token de actualización en
+          una cookie \campo{httpOnly}) y redirige al panel principal.
+  \end{enumerate}
+  \item[\textbf{Flujos alternativos:}] \emph{(2A)} Credenciales no válidas:
+        el sistema responde con un mensaje genérico y el limitador de tasa
+        cuenta el intento por IP. \emph{(3A)} Segundo factor requerido
+        (TOTP u código de un solo uso): el sistema devuelve un
+        \emph{challenge} y el usuario introduce el código; los códigos caducan
+        a los diez minutos y admiten cinco intentos. \emph{(3B)} La cuenta no
+        ha iniciado sesión nunca: se exige un código de un solo uso que
+        demuestra el control del correo o teléfono declarado.
+  \item[\textbf{Postcondiciones:}] Sesión iniciada, tokens activos con
+        rotación y detección de reutilización, auditoría registrada.
+\end{itemize}
+
+\textbf{CU-03 Generación automática de rutas}
+
+\begin{itemize}[leftmargin=2.2em, labelsep=0.6em]
+  \item[\textbf{Actores:}] Coordinador logístico (primario).
+  \item[\textbf{Precondiciones:}] El coordinador está autorizado para el centro
+        de distribución y existen pedidos clasificados pendientes de ruta.
+  \item[\textbf{Flujo normal:}]
+  \begin{enumerate}[leftmargin=1.6em, itemsep=0.1em]
+    \item El coordinador selecciona los pedidos a incluir.
+    \item El sistema valida la capacidad del vehículo declarada para la ruta y
+          la coherencia de zonas y tipos de entrega.
+    \item El sistema aplica los criterios de equilibrio vigentes y fija el
+          orden de visita de las paradas sobre la red de zonas.
+    \item El sistema persiste la ruta con los valores aplicados de cada
+          parámetro y la deja en estado \emph{Pendiente de Aprobación}.
+  \end{enumerate}
+  \item[\textbf{Flujos alternativos:}] \emph{(3A)} Un criterio no se cumple:
+        el sistema reporta el incumplimiento y permite ajustar la selección.
+        \emph{(1A)} La selección duplicaría un pedido ya en ruta activa: el
+        sistema lo rechaza (RF-21).
+  \item[\textbf{Postcondiciones:}] Ruta creada con parámetros auditables,
+        disponible para la revisión del supervisor.
+\end{itemize}
+
+\textbf{CU-04 Revisión y aprobación de rutas}
+
+\begin{itemize}[leftmargin=2.2em, labelsep=0.6em]
+  \item[\textbf{Actores:}] Supervisor de operaciones (primario).
+  \item[\textbf{Precondiciones:}] Existe al menos una ruta en estado
+        \emph{Pendiente de Aprobación}.
+  \item[\textbf{Flujo normal:}]
+  \begin{enumerate}[leftmargin=1.6em, itemsep=0.1em]
+    \item El supervisor consulta la ruta con sus parámetros y pedidos.
+    \item El supervisor aprueba la ruta.
+    \item El sistema registra la revisión con fecha, hora y decisión, y
+          actualiza el estado de la ruta.
+  \end{enumerate}
+  \item[\textbf{Flujos alternativos:}] \emph{(2A)} Rechazo: las observaciones
+        son obligatorias y el supervisor puede indicar la re-confección con
+        nuevos parámetros; la ruta derivada queda vinculada a la revisión de
+        origen.
+  \item[\textbf{Postcondiciones:}] Estado de la ruta actualizado e historial
+        de revisiones conservado (RF-16).
+\end{itemize}
+
+\textbf{CU-05 Registro de entregas y reprogramación}
+
+\begin{itemize}[leftmargin=2.2em, labelsep=0.6em]
+  \item[\textbf{Actores:}] Repartidor (primario); coordinador logístico
+        (secundario).
+  \item[\textbf{Precondiciones:}] El repartidor tiene una ruta aprobada
+        asignada para la jornada.
+  \item[\textbf{Flujo normal:}]
+  \begin{enumerate}[leftmargin=1.6em, itemsep=0.1em]
+    \item El repartidor consulta la ruta asignada y el orden de visita.
+    \item En cada parada, registra el resultado de la entrega, la fecha, la
+          hora y las observaciones.
+    \item El sistema persiste el registro de entrega y actualiza el estado
+          operativo de la parada en el almacén clave-valor.
+  \end{enumerate}
+  \item[\textbf{Flujos alternativos:}] \emph{(3A)} La entrega no puede
+        completarse: el repartidor solicita una reprogramación indicando el
+        motivo y el coordinador resolutor; el sistema recorre la red de zonas
+        para sugerir trayectos alternativos (RF-20).
+  \item[\textbf{Postcondiciones:}] Entregas registradas con trazabilidad;
+        reprogramación en curso con resolutor asignado.
+\end{itemize}
+
+% ============================================================
+% 5. ARQUITECTURA DEL SISTEMA
+% ============================================================
+\section{Arquitectura del Sistema}
+
+\subsection{Vista arquitectónica general}
+
+La arquitectura sigue el estilo \emph{Clean Architecture}: las dependencias del
+código apuntan hacia el dominio. Conforme a las vistas $4{+}1$ de Kruchten:
+
+\begin{itemize}
+  \item \textbf{Vista lógica:} los casos de uso (comandos y consultas de
+        \texttt{CQRS}) orquestan entidades del dominio; la infraestructura se
+        conecta mediante puertos (interfaces de aplicación).
+  \item \textbf{Vista de procesos:} la API atiende solicitudes síncronas
+        HTTP; el grafo de zonas es un proceso único (\emph{singleton}) en
+        memoria; el estado operativo transitorio se actualiza con scripts Lua
+        atómicos en Redis.
+  \item \textbf{Vista de desarrollo:} la solución se organiza en los
+        proyectos \campo{Domain}, \campo{Application}, \campo{Infrastructure},
+        \campo{Web}, \campo{AppHost}, \campo{ServiceDefaults} y
+        \campo{Shared}, más la SPA en \campo{frontend}.
+  \item \textbf{Vista física:} en desarrollo, \texttt{.NET Aspire} orquesta la
+        API junto a contenedores de \texttt{SQL Server} y \texttt{Redis}; en
+        evaluación, la plataforma Render aloja el servicio web.
+  \item \textbf{Vista de escenarios:} los casos de uso CU-01 a CU-06 validan
+        la arquitectura de extremo a extremo en las pruebas de aceptación.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  layer/.style={rectangle, draw=azul, thick, fill=fondo, rounded corners=2pt,
+                align=center, font=\small},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, azul}
+]
+
+\node[layer, minimum width=11.6cm, minimum height=2.6cm] (web) at (0,4.2)
+  {\textbf{Presentación}\\ \campo{Web} (API REST, JWT, limitación de tasa)
+   \; · \; \campo{frontend} (SPA React 19)};
+
+\node[layer, minimum width=11.6cm, minimum height=2.2cm] (app) at (0,1.4)
+  {\textbf{Aplicación}\\ Casos de uso CQRS (\campo{MediatR}), validación
+   (\campo{FluentValidation}), puertos de infraestructura};
+
+\node[layer, minimum width=7.4cm, minimum height=2.2cm, fill=azul!12]
+  (domain) at (0,-1.4)
+  {\textbf{Dominio}\\ Entidades, reglas, grafo de zonas\\ y algoritmos de
+   rutas};
+
+\node[layer, minimum width=11.6cm, minimum height=2.4cm] (infra) at (0,-4.2)
+  {\textbf{Infraestructura}\\ \campo{EF Core} + \campo{SQL Server} ·
+   \campo{Identity} · \campo{Redis} (estado operativo) · grafo en memoria ·
+   SMTP / Twilio};
+
+\draw[arr] (web) -- node[right, font=\scriptsize]{} (app);
+\draw[arr] (app) -- (domain);
+\draw[arr] (infra) -- (app);
+
+\node[font=\scriptsize\itshape, color=gris] at (4.6,0.0)
+  {Las dependencias apuntan};
+\node[font=\scriptsize\itshape, color=gris] at (4.6,-0.4)
+  {hacia el dominio};
+
+\end{tikzpicture}
+\caption{Vista de capas de \NombreSistema{} (dependencias dirigidas)}
+\end{figure}
+
+\subsection{Componentes principales}
+
+\begin{table}[h]
+\centering
+\caption{Componentes principales}
+\small
+\begin{tabularx}{\textwidth}{P{3.0cm}YP{3.4cm}P{2.4cm}}
+\toprule
+\textbf{Componente} & \textbf{Responsabilidad} & \textbf{Tecnología} &
+\textbf{Dependencias} \\
+\midrule
+SPA React & Interfaz de usuario adaptativa, formularios validados, mapas,
+gráficos y exportación a PDF & React 19, TypeScript, Vite, Tailwind, Leaflet,
+Recharts, jsPDF & API REST \\
+API web & Endpoints de producto, autenticación JWT, autorización por rol,
+limitación de tasa, documentación OpenAPI (Scalar) & ASP.NET Core
+(\texttt{.NET 10}) & Application \\
+Aplicación & Casos de uso CQRS, validación declarativa, mapeo a DTO,
+puertos de infraestructura & MediatR, FluentValidation, AutoMapper &
+Domain \\
+Dominio & Entidades y enumeraciones del negocio, grafo de zonas, camino más
+ corto y $k$ caminos alternativos & C\# puro (sin dependencias) & --- \\
+Infraestructura & Persistencia relacional, identidades y roles, estado
+operativo en Redis, grafo en memoria, entrega de códigos & EF Core, Identity,
+StackExchange.Redis & Application (puertos) \\
+AppHost & Orquestación local de contenedores, inyección de cadenas de
+conexión y telemetría & \texttt{.NET Aspire} & Web, Infrastructure \\
+SQL Server & Persistencia relacional normalizada (3FN) & SQL Server &
+--- \\
+Redis & Estado transitorio: disponibilidad geoespacial y estado de paradas,
+con outbox idempotente & Redis & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Patrones de diseño aplicados}
+
+\begin{table}[h]
+\centering
+\caption{Patrones aplicados}
+\small
+\begin{tabularx}{\textwidth}{P{3.4cm}P{2.0cm}YP{3.6cm}}
+\toprule
+\textbf{Patrón} & \textbf{Categoría} & \textbf{Aplicación en el sistema} &
+\textbf{Justificación} \\
+\midrule
+Clean Architecture & Estructural & Separación en capas con dependencias
+dirigidas al dominio & El enunciado exige una arquitectura desacoplada,
+extensible y mantenible \\
+Puertos y adaptadores & Estructural & \campo{IZoneGraphService} e
+\campo{IOperationalStateStore} con adaptadores alternativos & La red de
+zonas debe gestionarse de forma independiente al esquema relacional \\
+CQRS ligero & Organizacional & Comandos y consultas \texttt{MediatR} con
+\emph{handlers} y validadores & Separa lectura y escritura y mantiene los
+\emph{controllers} mínimos \\
+Repositorio / ORM & Datos & \campo{DbContext} de EF Core con configuración
+explícita de restricciones & Desacopla la lógica de negocio de la
+persistencia \\
+Singleton & Creacional & Grafo de zonas residente en memoria del proceso &
+Navegación sin E/S por arista, conforme al enunciado \\
+Estrategia & Comportamental & Criterios de equilibrio como parámetros sobre
+métricas de un catálogo cerrado & Permite definir nuevos criterios en tiempo
+de ejecución (RF-12) \\
+Outbox transaccional & Concurrencia & Registro de operaciones aplicadas en el
+almacén clave-valor & Mutaciones idempotentes ante reintentos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Comunicación entre componentes}
+
+La comunicación usuario--sistema y SPA--API es síncrona sobre HTTPS con
+representaciones JSON (\emph{REST}). La autenticación viaja como token de
+portador (\emph{Bearer}) JWT en las cabeceras; el token de actualización lo
+hace en una cookie \campo{httpOnly} acotada a la ruta de autenticación. Los
+errores se estandarizan con \emph{ProblemDetails} y las listas se paginan
+mediante cabeceras de respuesta.
+
+Entre la API y el estado transitorio no hay HTTP: el adaptador
+\campo{RedisOperationalStateStore} habla el protocolo de Redis con scripts Lua
+(\campo{EVALSHA}) que mutan el hash de disponibilidad y el conjunto
+geoespacial en un solo paso atómico, con \campo{GEODIST} para distancias
+repartidor--parada. El grafo de zonas, por su parte, no sale del proceso: los
+algoritmos de caminos operan sobre la estructura en memoria expuesta por
+\campo{IZoneGraphService}. No se emplean colas de mensajes ni eventos entre
+servicios: la topología es un único despliegue web con dos almacenes.
+
+\subsection{Diagrama de despliegue}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.2cm,
+  box/.style={rectangle, draw=azul, thick, fill=fondo, rounded corners=2pt,
+              align=center, font=\small, minimum height=0.9cm},
+  env/.style={rectangle, draw=gris, thick, dashed, rounded corners=3pt},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}
+]
+
+% Entorno local
+\begin{scope}[local bounding box=local]
+\node[box] (api) {API ASP.NET Core};
+\node[box, below=of api] (sql) {SQL Server\\(contenedor)};
+\node[box, right=1.4cm of api] (vite) {Servidor de desarrollo Vite\\(SPA)};
+\node[box, below=of vite] (redis) {Redis\\(contenedor)};
+\node[box, below=0.8cm of sql] (aspire) {\campo{AppHost} (\texttt{.NET Aspire}):\\orquestación y telemetría};
+\end{scope}
+\begin{pgfonlayer}{background}
+\node[env, fit=(local), inner sep=0.5cm, label={[font=\small\bfseries, color=gris]above:Entorno de desarrollo (local)}] {};
+\end{pgfonlayer}
+
+\draw[arr] (api) -- node[left, font=\scriptsize] {ADO.NET} (sql);
+\draw[arr] (api) -- node[right, font=\scriptsize] {RESP} (redis);
+\draw[arr, dashed] (aspire) -- (sql);
+\draw[arr, dashed] (aspire) -- (redis);
+\draw[arr, dashed] (aspire) -- (api);
+\draw[arr, dashed] (aspire) -- (vite);
+
+% Entorno de evaluación
+\begin{scope}[shift={(9.6,0)}]
+\node[box] (browser) {Navegador del evaluador};
+\node[box, below=of browser] (render) {Servicio web\\(SPA + API)};
+\node[box, below=of render] (persistence) {Persistencia\\(SQL Server, Redis)};
+\draw[arr] (browser) -- node[right, font=\scriptsize] {HTTPS} (render);
+\draw[arr] (render) -- (persistence);
+\begin{pgfonlayer}{background}
+\node[env, fit={(browser)(render)(persistence)}, inner sep=0.5cm, label={[font=\small\bfseries, color=gris]above:Entorno de evaluación (Render)}] {};
+\end{pgfonlayer}
+\end{scope}
+
+\end{tikzpicture}
+\caption{Diagrama de despliegue}
+\end{figure}
+
+En el entorno de evaluación, la plataforma Render aloja el servicio web
+publicado en \href{\Despliegue}{\campo{smart-routes-8nik.onrender.com}}; la
+topología interna (instancia de base de datos y caché) se administra desde la
+configuración del servicio y sigue el mismo pipeline de arranque: aplicación
+de migraciones e inicialización idempotente de datos de prueba.
+
+% ============================================================
+% 6. TECNOLOGÍAS Y DEPENDENCIAS
+% ============================================================
+\section{Tecnologías y Dependencias}
+
+\subsection{Stack tecnológico}
+
+\begin{table}[h]
+\centering
+\caption{Stack tecnológico}
+\small
+\begin{tabularx}{\textwidth}{P{2.6cm}YP{1.6cm}P{2.6cm}}
+\toprule
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Versión} & \textbf{Licencia} \\
+\midrule
+Frontend & React + TypeScript & 19.x / 5.x & MIT \\
+Build frontend & Vite (+ Rolldown) & --- & MIT \\
+UI & Tailwind CSS & 4.x & MIT \\
+Estado de servidor & TanStack Query & 5.x & MIT \\
+Formularios & React Hook Form + Zod & 7.x / 4.x & MIT \\
+Mapas & Leaflet + React Leaflet & 1.9 / 5.x & BSD-2 \\
+Gráficos & Recharts & 3.x & MIT \\
+PDF & jsPDF + html2canvas-pro & 4.x / 2.x & MIT \\
+Internacionalización & i18next & 27.x & MIT \\
+Backend & ASP.NET Core sobre .NET & 10.x & MIT \\
+CQRS & MediatR & 14.1.0 & Apache-2.0 \\
+Validación & FluentValidation & 12.1.1 & Apache-2.0 \\
+Mapeo & AutoMapper & 16.3.0 & MIT \\
+Identidad & ASP.NET Core Identity & 10.x & MIT \\
+ORM & Entity Framework Core & 10.x & MIT \\
+Documentación API & OpenAPI + Scalar & --- & MIT \\
+Orquestación & .NET Aspire & 13.6.x & MIT \\
+Base de datos & SQL Server & --- & Comercial \\
+Caché & Redis (StackExchange.Redis 3.5) & --- & BSD \\
+Observabilidad & OpenTelemetry & 1.17 & Apache-2.0 \\
+Contenedores & Docker & --- & Apache-2.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dependencias externas}
+
+\begin{table}[h]
+\centering
+\caption{Dependencias principales}
+\small
+\begin{tabularx}{\textwidth}{P{4.0cm}P{1.8cm}YP{2.4cm}}
+\toprule
+\textbf{Paquete} & \textbf{Versión} & \textbf{Propósito} & \textbf{Licencia} \\
+\midrule
+MediatR & 14.1.0 & Mediador de comandos/consulta (CQRS) & Apache-2.0 \\
+FluentValidation & 12.1.1 & Validación declarativa de DTO & Apache-2.0 \\
+StackExchange.Redis & 3.5.0 & Cliente del almacén clave-valor & MIT \\
+Microsoft.AspNetCore.Authentication.JwtBearer & 10.0.x & Autenticación por
+portador JWT & MIT \\
+Microsoft.AspNetCore.Identity.EntityFrameworkCore & 10.0.x & Identidades,
+roles y segundo factor & MIT \\
+Microsoft.Playwright & 1.58.0 & Automatización de navegador (E2E) &
+Apache-2.0 \\
+Reqnroll.NUnit & 3.3.4 & Aceptación BDD (Gherkin) & Apache-2.0 \\
+Respawn & 7.0.0 & Reinicio de base de datos entre pruebas de integración &
+Apache-2.0 \\
+axios & 1.21.x & Cliente HTTP del frontend & MIT \\
+react-hook-form / zod & 7.x / 4.x & Formularios y esquemas validados & MIT \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Justificación técnica}
+
+\textbf{Relacional versus NoSQL.} Se eligió SQL Server como almacén del
+modelo de datos porque el dominio exige integridad referencial estricta,
+transacciones ACID y un diseño normalizado verificable: el esquema resultante
+del proceso MERX--PLJ se encuentra en tercera forma normal, con
+descomposición que cumple la PLJ y la PPDF (sección~\ref{sec:modelo-datos}).
+La red de zonas y conexiones, en cambio, no se persiste como una tabla más
+---el enunciado lo prohíbe expresamente--- y se materializa como grafo
+dirigido ponderado en la memoria del proceso.
+
+\textbf{Redis para el estado transitorio.} La disponibilidad de repartidores y
+el estado de paradas en curso se consultan de forma constante durante la
+jornada y ante concurrencia de coordinadores; mantenerlas en el almacén
+relacional multiplicaría lecturas de baja selectividad. El puerto
+\campo{IOperationalStateStore} permite conmutar entre el adaptador Redis y el
+adaptador en memoria sin alterar la lógica de aplicación, lo que además
+habilita el despliegue sin Redis en entornos mínimos.
+
+\textbf{SPA con React 19 y Vite.} La interfaz necesita tablas ordenables,
+gráficos y mapas en una misma experiencia continua; la SPA con caché de estado
+de servidor (TanStack Query) reduce la latencia percibida y desacopla la
+presentación de la API. Vite ofrece recarga instantánea en desarrollo y
+empaquetado optimizado en producción.
+
+\textbf{NUnit + Reqnroll para la pirámide de pruebas.} Las pruebas unitarias
+del backend usan NUnit con Moq y Shouldly; las de aceptación expresan los
+flujos de negocio en Gherkin (Reqnroll) sobre el entorno real orquestado por
+\texttt{Aspire.Hosting.Testing}; el \emph{frontend} se prueba con Vitest +
+Testing Library y los flujos de usuario con Playwright.
+
+% ============================================================
+% 7. ESTRUCTURA DEL CÓDIGO FUENTE
+% ============================================================
+\section{Estructura del Código Fuente}
+
+\subsection{Organización de directorios}
+
+\begin{lstlisting}
+Smart-Routes/
+  src/
+    Domain/            Entidades, enumeraciones, grafo y algoritmos
+    Application/       Casos de uso CQRS, DTO, validadores, puertos
+    Infrastructure/    EF Core, Identity, Redis, grafo, SMTP/Twilio
+    Web/               API REST (endpoints, autenticacion, OpenAPI)
+    AppHost/           Orquestador .NET Aspire (entorno local)
+    ServiceDefaults/   Configuracion compartida de servicios
+    Shared/            Contratos compartidos
+  frontend/            SPA React 19 + TypeScript (Vite)
+  tests/
+    Domain.UnitTests/             Pruebas del dominio
+    Application.UnitTests/        Pruebas de casos de uso
+    Infrastructure.IntegrationTests/  Modelo EF, tablas, indices y CHECKs
+    Application.FunctionalTests/  API en memoria
+    Web.AcceptanceTests/          Aceptacion BDD (Reqnroll + Playwright)
+    TestAppHost/                  Orquestador de pruebas
+  docs/               Documentacion interna del proyecto
+  scripts/            Automatizacion (test.ps1)
+  informes/           Informes academicos previos (diseno de BD, MERX)
+\end{lstlisting}
+
+\subsection{Convenciones de código}
+
+La nomenclatura sigue las convenciones de la plataforma: \emph{PascalCase}
+para tipos y miembros públicos, \emph{camelCase} para variables y parámetros.
+La solución define estilos compartidos mediante \campo{.editorconfig}. Los
+casos de uso se separan en comandos y consultas autocontenidos (plantilla
+\campo{ca-usecase}), cada uno con su DTO, validador y \emph{handler}; las
+entidades y miembros públicos del backend llevan documentación XML, y los
+comentarios de decisión (por ejemplo, el tratamiento del ciclo
+RUTA--REVISIÓN) viven junto al código que deciden. En el \emph{frontend}, el
+linteo usa \campo{oxlint}, la compilación estricta corre con
+\campo{tsc -b} en el \emph{build}, y los componentes son funciones con
+\emph{hooks}.
+
+\subsection{Gestión de repositorio}
+
+El repositorio es \href{https://github.com/JoseAlejandro0508/Smart_Routes}{\campo{github.com/JoseAlejandro0508/Smart\_Routes}}.
+La rama de integración es \campo{develop}; cada característica nace en una
+rama \campo{feature/*} y entra por \emph{pull request} con revisión
+obligatoria y pipeline de integración continua en verde. Los \emph{commits}
+siguen la convención de \emph{Conventional Commits}
+(\campo{feat}, \campo{fix}, \campo{docs}, \campo{refactor}, \campo{test}), y
+la planificación y trazabilidad de tareas se mantiene con las herramientas
+CASE del propio GitHub (issues, proyectos y tableros), complementadas con la
+lista de tareas del \emph{frontend} en el repositorio.
+
+% ============================================================
+% 8. CONFIGURACIÓN Y ENTORNO
+% ============================================================
+\section{Configuración y Entorno}
+
+\subsection{Requisitos de hardware}
+
+\begin{table}[h]
+\centering
+\caption{Requisitos de hardware}
+\begin{tabularx}{\textwidth}{P{3.4cm}YY}
+\toprule
+\textbf{Recurso} & \textbf{Mínimo (desarrollo)} & \textbf{Recomendado} \\
+\midrule
+CPU & 2 núcleos (con virtualización para Docker) & 4 núcleos \\
+RAM & 8 GB (SQL Server y Redis en contenedores) & 16 GB \\
+Almacenamiento & 20 GB SSD & 50 GB SSD \\
+Red & Loopback local para los servicios orquestados & 100 Mbps \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Variables de entorno}
+
+Los secretos nunca se versionan: en desarrollo se administran con
+\campo{dotnet user-secrets} y en evaluación mediante la configuración de la
+plataforma. Las secciones relevantes son:
+
+\begin{table}[h]
+\centering
+\caption{Secciones de configuración (sin valores reales)}
+\small
+\begin{tabularx}{\textwidth}{P{5.2cm}Y}
+\toprule
+\textbf{Sección} & \textbf{Propósito} \\
+\midrule
+\campo{Email:Provider}, \campo{Email:UserName}, \campo{Email:Password},
+\campo{Email:FromAddress} & Entrega de códigos por SMTP; si el proveedor es
+\campo{Log} (predeterminado), el código se registra en el backend y se
+muestra en la pantalla de verificación. \\
+\campo{Sms:Provider}, \campo{Sms:AccountSid}, \campo{Sms:AuthToken},
+\campo{Sms:From} & Entrega de códigos por SMS con Twilio; análogo al correo. \\
+\campo{Cors:AllowedOrigins} & Orígenes admitidos para el intercambio de la
+cookie de actualización. \\
+\campo{RateLimiting:LoginPermitLimit}, \campo{RateLimiting:AuthPermitLimit} &
+Limitación de tasa por IP en autenticación. \\
+\campo{OperationalState:KeyPrefix} & Prefijo de las claves del estado
+operativo en Redis (\campo{smart-routes:ops}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las cadenas de conexión a SQL Server y Redis las inyecta el
+\campo{AppHost} de Aspire en desarrollo; el arranque las valida antes de
+aceptar tráfico.
+
+\subsection{Automatización de tareas}
+
+\begin{table}[h]
+\centering
+\caption{Tareas automatizadas}
+\small
+\begin{tabularx}{\textwidth}{P{5.4cm}Y}
+\toprule
+\textbf{Comando} & \textbf{Propósito} \\
+\midrule
+\campo{dotnet run --project src/AppHost -{}-launch-profile http} & Levanta el
+entorno local completo (SQL Server, Redis, API y Vite). \\
+\campo{pwsh scripts/test.ps1} & Ejecuta todos los proyectos de pruebas del
+backend; con \campo{-SoloUnitarios} evita Docker y navegador. \\
+\campo{dotnet test} & Ejecuta la suite de pruebas de la solución. \\
+\campo{npm run dev / build / lint / test} & Desarrollo, empaquetado, linteo y
+pruebas unitarias del frontend. \\
+\campo{npm run e2e} & Flujos de usuario automatizados con Playwright. \\
+\campo{dotnet tool restore} & Restaura las herramientas locales
+(\campo{dotnet-ef}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 9. MODELO DE DATOS Y PERSISTENCIA
+% ============================================================
+\section{Modelo de Datos y Persistencia}
+\label{sec:modelo-datos}
+
+\subsection{Diagrama entidad-relación}
+
+El modelo conceptual y lógico se diseñó con la metodología MERX y se validó
+hasta la tercera forma normal con el algoritmo de descomposición PLJ
+(cubrimiento minimal y Lema de Ullman); el detalle completo, incluidas las
+dependencias funcionales y las restricciones de integridad, reside en el
+informe de diseño de la base de datos del proyecto
+(\campo{informes/Planificacion/informe\_corregido.pdf}). La
+figura~\ref{fig:er} resume las interrelaciones principales.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  ent/.style={rectangle, draw=azul, thick, fill=fondo, rounded corners=2pt,
+              font=\scriptsize\ttfamily, minimum height=0.7cm,
+              minimum width=2.1cm, align=center},
+  rel/.style={font=\tiny, color=gris},
+  line/.style={thick}
+]
+
+\node[ent] (coord)  at (0,3)    {COORDINADOR};
+\node[ent] (centro)  at (4.6,3) {CENTRO};
+\node[ent] (zona)    at (9.2,3) {ZONA};
+\node[ent] (repart)  at (0,0)   {REPARTIDOR};
+\node[ent] (pedido)  at (4.6,0) {PEDIDO};
+\node[ent] (parada)  at (9.2,0) {PARADA};
+\node[ent] (super)   at (0,-3)  {SUPERVISOR};
+\node[ent] (ruta)    at (4.6,-3){RUTA};
+\node[ent] (criter)  at (9.2,-3){CRITERIO};
+\node[ent] (entrega) at (2.3,-6){REG\_ENTREGA};
+\node[ent] (reprog)  at (6.9,-6){REPROGRAMACION};
+\node[ent] (param)   at (10.5,-6){PARAMETRO};
+
+\draw[line] (coord) -- node[rel, above, sloped] {N:M autorizado} (centro);
+\draw[line] (centro) -- node[rel, above, sloped] {N:M cubre} (zona);
+\draw[line] (coord.south) -- node[rel, left] {1:N ingresa} (pedido.north west);
+\draw[line] (repart) -- node[rel, above, sloped] {N:M asignado} (centro.south
+west);
+\draw[line] (repart.east) -- node[rel, above, sloped] {1:N ejecuta}
+(ruta.west);
+\draw[line] (zona.south) -- node[rel, right] {1:N contiene} (parada.north);
+\draw[line] (parada.west) -- node[rel, above, sloped] {N:1 destino}
+(pedido.east);
+\draw[line] (pedido.south) -- node[rel, right] {N:M en ruta} (ruta.north);
+\draw[line] (super.east) -- node[rel, above, sloped] {1:N revisa}
+(ruta.west);
+\draw[line] (coord.east) -- node[rel, above, sloped] {1:N define}
+(criter.north west);
+\draw[line] (criter.south) -- node[rel, right] {1:N compone} (param.north);
+\draw[line] (ruta.south west) -- node[rel, above, sloped] {1:N registra}
+(entrega.north);
+\draw[line] (ruta.south east) -- node[rel, above, sloped] {1:N origina}
+(reprog.north);
+\draw[line] (coord.south east) -- node[rel, below, sloped] {1:N resuelve}
+(reprog.west);
+
+\end{tikzpicture}
+\caption{Extracto conceptual del MERX (interrelaciones principales; las
+interrelaciones N:M se materializan como tablas de unión)}
+\label{fig:er}
+\end{figure}
+
+\subsection{Esquema de base de datos}
+
+El esquema relacional resultante del diseño normalizado contiene veinte
+tablas, incluidas las cuatro tablas de unión para las interrelaciones N:M.
+El estado de una ruta no se almacena: se deriva de su última revisión, y las
+restricciones semánticas se materializan como restricciones \campo{CHECK} e
+índices únicos validados por pruebas de integración.
+
+\begin{table}[h]
+\centering
+\caption{Tablas del esquema (resumen)}
+\small
+\begin{tabularx}{\textwidth}{P{4.0cm}P{3.4cm}Y}
+\toprule
+\textbf{Tabla} & \textbf{Llave primaria} & \textbf{Contenido esencial} \\
+\midrule
+\tabla{COORDINADOR\_LOGISTICO} & \campo{id\_coordinador} & nombre,
+especialidad \\
+\tabla{REPARTIDOR} & \campo{id\_repartidor} & nombre, edad, flota \\
+\tabla{SUPERVISOR\_OPERACIONES} & \campo{id\_supervisor} & nombre, área de
+control \\
+\tabla{CENTRO\_DISTRIBUCION} & \campo{id\_centro} & nombre, programa
+logístico \\
+\tabla{ZONA} & \campo{id\_zona} & nombre \\
+\tabla{PARADA} & \campo{id\_parada} & dirección, zona, coordenadas \\
+\tabla{PEDIDO} & \campo{id\_pedido} & descripción, tipo, prioridad, peso,
+límite, estado, coordinador, centro, parada \\
+\tabla{CRITERIO\_EQUILIBRIO} & \campo{id\_criterio} & nombre, descripción,
+autor \\
+\tabla{PARAMETRO} & \campo{id\_parametro} & métrica, operador, valor
+objetivo, criterio \\
+\tabla{RUTA} & \campo{id\_ruta} & fechas, capacidad del vehículo, coordinador,
+centro, repartidor, revisión de origen \\
+\tabla{REVISION} & \campo{id\_revision} & fecha y hora, decisión,
+observaciones, supervisor, ruta \\
+\tabla{REGISTRO\_ENTREGA} & \campo{id\_entrega} & fecha y hora, resultado,
+observaciones (única por pedido en ruta) \\
+\tabla{REPROGRAMACION} & \campo{id\_reprogramacion} & solicitud, motivo,
+estado, resultado manual, resolutor \\
+\tabla{RUTA\_PARADA} & \campo{id\_ruta, id\_parada} & orden de visita \\
+\tabla{RUTA\_PARAMETRO} & \campo{id\_ruta, id\_parametro} & valor aplicado en
+la generación \\
+\tabla{REVISION\_PARAMETRO} & \campo{id\_revision, id\_parametro} & valores
+indicados en la re-confección \\
+\tabla{COORDINADOR\_CENTRO} & \campo{id\_coordinador, id\_centro} &
+autorización por centro \\
+\tabla{REPARTIDOR\_CENTRO} & \campo{id\_repartidor, id\_centro} & asignación
+por centro \\
+\tabla{CENTRO\_ZONA} & \campo{id\_centro, id\_zona} & cobertura de zonas \\
+\tabla{RUTA\_PEDIDO} & \campo{id\_ruta, id\_pedido} & pertenencia de pedidos
+a rutas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El diseño teórico incluye además la relación universal del Lema de Ullman
+($R_K$), exigida por la PLJ del proceso de normalización, que carece de
+interpretación de dominio y por ello no se implementa: las veinte tablas
+útiles cubren todos los hechos del negocio. Las cuentas de usuario, roles,
+tokens de actualización y códigos de verificación viven en las tablas de
+\emph{ASP.NET Core Identity} y complementan el modelo del dominio.
+
+\subsection{Estrategia de respaldo}
+
+La operación académica no define todavía una política formal de respaldo; la
+recuperación se apoya en la inicialización idempotente: las migraciones de EF
+Core recrean el esquema y los \emph{seeds} deterministas reconstruyen los
+datos de prueba. Para la transición a producción se planifica el respaldo
+completo diario del catálogo de SQL Server con retención de treinta días y
+respaldos incrementales horarios del registro transaccional, con objetivo de
+RTO de cuatro horas y RPO de una hora.
+
+% ============================================================
+% 10. API E INTEGRACIONES
+% ============================================================
+\section{API e Integraciones}
+
+\subsection{Diseño de API}
+
+La API es REST sobre JSON, versionada por ruta (\campo{/api}), autenticada con
+\emph{Bearer} JWT y documentada con OpenAPI visualizada por Scalar. Los
+errores se responden de forma uniforme con \emph{ProblemDetails}; las listas
+se paginan y los enums se serializan como texto. El contrato de producto
+expose 61 \emph{endpoints}, distribuidos por módulo:
+
+\begin{table}[h]
+\centering
+\caption{Distribución de endpoints de producto}
+\small
+\begin{tabularx}{\textwidth}{P{3.6cm}P{1.6cm}Y}
+\toprule
+\textbf{Módulo} & \textbf{Endpoints} & \textbf{Observaciones} \\
+\midrule
+Autenticación & 10 & Canje de actualización en cookie \campo{httpOnly}; 2FA
+demo activo \\
+Pedidos & 4 & Lista con cabeceras de paginación; clasificación restringida al
+coordinador que ingresó el pedido y a pedidos pendientes \\
+Paradas & 4 & Crear y editar responden 204 sin cuerpo \\
+Rutas & 4 & Estado derivado de la última revisión \\
+Criterios & 3 & Catálogo de criterios y parámetros de equilibrio \\
+Administración de roles & 11 & Incluye los centros asignados por usuario \\
+Centros & 12 & Lectura por rol y por alcance; alta devuelve identificador \\
+Zonas & 4 & Escritura solo para administrador \\
+Entregas & 4 & Reporte con alcance por rol; disponibilidad del repartidor \\
+Reprogramaciones & 3 & Solicitud y resolución manual \\
+Dashboard & 1 & Resumen operativo \\
+Reportes & 1 & Los seis reportes del enunciado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Documentación de endpoints}
+
+Ejemplo representativo del flujo de autenticación con segundo factor:
+
+\begin{lstlisting}
+POST /api/auth/login
+Content-Type: application/json
+
+{ "email": "usuario@ejemplo.com", "password": "********" }
+
+200 OK
+{
+  "requiresTwoFactor": true,
+  "challengeToken": "...",
+  "channel": "totp"          // o "email" / "sms" / "local"
+}
+
+POST /api/auth/2fa/verify    // canjea el codigo por los tokens de sesion
+\end{lstlisting}
+
+La respuesta \emph{401 Unauthorized} se devuelve con \emph{ProblemDetails}
+ante credenciales no válidas, y \emph{429 Too Many Requests} cuando se
+superan los límites de tasa por IP. La documentación interactiva completa se
+genera en tiempo de ejecución en el endpoint de OpenAPI de la API.
+
+\subsection{Integraciones externas}
+
+\begin{table}[h]
+\centering
+\caption{Integraciones externas}
+\small
+\begin{tabularx}{\textwidth}{P{3.2cm}P{2.2cm}P{2.4cm}Y}
+\toprule
+\textbf{Servicio} & \textbf{Tipo} & \textbf{Protocolo} & \textbf{Datos
+intercambiados} \\
+\midrule
+SMTP (opcional) & Correo & SMTP/STARTTLS & Códigos de verificación y
+recuperación \\
+Twilio (opcional) & SMS & HTTPS (API de Twilio) & Códigos de un solo uso por
+SMS \\
+GitHub Actions & CI/CD & HTTPS & Compilación, pruebas y lint al integrar \\
+Render & Hosting & HTTPS & Servicio web de evaluación \\
+Aplicaciones TOTP & Segundo factor & RFC 6238 & Códigos TOTP (cuenta de
+demostración con clave fija documentada) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los proveedores de correo y SMS son opcionales: sin credenciales configuradas
+el sistema degrada a modo registro, en el que el código se escribe en el log
+del backend y, en desarrollo, se muestra en la pantalla de verificación. Esta
+decisión mantiene el flujo completo verificable sin costo ni dependencias de
+terceros.
+
+% ============================================================
+% 11. PRUEBAS Y CALIDAD
+% ============================================================
+\section{Pruebas y Calidad}
+
+\subsection{Estrategia de pruebas}
+
+La estrategia sigue una pirámide de pruebas automatizadas por niveles, con
+el dominio como base y los flujos de usuario como vértice:
+
+\begin{table}[h]
+\centering
+\caption{Estrategia de pruebas}
+\small
+\begin{tabularx}{\textwidth}{P{3.4cm}P{3.0cm}YP{2.2cm}}
+\toprule
+\textbf{Tipo} & \textbf{Herramienta} & \textbf{Ámbito} & \textbf{Ejecución} \\
+\midrule
+Unitarias (backend) & NUnit, Moq, Shouldly & Dominio y casos de uso &
+\campo{scripts/test.ps1} \\
+Integración & NUnit, Respawn, EF InMemory & Modelo EF: veinte tablas,
+índices, \campo{CHECK} y claves & \campo{scripts/test.ps1} \\
+Funcionales & Mvc.Testing & API completa en memoria & \campo{scripts/test.ps1} \\
+Aceptación BDD & Reqnroll + Aspire.Hosting.Testing + Playwright & Flujos de
+negocio de extremo a extremo & \campo{scripts/test.ps1} \\
+Unitarias (frontend) & Vitest + Testing Library & Componentes y utilidades &
+\campo{npm run test} \\
+E2E & Playwright & Flujos críticos de usuario & \campo{npm run e2e} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cobertura de código}
+
+La instrumentación de cobertura del backend se realiza con
+\campo{coverlet.collector}, incluido en los proyectos de pruebas. El umbral
+formal de cobertura no está fijado todavía; la política actual exige que
+toda la suite pase en la integración continua antes de aprobar cada
+\emph{pull request}, y que las piezas críticas ---grafo de zonas, criterios
+de equilibrio, seguridad de la sesión--- cuenten con pruebas específicas.
+
+\subsection{Resultados y métricas}
+
+La integración continua (GitHub Actions) ejecuta tres flujos:
+\campo{BackendCI.yml} (compilación y pruebas del backend),
+\campo{frontend-ci.yml} (linteo, verificación de tipos y pruebas unitarias
+del frontend) y \campo{e2e.yml} (flujos de usuario con navegador). El estado
+de la rama \campo{develop} es el criterio de aceptación de cada integración.
+
+El proyecto mantiene además auditorías internas versionadas en \campo{docs/}:
+el contrato de API verificado contra el código, la revisión de seguridad de
+la sesión, la auditoría del esquema relacional y el estado operativo
+Redis--outbox. Las limitaciones de calidad reconocidas y su plan de cierre se
+registran en el \emph{backlog} (sección~\ref{sec:limitaciones}).
+
+% ============================================================
+% 12. RENDIMIENTO Y ESCALABILIDAD
+% ============================================================
+\section{Rendimiento y Escalabilidad}
+
+\subsection{Métricas de rendimiento}
+
+Los objetivos de la etapa de evaluación se declaran como SLO; su medición
+continua es parte del trabajo futuro.
+
+\begin{table}[h]
+\centering
+\caption{Objetivos de rendimiento (SLO)}
+\begin{tabularx}{\textwidth}{P{5.0cm}YY}
+\toprule
+\textbf{Métrica} & \textbf{Objetivo} & \textbf{Umbral de alerta} \\
+\midrule
+Latencia de la API (p95, interno) & $<$ 200 ms & 300 ms \\
+Consultas de disponibilidad y paradas & Atendidas desde memoria (Redis) &
+Degradación al modelo relacional \\
+Tasa de error 5xx & $<$ 0.5 \% & 1 \% \\
+Disponibilidad de la plataforma académica & La que ofrece el hosting &
+Hibernación documentada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Estrategia de escalabilidad}
+
+La escalabilidad se apoya en decisiones estructurales verificadas:
+
+\begin{itemize}
+  \item \textbf{Estado transitorio desacoplado:} el puerto
+        \campo{IOperationalStateStore} permite sustituir el adaptador en
+        memoria por Redis sin cambios en la lógica; con Redis compartido, la
+        API puede replicarse horizontalmente.
+  \item \textbf{Sesión sin estado:} el token de acceso es un JWT autocontenido
+        y el token de actualización persiste en la base de datos, por lo que
+        cualquier instancia puede validar y renovar la sesión.
+  \item \textbf{Grafo por proceso:} la red de zonas reside en memoria del
+        proceso; cada instancia reconstruye su copia desde el catálogo de
+        zonas y conexiones al iniciarse.
+  \item \textbf{Paginación y proyección:} las listas de la API se paginan y
+        los reportes agregan en la base de datos, no en la presentación.
+  \item \textbf{Resiliencia:} las llamadas HTTP internas se configuran con
+        \campo{Microsoft.Extensions.Http.Resilience} y la telemetría se emite
+        con OpenTelemetry.
+\end{itemize}
+
+\subsection{Pruebas de carga}
+
+No se han ejecutado pruebas de carga formales. Se planifica una campaña con
+herramientas de generación de carga (por ejemplo, \emph{k6}) sobre el
+despliegue de evaluación, con los escenarios de carga normal, picos y
+saturación, tomando como referencia el SLO de latencia p95 declarado. Los
+resultados se incorporarán a este informe en la siguiente versión.
+
+% ============================================================
+% 13. SEGURIDAD
+% ============================================================
+\section{Seguridad}
+
+\subsection{Autenticación y autorización}
+
+La autenticación combina contraseñas verificadas por \emph{ASP.NET Core
+Identity}, un token de acceso JWT de quince minutos y un token de
+actualización de siete días con rotación en cada canje. La autorización es
+por roles (RBAC) con políticas declaradas por \emph{endpoint}:
+
+\begin{table}[h]
+\centering
+\caption{Matriz de permisos (RBAC, extracto)}
+\small
+\begin{tabularx}{\textwidth}{P{4.6cm}YYYY}
+\toprule
+\textbf{Recurso / acción} & \textbf{Admin} & \textbf{Coord.} &
+\textbf{Superv.} & \textbf{Repart.} \\
+\midrule
+Usuarios y roles: gestión & Sí & No & No & No \\
+Zonas y centros: escritura & Sí & No & No & No \\
+Pedidos: ingreso y clasificación & No & Sí (propios) & No & No \\
+Rutas: generación & No & Sí & No & No \\
+Rutas: revisión y aprobación & No & No & Sí & No \\
+Entregas: registro y disponibilidad & No & No & No & Sí \\
+Reprogramaciones: resolución & No & Sí & No & --- \\
+Reportes y dashboard & Sí & Sí & Sí & Por alcance \\
+Exportación a PDF & Sí & Sí & Sí & Sí \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Protección de datos}
+
+En tránsito, la plataforma de evaluación termina TLS y sirve el tráfico por
+HTTPS. En reposo, las contraseñas se derivan con la función predeterminada de
+Identity (PBKDF2 con sal); los tokens de actualización se almacenan solo como
+hash SHA-256 ---una filtración de la tabla no permite suplantar sesiones--- y
+los códigos de verificación se persisten con hash, caducidad de diez minutos
+y máximo de cinco intentos, consumiéndose en el primer uso. La cookie de
+actualización es \campo{HttpOnly} (invisible para scripts), acotada a
+\campo{/api/auth} y marcada \campo{SameSite=Lax} con \campo{Secure} en HTTPS;
+el destino de los códigos se enmascara en las respuestas de la API.
+
+\subsection{Prevención de vulnerabilidades}
+
+Frente a las categorías del OWASP Top 10, el sistema aplica: control de
+acceso verificado por política en cada \emph{endpoint}; limitación de tasa
+por IP en autenticación (5 intentos por minuto en \emph{login}, 20 en
+operaciones de código) con respuesta 429; validación de entrada en ambos
+extremos (FluentValidation en la API, Zod en la SPA); acceso a datos
+parametrizado por el ORM, sin concatenación de SQL; detección de robo de
+sesión ---el canje de un token de actualización ya revocado revoca todas las
+sesiones del usuario---; segundo factor disponible para todas las cuentas; y
+gestión de dependencias centralizada con auditoría de NuGet en la
+integración continua.
+
+\subsection{Gestión de secretos}
+
+Los secretos (credenciales SMTP, de Twilio y llaves de firma) no se
+versionan: en desarrollo se administran con \campo{dotnet user-secrets} y en
+evaluación con la configuración cifrada de la plataforma. El
+\emph{pipeline} falla si se detectan secretos en el código, y la auditoría
+interna de seguridad del proyecto (documento \campo{docs/seguridad-auth.md})
+registra las decisiones y su verificación.
+
+% ============================================================
+% 14. GESTIÓN DE RIESGOS
+% ============================================================
+\section{Gestión de Riesgos}
+
+\subsection{Identificación de riesgos}
+
+\begin{itemize}
+  \item \textbf{R001.} Dependencia de proveedores externos de correo y SMS
+        para la entrega de códigos; sin credenciales, la verificación de
+        cuentas nuevas queda en modo registro.
+  \item \textbf{R002.} Hibernación del servicio de evaluación en el hosting
+        académico: la primera solicitud tras un período inactivo puede
+        experimentar arranque en frío.
+  \item \textbf{R003.} Concentración de conocimiento en pocos integrantes por
+        área (factor autobús).
+  \item \textbf{R004.} Deriva del contrato de API frente al desarrollo
+        simultáneo del \emph{frontend}.
+  \item \textbf{R005.} Cambios inesperados en API de terceros (Twilio, Gmail).
+\end{itemize}
+
+\subsection{Planes de mitigación}
+
+\begin{itemize}
+  \item \textbf{R001:} contrato propio de proveedor de códigos
+        (\campo{ResolveDelivery}) con degradación explícita a modo registro;
+        las cuentas de demostración están preverificadas, por lo que la
+        evaluación de los roles no depende de la entrega externa.
+  \item \textbf{R002:} documentado en el manual del evaluador (Anexo~A) con
+        expectativa de latencia de arranque en frío; la verificación de
+        instalación incluye la comprobación del estado del servicio.
+  \item \textbf{R003:} documentación interna versionada (\campo{docs/}),
+        revisiones obligatorias por \emph{pull request} y convención única de
+        \emph{commits}.
+  \item \textbf{R004:} contrato de API verificado estáticamente contra el
+        código (\campo{docs/endpoints.md}) y revisado en cada integración;
+        matriz de errores de mutación en el \emph{backlog}.
+  \item \textbf{R005:} aislamiento por interfaz de los clientes de
+        Twilio/SMTP; el cambio de proveedor no toca la lógica de aplicación.
+\end{itemize}
+
+% ============================================================
+% 15. LIMITACIONES Y TRABAJO FUTURO
+% ============================================================
+\section{Limitaciones y Trabajo Futuro}
+\label{sec:limitaciones}
+
+\subsection{Limitaciones conocidas}
+
+\begin{table}[h]
+\centering
+\caption{Limitaciones del sistema}
+\small
+\begin{tabularx}{\textwidth}{P{1.3cm}YP{2.0cm}P{1.6cm}}
+\toprule
+\textbf{ID} & \textbf{Limitación} & \textbf{Categoría} & \textbf{Impacto} \\
+\midrule
+L001 & La acción de clasificación de pedidos existe en la API pero la
+interfaz no la expone; decisión de producto pendiente & Negocio & Medio \\
+L002 & Matriz de errores por mutación (400/401/403/404/409) incompleta en
+las pruebas & Calidad & Medio \\
+L003 & El token de acceso se conserva en \campo{localStorage} (riesgo XSS
+documentado); el token de actualización sí viaja en cookie
+\campo{httpOnly} & Seguridad & Medio \\
+L004 & Los E2E de negocio solo corren en Chromium; Firefox cubre humo y
+responsividad & Calidad & Bajo \\
+L005 & Sin política formal de respaldo ni pruebas de carga & Operación &
+Medio \\
+L006 & Semántica pendiente de decidir en dos campos del contrato
+(\campo{totalStops} y transición \campo{InProgress} de reprogramaciones) &
+Producto & Bajo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Roadmap de mejoras}
+
+\begin{table}[h]
+\centering
+\caption{Backlog de mejoras}
+\small
+\begin{tabularx}{\textwidth}{P{1.3cm}YP{1.8cm}P{2.0cm}}
+\toprule
+\textbf{ID} & \textbf{Mejora} & \textbf{Prioridad} & \textbf{Versión
+estimada} \\
+\midrule
+M001 & Decidir y cerrar la exposición de la clasificación de pedidos en la
+interfaz & Alta & v1.1 \\
+M002 & Completar la matriz de errores por mutación en las pruebas & Alta &
+v1.1 \\
+M003 & Auditoría automatizada de accesibilidad (axe, objetivo WCAG 2.1 AA) y
+presupuesto de tamaño de \emph{bundle} con Lighthouse en CI & Media & v1.2 \\
+M004 & Regresión visual de las capturas E2E y ampliación a Firefox & Media &
+v1.2 \\
+M005 & Campaña de pruebas de carga sobre el despliegue de evaluación & Media &
+v1.2 \\
+M006 & Política de respaldo automatizado (completo e incremental) & Media &
+v1.3 \\
+M007 & Renombrar \campo{balanceCritertiaId} en el contrato & Baja & v1.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% ANEXO A. MANUAL DE INSTALACIÓN PARA EVALUADORES
+% ============================================================
+\appendix
+\section{Manual de Instalación para Evaluadores}
+
+\subsection{Acceso a la versión desplegada}
+
+La forma más directa de evaluar el sistema es la versión desplegada:
+
+\begin{center}
+  \url{https://smart-routes-8nik.onrender.com}
+\end{center}
+
+El servicio puede hibernar tras períodos de inactividad; si la primera
+solicitud demora unos segundos, se trata del arranque en frío de la
+plataforma. La base de datos del despliegue se inicializa de forma
+idempotente en cada arranque y ya contiene las cuentas de prueba de la
+tabla~\ref{tab:cuentas}, por lo que no es necesario registrarse.
+
+\subsection{Usuarios de prueba}
+
+Las siguientes cuentas se inyectan en la base de datos durante la
+inicialización y existen tanto en el despliegue como en cualquier instalación
+local:
+
+\begin{table}[h]
+\centering
+\caption{Cuentas de prueba precargadas}
+\label{tab:cuentas}
+\small
+\begin{tabularx}{\textwidth}{P{4.2cm}P{2.8cm}P{3.2cm}Y}
+\toprule
+\textbf{Correo} & \textbf{Contraseña} & \textbf{Rol} & \textbf{Segundo
+factor} \\
+\midrule
+\campo{carlos@demo.dev} & \campo{Password123!} & Administrador & --- \\
+\campo{ana@demo.dev} & \campo{Password123!} & Coordinador Logístico & --- \\
+\campo{sofia@demo.dev} & \campo{Password123!} & Supervisor de Operaciones &
+TOTP: clave de autenticador \campo{JBSWY3DPEHPK3PXP} \\
+\campo{marco@demo.dev} & \campo{Password123!} & Repartidor & --- \\
+\campo{pedro@demo.dev} & \campo{Password123!} & Coordinador Logístico & --- \\
+\campo{raul@demo.dev} & \campo{Password123!} & Supervisor de Operaciones &
+--- \\
+\campo{laura@demo.dev} & \campo{Password123!} & Repartidor & --- \\
+\campo{diego@demo.dev} & \campo{Password123!} & Repartidor & --- \\
+\campo{elena@demo.dev} & \campo{Password123!} & Repartidor & --- \\
+\campo{admin@smartroutes.dev} & \campo{Admin123!} & Administrador & Código de
+un solo uso por SMS (teléfono \campo{+52 55 0000 0001}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Flujo de autenticación esperado}
+
+\begin{itemize}
+  \item Las nueve cuentas \campo{@demo.dev} están preverificadas e inician
+        sesión directamente con correo y contraseña.
+  \item \campo{sofia@demo.dev} pide además un código TOTP. Cualquier
+        aplicación autenticadora (Google Authenticator, Authy, FreeOTP)
+        puede generarlo introduciendo manualmente la clave
+        \campo{JBSWY3DPEHPK3PXP}; el código de verificación de dos pasos se
+        introduce tras la contraseña.
+  \item \campo{admin@smartroutes.dev} pide un código de un solo uso tras la
+        contraseña. Mientras el despliegue no tenga credenciales SMTP o
+        Twilio configuradas, el proveedor opera en modo registro y el código
+        se muestra en la propia pantalla de verificación, por lo que la
+        cuenta sigue siendo evaluable.
+  \item Las cuentas creadas desde el formulario de registro reciben un código
+        de verificación de seis dígitos en el canal disponible (correo, SMS o
+        modo registro); el código caduca a los diez minutos, admite cinco
+        intentos y no se puede reutilizar.
+\end{itemize}
+
+\subsection{Instalación local (opcional)}
+
+Requisitos previos: SDK \texttt{.NET~10} (fijado por \campo{global.json}),
+Docker en ejecución y Node.js para el \emph{frontend}.
+
+\begin{lstlisting}
+# 1. Clonar el repositorio
+git clone https://github.com/JoseAlejandro0508/Smart_Routes.git
+cd Smart-Routes
+
+# 2. Instalar dependencias del frontend
+cd frontend && npm install && cd ..
+
+# 3. Levantar el entorno completo (SQL Server, Redis, API y Vite)
+dotnet run --project .\src\AppHost --launch-profile http
+
+# 4. Abrir la aplicacion en el navegador
+#    http://localhost:5173
+\end{lstlisting}
+
+El panel de \texttt{.NET Aspire} se abre automáticamente con las URL de los
+servicios y la telemetría. Debe usarse siempre el perfil \campo{http}: el
+perfil \campo{https} no expone el puerto de la API que el proxy de Vite
+espera. Para ejecutar toda la suite de pruebas:
+
+\begin{lstlisting}
+pwsh scripts/test.ps1                 # todos los proyectos de pruebas
+pwsh scripts/test.ps1 -SoloUnitarios # sin Docker y sin navegador
+\end{lstlisting}
+
+\subsection{Verificación de la instalación}
+
+\begin{enumerate}
+  \item Iniciar sesión con \campo{carlos@demo.dev} y abrir
+        \textbf{Administración $\rightarrow$ Usuarios y roles}
+        (\campo{/admin}): la lista debe mostrar los usuarios de la
+        tabla~\ref{tab:cuentas} con sus roles.
+  \item Iniciar sesión con \campo{ana@demo.dev}, crear un pedido y generarlo
+        en una ruta con los criterios de equilibrio activos.
+  \item Iniciar sesión con \campo{sofia@demo.dev} (código TOTP con la clave
+        documentada), revisar la ruta pendiente y aprobarla.
+  \item Iniciar sesión con \campo{marco@demo.dev}, abrir la ruta asignada y
+        registrar una entrega exitosa.
+  \item Abrir los reportes, ordenar una columna y exportar a PDF: la
+        descarga debe producirse sin errores.
+\end{enumerate}
+
+\subsection{Solución de problemas}
+
+\begin{itemize}
+  \item \textbf{El AppHost falla con} \campo{address already in use}: hay una
+        instancia previa en ejecución. Detener los procesos previos del
+        AppHost y de los procesos auxiliares (\campo{tools/dcp}) e iniciar
+        una única instancia.
+  \item \textbf{Avisos NU1902/NU1903/NU1904 al compilar}: son auditorías de
+        versiones de paquetes; el script de pruebas ya pasa
+        \campo{-p:NuGetAudit=false} y la solución definitiva es actualizar
+        las versiones en \campo{Directory.Packages.props}.
+  \item \textbf{No llega el código de verificación:} es el comportamiento del
+        modo registro sin credenciales; en local el código aparece en el log
+        del backend y en la propia pantalla de verificación.
+  \item \textbf{La versión desplegada no responde de inmediato:} esperar unos
+        segundos por el arranque en frío y reintentar.
+\end{itemize}
+
+% ============================================================
+% ANEXO B. GLOSARIO DE TÉRMINOS TÉCNICOS
+% ============================================================
+\section{Glosario de Términos Técnicos}
+
+\begin{table}[h]
+\centering
+\caption{Glosario}
+\small
+\begin{tabularx}{\textwidth}{P{3.4cm}Y}
+\toprule
+\textbf{Término} & \textbf{Definición} \\
+\midrule
+API REST & Interfaz de programación sobre HTTP que expone recursos
+manipulables con verbos estándar y representaciones JSON. \\
+Clean Architecture & Estilo de organización por capas en el que las
+dependencias del código apuntan hacia las reglas de negocio (dominio). \\
+CQRS & \emph{Command Query Responsibility Segregation}: separación de las
+operaciones de escritura (comandos) y lectura (consultas). \\
+JWT & \emph{JSON Web Token}: token firmado y autocontenido para
+autenticación de portador. \\
+RBAC & \emph{Role-Based Access Control}: autorización en función del rol
+asignado al usuario. \\
+TOTP & \emph{Time-based One-Time Password} (RFC 6238): código de un solo uso
+generado a partir de una clave compartida y del tiempo. \\
+OTP & Código de un solo uso entregado por un canal (correo o SMS). \\
+MERX & Modelo Entidad-Relación Extendido, metodología de diseño conceptual
+de bases de datos. \\
+PLJ & Propiedad de reunión sin pérdida (\emph{lossless join}): garantía de
+que el esquema descompuesto reconstruye la relación universal. \\
+PPDF & Preservación de las dependencias funcionales en la descomposición. \\
+3FN & Tercera forma normal: ausencia de dependencias transitivas de la llave. \\
+Grafo dirigido ponderado & Estructura de nodos (zonas) y aristas
+orientadas (conexiones) con atributo de costo (distancia o tiempo). \\
+Outbox & Registro de operaciones ya aplicadas que hace idempotente una
+mutación ante reintentos. \\
+Almacén clave-valor & Base de datos no relacional que asocia claves a
+valores (aquí, Redis) con estructuras geoespaciales. \\
+SPA & \emph{Single Page Application}: aplicación web que se ejecuta como una
+sola página y consume una API. \\
+ProblemDetails & Formato estándar (RFC 9457) para respuestas de error HTTP. \\
+Percentil 95 (p95) & Latencia por debajo de la cual se sirve el 95 \% de las
+peticiones. \\
+CI/CD & Integración y entrega continuas: automatización de compilación,
+pruebas y despliegue. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% ANEXO C. REFERENCIAS BIBLIOGRÁFICAS Y NORMATIVAS
+% ============================================================
+\section{Referencias Bibliográficas y Normativas}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item Orden de creación del proyecto: \emph{Gestión para la generación
+        automática de rutas de reparto}. Bases de Datos II -- Ingeniería de
+        Software, curso 2026--2027 (documento de la asignatura).
+  \item Equipo Digimons. \emph{Informe de diseño de la base de datos:
+        Gestión para la generación automática de rutas de reparto}
+        (documento interno del proyecto, \campo{informes/Planificacion}).
+  \item Equipo Digimons. Documentación interna versionada:
+        \campo{docs/endpoints.md} (contrato de API),
+        \campo{docs/seguridad-auth.md} (seguridad de la sesión),
+        \campo{docs/estado-operativo-redis-outbox.md} (estado transitorio) y
+        \campo{docs/Changes\_BackLog.md}.
+  \item OWASP Foundation. (2021). \emph{OWASP Top 10:2021}.
+        \url{https://owasp.org/Top10/}
+  \item Fielding, R. T. (2000). \emph{Architectural Styles and the Design of
+        Network-based Software Architectures}. Tesis doctoral, University of
+        California, Irvine.
+  \item Richardson, C. (2018). \emph{Microservices Patterns}. Manning
+        Publications.
+  \item ISO/IEC 25010:2011. \emph{Systems and software engineering -- Systems
+        and software Quality Requirements and Evaluation (SQuaRE) -- System
+        and software quality models}.
+  \item RFC 6238. \emph{TOTP: Time-Based One-Time Password Algorithm}.
+        IETF, 2011.
+  \item Taylor, J. \emph{Clean Architecture Solution Template}.
+        \url{https://cleanarchitecture.jasontaylor.dev}
+  \item Microsoft. \emph{.NET Aspire Documentation}.
+        \url{https://learn.microsoft.com/dotnet/aspire/}
+  \item Proyecto desplegado para evaluación:
+        \url{https://smart-routes-8nik.onrender.com}
+\end{enumerate}
+
+\end{document}

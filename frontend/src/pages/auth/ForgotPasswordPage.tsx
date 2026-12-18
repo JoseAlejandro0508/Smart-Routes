@@ -71,7 +71,7 @@ export function ForgotPasswordPage() {
 
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-600">
+        <div className="grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700">
           <MailCheck size={28} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
@@ -139,7 +139,7 @@ export function ForgotPasswordPage() {
           )}
         </div>
 
-        <p className="mt-2 text-xs text-neutral-400">{t('auth.forgot.demoHint')}</p>
+        <p className="mt-2 text-xs text-neutral-500">{t('auth.forgot.demoHint')}</p>
         <Link to="/login" className="text-sm font-medium text-neutral-900 hover:underline">
           {t('auth.forgot.backToLogin')}
         </Link>

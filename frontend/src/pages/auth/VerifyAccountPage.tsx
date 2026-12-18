@@ -1,7 +1,7 @@
 // src/pages/auth/VerifyAccountPage.tsx
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi, type VerificationChannel } from '../../api/auth.api'
 import { getApiErrorMessage } from '../../api/http'
 import { PrimaryButton } from '../../components/ui/PrimaryButton'
@@ -25,7 +25,10 @@ export function VerifyAccountPage() {
 
   // El correo, el teléfono y (sin proveedor real) el código viajaron desde el registro.
   const state = (location.state as VerifyAccountState | null) ?? {}
-  const email = state.email
+  const [searchParams] = useSearchParams()
+  // El correo viaja también en la URL: al recargar (p. ej. al volver de mirar el
+  // código en el correo) el formulario sigue ahí en vez de mandarte a /register.
+  const email = searchParams.get('email') ?? state.email
 
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''))
   const [devCode, setDevCode] = useState(state.devCode)

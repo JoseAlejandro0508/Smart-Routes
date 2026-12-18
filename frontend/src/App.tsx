@@ -57,15 +57,18 @@ export default function App() {
                 <AuthProvider>
                 <Suspense fallback={<div className="p-8 text-center text-sm text-neutral-500" role="status">{t('common.loadingPage')}</div>}>
                 <Routes>
-                  <Route element={<RequireGuest />}>
-                    <Route element={<AuthLayout />}>
+                  <Route element={<AuthLayout />}>
+                    {/* Solo login y registro expulsan a quien ya tiene sesión. Los flujos de
+                        verificación y recuperación deben sobrevivir a una recarga: si el
+                        usuario sale a buscar el código, no puede volver a la página principal. */}
+                    <Route element={<RequireGuest />}>
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/register" element={<RegisterPage />} />
-                      <Route path="/verify-account" element={<VerifyAccountPage />} />
-                      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                      <Route path="/reset-password" element={<ResetPasswordPage />} />
-                      <Route path="/two-factor" element={<TwoFactorPage />} />
                     </Route>
+                    <Route path="/verify-account" element={<VerifyAccountPage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/reset-password" element={<ResetPasswordPage />} />
+                    <Route path="/two-factor" element={<TwoFactorPage />} />
                   </Route>
 
                   <Route element={<RequireAuth />}>

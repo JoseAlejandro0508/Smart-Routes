@@ -6,6 +6,11 @@
 # Extra arguments are forwarded to `playwright test`.
 set -euo pipefail
 
+# The suite schedules routes "today", so run the whole stack in UTC like CI: with a
+# browser west of UTC (e.g. Havana) the local date can be a day behind the server's
+# UTC date and the route INSERT trips CK_Routes_ScheduledDate after 19:00 local.
+export TZ=UTC
+
 FRONTEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_DIR="$(cd "$FRONTEND_DIR/.." && pwd)"
 
@@ -46,6 +51,27 @@ if [ "${E2E_SKIP_DOCKER:-0}" != "1" ]; then
 fi
 
 echo "==> Starting API on http://localhost:$API_PORT (database $DB_NAME)"
+
+# Refuse to reuse a port that is already taken: Vite would silently move to another
+# port while Playwright kept talking to the foreign server (wrong database, wrong
+# environment). Fail fast instead.
+port_in_use() {
+  local port="$1"
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$port$"
+  elif command -v lsof >/dev/null 2>&1; then
+    lsof -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1
+  else
+    curl -sf -o /dev/null --max-time 1 "http://localhost:$port" 2>/dev/null
+  fi
+}
+
+for port in "$API_PORT" "$WEB_PORT"; do
+  if port_in_use "$port"; then
+    echo "==> Port $port is already in use. Free it or set E2E_API_PORT/E2E_WEB_PORT." >&2
+    exit 1
+  fi
+done
 (
   cd "$ROOT_DIR"
   # OpenApiGenerateDocumentsOnBuild=false: the OpenAPI generator runs the app
@@ -61,7 +87,7 @@ API_PID=$!
 echo "==> Starting Vite on http://localhost:$WEB_PORT"
 (
   cd "$FRONTEND_DIR"
-  PORT="$WEB_PORT" VITE_API_URL="http://localhost:$API_PORT/api" npm run dev
+  PORT="$WEB_PORT" VITE_API_URL="http://localhost:$API_PORT/api" npm run dev -- --strictPort
 ) &
 VITE_PID=$!
 
@@ -80,4 +106,6 @@ done
 
 echo "==> Running Playwright"
 cd "$FRONTEND_DIR"
+# Always target the Vite started above, even if someone overrode the port.
+export E2E_BASE_URL="http://localhost:$WEB_PORT"
 npx playwright test "$@"

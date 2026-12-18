@@ -1,9 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { User } from '../../api/auth.api'
 import { LanguageProvider } from '../../features/i18n/LanguageProvider'
+import { ThemeProvider } from '../../features/theme/ThemeProvider'
 import { AppShell } from './AppShell'
 
 const auth = vi.hoisted(() => ({
@@ -12,19 +14,20 @@ const auth = vi.hoisted(() => ({
 }))
 
 vi.mock('../../features/auth/AuthProvider', () => ({ useAuth: () => ({ ...auth, isInitializing: false }) }))
-vi.mock('../../features/theme/ThemeToggle', () => ({ ThemeToggle: () => <button type="button">Tema</button> }))
 
-function renderShell(role: User['role']) {
+function renderShell(role: User['role'], content: ReactNode = <p>Contenido protegido</p>) {
   auth.user = { id: 'user-1', name: 'Ana Demo', email: 'ana@demo.dev', role }
   return render(
     <LanguageProvider>
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route index element={<p>Contenido protegido</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={content} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
     </LanguageProvider>,
   )
 }
@@ -43,16 +46,30 @@ describe('AppShell', () => {
     expect(screen.getByText('Contenido protegido')).toBeInTheDocument()
   })
 
-  it('expone el estado del menú de usuario y permite cerrar sesión', async () => {
+  it('muestra la foto de perfil en el menú lateral cuando existe', () => {
+    localStorage.setItem('smart-routes.avatar', 'data:image/png;base64,abc')
+    renderShell('Administrator')
+
+    expect(document.querySelector('img[src="data:image/png;base64,abc"]')).toBeInTheDocument()
+  })
+
+  it('permite cerrar sesión desde el menú lateral', async () => {
     const user = userEvent.setup()
     renderShell('Administrator')
 
-    const menuButton = screen.getByRole('button', { name: 'Menú de usuario' })
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-    await user.click(menuButton)
-    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
-    await user.click(within(document.getElementById('user-actions')!).getByRole('button', { name: 'Cerrar sesión' }))
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
 
     expect(auth.logout).toHaveBeenCalledOnce()
+  })
+
+  it('tapa los ojos de los bichitos mientras se escribe una contraseña', async () => {
+    const user = userEvent.setup()
+    renderShell('Administrator', <input type="password" aria-label="Nueva contraseña" />)
+
+    await user.click(screen.getByLabelText('Nueva contraseña'))
+    expect(document.querySelector('[data-eyes="cover"]')).toBeInTheDocument()
+
+    await user.tab()
+    expect(document.querySelector('[data-eyes="cover"]')).not.toBeInTheDocument()
   })
 })

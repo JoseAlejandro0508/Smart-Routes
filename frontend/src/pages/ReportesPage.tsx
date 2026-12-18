@@ -264,7 +264,7 @@ export function ReportesPage() {
 
           {view === 'chart' ? (
             <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-              <p className="mb-4 text-xs font-medium uppercase tracking-wide text-neutral-400">
+              <p className="mb-4 text-xs font-medium uppercase tracking-wide text-neutral-500">
                 {t('reports.visualSummary')}
               </p>
               <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500" role="status">{t('reports.chartLoading')}</p>}>
@@ -275,7 +275,7 @@ export function ReportesPage() {
             <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
               <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
                 <p className="text-sm text-neutral-500">{t('reports.rows', { count: sortedRows.length || displayedRows.length })}</p>
-                <FileText className="h-5 w-5 text-neutral-400" />
+                <FileText className="h-5 w-5 text-neutral-500" />
               </div>
               <SortableTable
                 key={`${reportId}-${JSON.stringify(filters)}`}

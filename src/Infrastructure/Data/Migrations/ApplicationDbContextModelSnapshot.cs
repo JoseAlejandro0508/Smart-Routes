@@ -754,7 +754,7 @@ namespace Smart_Routes.Infrastructure.Data.Migrations
 
                             t.HasCheckConstraint("CK_Reviews_Decision", "[Decision] IN (0, 1, 2)");
 
-                            t.HasCheckConstraint("CK_Reviews_Observations", "[Decision] <> 1 OR [Observations] IS NOT NULL");
+                            t.HasCheckConstraint("CK_Reviews_Observations", "[Decision] <> 1 OR LEN([Observations]) > 0");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);

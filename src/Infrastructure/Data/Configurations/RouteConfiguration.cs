@@ -159,7 +159,7 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
         {
             t.HasCheckConstraint(
                 "CK_Reviews_Observations",
-                $"[Decision] <> {(int)ReviewDecision.Rejected} OR [Observations] IS NOT NULL");
+                $"[Decision] <> {(int)ReviewDecision.Rejected} OR LEN([Observations]) > 0");
             t.HasCheckConstraint(
                 "CK_Reviews_Decision", DomainCheckConstraints.InEnum<ReviewDecision>("Decision"));
 

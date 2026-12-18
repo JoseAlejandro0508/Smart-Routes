@@ -115,7 +115,7 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/verify-account', {
+      expect(navigate).toHaveBeenCalledWith('/verify-account?email=nueva%40demo.dev', {
         state: { email: 'nueva@demo.dev' },
       }),
     )

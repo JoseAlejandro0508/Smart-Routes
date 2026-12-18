@@ -86,7 +86,9 @@ export function LoginPage() {
 
       // Cuenta creada pero correo sin confirmar: seguir en la pantalla del código.
       if (isAxiosError(err) && err.response?.status === 403) {
-        navigate('/verify-account', { state: { email: values.email } })
+        navigate(`/verify-account?email=${encodeURIComponent(values.email)}`, {
+          state: { email: values.email },
+        })
         return
       }
 
@@ -144,7 +146,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
-              className="grid size-8 place-items-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700"
+              className="grid size-8 place-items-center rounded-md text-neutral-500 transition-colors hover:text-neutral-700"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
